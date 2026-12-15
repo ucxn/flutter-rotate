@@ -243,6 +243,7 @@ abstract final class OrientationPolicy {
   );
 
   static int _startupDirectionBit = OrientationMask.portraitUp;
+  static int _startupLogicalDirectionBit = OrientationMask.portraitUp;
   static final _finalGuard = _FinalOrientationGuard();
   static final _brotherGuard = _BrotherOrientationGuard();
   static final _brotherAppRuntimeLatch = _BrotherAppRuntimeLatch();
@@ -357,7 +358,7 @@ abstract final class OrientationPolicy {
   static Future<void> initialize() async {
     await compile();
     if (isBrotherTech) {
-      _startupDirectionBit =
+      _startupLogicalDirectionBit = _startupDirectionBit =
           await OrientationPlatform.currentOrientationBit() ??
           _currentWindowAxisBit();
       return;
@@ -608,6 +609,11 @@ abstract final class OrientationPolicy {
   static Future<void> applyStartup() async {
     if (isBrotherTech) {
       await applyBrotherApp(resume: false);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        _startupLogicalDirectionBit =
+            await OrientationPlatform.currentOrientationBit() ??
+            _currentWindowAxisBit();
+      });
       return;
     }
     final plan = _plan;
@@ -741,6 +747,8 @@ abstract final class OrientationPolicy {
             await OrientationPlatform.currentOrientationBit() ??
             _currentWindowAxisBit(),
       BrotherDirectionAction.startupDirection => _startupDirectionBit,
+      BrotherDirectionAction.startupLogicalDirection =>
+        _startupLogicalDirectionBit,
       BrotherDirectionAction.video => videoVertical == null
           ? 0
           : (videoVertical

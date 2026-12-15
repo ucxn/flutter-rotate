@@ -156,7 +156,7 @@ enum BrotherOrientationPhase {
 enum BrotherDirectionAction {
   keepCurrent('保持当前方向，不主动旋转'),
   systemCurrent('锁定为当前方向'),
-  startupDirection('恢复 APP 启动时的方向'),
+  startupDirection('恢复 APP 启动前的物理姿态'),
   video('按视频横竖方向'),
   ratio('竖屏视频或屏幕长宽比不到 16:9 时竖屏，否则横屏'),
   portrait('竖屏'),
@@ -165,7 +165,8 @@ enum BrotherDirectionAction {
   portraitDown('倒竖屏'),
   landscapeLeft('左横屏'),
   landscapeRight('右横屏'),
-  triggerDirection('触发时手机所处的方向');
+  triggerDirection('触发时手机所处的方向'),
+  startupLogicalDirection('恢复 APP 启动后的逻辑方向');
 
   final String desc;
   const BrotherDirectionAction(this.desc);
