@@ -33,6 +33,9 @@ class BrotherOrientationPlugin :
 
     private var proposedRotationSink: EventChannel.EventSink? = null
     private var proposedRotationListener: IntConsumer? = null
+    private var proposedRotationOffset = 0
+    private var gravitySink: EventChannel.EventSink? = null
+    private var gravityArgs: List<*>? = null
     private var gravityRotation: GravityRotationMonitor? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -54,19 +57,13 @@ class BrotherOrientationPlugin :
         gravityChannel = EventChannel(messenger, "brother_orientation/gravity").also {
             it.setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
-                    stopGravityRotation()
-                    val act = activity ?: return
-                    gravityRotation = GravityRotationMonitor.start(
-                        act,
-                        arguments as List<*>,
-                        events,
-                        { portraitRotationOffset(act, rawDisplayRotation(act)) },
-                        { rawDisplayRotation(act) },
-                    )
+                    gravitySink = events
+                    gravityArgs = arguments as List<*>
+                    startGravityRotation()
                 }
 
                 override fun onCancel(arguments: Any?) {
-                    stopGravityRotation()
+                    stopGravityRotation(clearSink = true)
                 }
             })
         }
@@ -88,7 +85,7 @@ class BrotherOrientationPlugin :
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
-        detachActivity()
+        detachActivity(clearSinks = false)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
@@ -96,21 +93,23 @@ class BrotherOrientationPlugin :
     }
 
     override fun onDetachedFromActivity() {
-        detachActivity()
+        detachActivity(clearSinks = true)
     }
 
     private fun attachActivity(act: Activity) {
-        detachActivity()
+        detachActivity(clearSinks = false)
         activity = act
         application = act.application.also { app ->
             app.registerActivityLifecycleCallbacks(this)
             app.registerComponentCallbacks(this)
         }
+        proposedRotationSink?.let { startProposedRotation(it) }
+        if (gravitySink != null && gravityArgs != null) startGravityRotation()
     }
 
-    private fun detachActivity() {
-        stopProposedRotation()
-        stopGravityRotation()
+    private fun detachActivity(clearSinks: Boolean) {
+        stopProposedRotation(clearSink = clearSinks)
+        stopGravityRotation(clearSink = clearSinks)
         application?.let { app ->
             app.unregisterActivityLifecycleCallbacks(this)
             app.unregisterComponentCallbacks(this)
@@ -143,7 +142,9 @@ class BrotherOrientationPlugin :
                 result.success(act?.let { currentOrientationRequest(it) })
             }
             "updateGravityConfig" -> {
-                gravityRotation?.updateConfig(call.arguments as List<*>)
+                val args = call.arguments as List<*>
+                gravityArgs = args
+                gravityRotation?.updateConfig(args)
                 result.success(null)
             }
             else -> result.notImplemented()
@@ -151,24 +152,24 @@ class BrotherOrientationPlugin :
     }
 
     private fun startProposedRotation(events: EventChannel.EventSink) {
-        stopProposedRotation()
+        stopProposedRotation(clearSink = false)
+        proposedRotationSink = events
         val act = activity ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
-        proposedRotationSink = events
 
-        val rotationOffset = portraitRotationOffset(act, act.display?.rotation ?: Surface.ROTATION_0)
+        proposedRotationOffset = portraitRotationOffset(act, rawDisplayRotation(act))
         val listener = IntConsumer { rotation ->
-            proposedRotationSink?.success((rotation + rotationOffset) and 3)
+            proposedRotationSink?.success((rotation + proposedRotationOffset) and 3)
         }
         proposedRotationListener = listener
         try {
             act.windowManager.addProposedRotationListener(act.mainExecutor, listener)
         } catch (_: Throwable) {
-            stopProposedRotation()
+            stopProposedRotation(clearSink = false)
         }
     }
 
-    private fun stopProposedRotation() {
+    private fun stopProposedRotation(clearSink: Boolean = true) {
         val act = activity
         if (act != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             proposedRotationListener?.let { listener ->
@@ -179,13 +180,31 @@ class BrotherOrientationPlugin :
             }
         }
         proposedRotationListener = null
-        proposedRotationSink = null
+        if (clearSink) proposedRotationSink = null
     }
 
-    private fun stopGravityRotation() {
-        val monitor = gravityRotation ?: return
+    private fun startGravityRotation() {
+        stopGravityRotation(clearSink = false)
+        val act = activity ?: return
+        val events = gravitySink ?: return
+        val args = gravityArgs ?: return
+        gravityRotation = GravityRotationMonitor.start(
+            act,
+            args,
+            events,
+            { portraitRotationOffset(act, rawDisplayRotation(act)) },
+            { rawDisplayRotation(act) },
+        )
+    }
+
+    private fun stopGravityRotation(clearSink: Boolean = true) {
+        val monitor = gravityRotation
         gravityRotation = null
-        monitor.stop()
+        monitor?.stop()
+        if (clearSink) {
+            gravitySink = null
+            gravityArgs = null
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -216,6 +235,10 @@ class BrotherOrientationPlugin :
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        val act = activity
+        if (act != null && proposedRotationListener != null) {
+            proposedRotationOffset = portraitRotationOffset(act, rawDisplayRotation(act))
+        }
         gravityRotation?.onConfigurationChanged()
     }
 

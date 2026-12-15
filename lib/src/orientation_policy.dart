@@ -336,9 +336,12 @@ abstract final class OrientationPolicy {
     await restoreApp();
   }
 
+  static int _manualExitVetoUnlockMask = ManualExitVetoUnlockMask.defaultMask;
+
   static OrientationPlan get plan => _plan;
   static BrotherOrientationPlan get brotherPlan => _brotherPlan;
   static bool get isBrotherTech => _brotherEnabled;
+  static int get manualExitVetoUnlockMask => _manualExitVetoUnlockMask;
   static int get finalDirectionMask =>
       isBrotherTech ? _brotherPlan.finalDirectionMask : _plan.finalDirectionMask;
   static int get effectiveFinalMask =>
@@ -397,6 +400,7 @@ abstract final class OrientationPolicy {
 
   static Future<void> _compileBody() async {
     compileSeq++;
+    _manualExitVetoUnlockMask = OrientationPref.manualExitVetoUnlockMask;
     BedOverlay.sync(OrientationPref.orientationOverlay);
     setSystemBarMask((OrientationPref.hideStatusBar ? 1 : 0) | (OrientationPref.hideNavBar ? 2 : 0));
     _brotherAppRuntimeLatch.clear();
