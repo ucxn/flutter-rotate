@@ -1,0 +1,19 @@
+name: brother_orientation
+description: Cross-platform orthogonal orientation engine, gravity/gyroscope sensor monitor, and settings UI for Flutter.
+version: 0.1.0
+publish_to: "none"
+
+environment:
+  sdk: ">=3.13.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.BroTech.gege.brother_orientation
+        pluginClass: BrotherOrientationPlugin

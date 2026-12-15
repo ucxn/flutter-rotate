@@ -1,0 +1,94 @@
+import 'package:brother_orientation/src/orientation_storage.dart';
+import 'package:flutter/material.dart';
+
+class BrotherSelectDialog<T> extends StatelessWidget {
+  final T? value;
+  final String title;
+  final List<(T, String)> values;
+  final Widget Function(BuildContext, int)? subtitleBuilder;
+
+  const BrotherSelectDialog({
+    super.key,
+    this.value,
+    required this.values,
+    required this.title,
+    this.subtitleBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final titleMedium = Theme.of(context).textTheme.titleMedium;
+    return AlertDialog(
+      clipBehavior: Clip.hardEdge,
+      title: Text(title),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: SingleChildScrollView(
+        child: RadioGroup<T>(
+          groupValue: value,
+          onChanged: (v) => Navigator.of(context).pop(v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < values.length; i++)
+                RadioListTile<T>(
+                  dense: true,
+                  value: values[i].$1,
+                  title: Text(values[i].$2, style: titleMedium),
+                  subtitle: subtitleBuilder?.call(context, i),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class BrotherSwitchItem extends StatefulWidget {
+  final String title;
+  final String? subtitle;
+  final String setKey;
+  final bool defaultVal;
+  final ValueChanged<bool>? onChanged;
+
+  const BrotherSwitchItem({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.setKey,
+    this.defaultVal = false,
+    this.onChanged,
+  });
+
+  @override
+  State<BrotherSwitchItem> createState() => _BrotherSwitchItemState();
+}
+
+class _BrotherSwitchItemState extends State<BrotherSwitchItem> {
+  late bool _val;
+
+  @override
+  void initState() {
+    super.initState();
+    _val = BrotherOrientationConfig.storage.get(
+      widget.setKey,
+      defaultValue: widget.defaultVal,
+    ) as bool;
+  }
+
+  Future<void> _toggle(bool next) async {
+    setState(() => _val = next);
+    await BrotherOrientationConfig.storage.put(widget.setKey, next);
+    widget.onChanged?.call(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      title: Text(widget.title),
+      subtitle: widget.subtitle == null ? null : Text(widget.subtitle!),
+      value: _val,
+      onChanged: _toggle,
+    );
+  }
+}
