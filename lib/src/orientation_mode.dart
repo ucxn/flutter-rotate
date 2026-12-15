@@ -147,6 +147,7 @@ abstract final class ManualExitVetoUnlockMask {
   static const int leaveLandscape = 1;
   static const int videoChange = 2;
   static const int manualFullscreen = 4;
+  static const int lockOnAnyExit = 8;
   static const int defaultMask = videoChange | manualFullscreen;
 }
 

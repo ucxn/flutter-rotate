@@ -314,7 +314,23 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     );
     if (res == null) return;
-    await BrotherOrientationConfig.storage.put(OrientationKeys.manualExitVetoUnlockMask, res);
+    await BrotherOrientationConfig.storage.put(
+      OrientationKeys.manualExitVetoUnlockMask,
+      res,
+    );
+    await OrientationPolicy.compile();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setManualExitLockOnAny(bool value) async {
+    final current = OrientationPref.manualExitVetoUnlockMask;
+    final next = value
+        ? (current | ManualExitVetoUnlockMask.lockOnAnyExit)
+        : (current & ~ManualExitVetoUnlockMask.lockOnAnyExit);
+    await BrotherOrientationConfig.storage.put(
+      OrientationKeys.manualExitVetoUnlockMask,
+      next,
+    );
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
   }
@@ -1709,6 +1725,15 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                   OrientationPref.manualExitVetoUnlockMask,
                 ),
                 onTap: _showManualExitVetoUnlockDialog,
+              ),
+              SwitchListTile(
+                title: const Text('竖屏手动退出全屏也锁定自动横屏'),
+                subtitle: const Text('关闭时仅横屏手动退出才上锁；开启后无论横竖，手动退出全屏均直接上锁'),
+                value:
+                    OrientationPref.manualExitVetoUnlockMask &
+                        ManualExitVetoUnlockMask.lockOnAnyExit !=
+                    0,
+                onChanged: _setManualExitLockOnAny,
               ),
               _selectTile(
                 title: '方向配置模式',
