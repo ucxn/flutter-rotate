@@ -1050,6 +1050,7 @@ final class _BedMode with WidgetsBindingObserver {
     OrientationKeys.removeSafeAreaLandscape,
     OrientationKeys.controlsLockOrientation,
     OrientationKeys.finalDirectionMask,
+    OrientationKeys.manualExitVetoUnlockMask,
     OrientationKeys.orientationPolicyMode,
     OrientationKeys.appInitialOrientation,
     OrientationKeys.appRotationMode,

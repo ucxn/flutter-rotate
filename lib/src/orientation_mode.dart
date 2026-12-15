@@ -143,6 +143,13 @@ abstract final class OrientationMask {
   static const int all = portrait | landscape;
 }
 
+abstract final class ManualExitVetoUnlockMask {
+  static const int leaveLandscape = 1;
+  static const int videoChange = 2;
+  static const int manualFullscreen = 4;
+  static const int defaultMask = videoChange | manualFullscreen;
+}
+
 
 enum BrotherOrientationPhase {
   app('APP 普通页面'),

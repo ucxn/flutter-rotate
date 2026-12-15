@@ -150,6 +150,7 @@ abstract final class OrientationKeys {
   static const String hideNavBar = 'hideNavBar';
   static const String hideStatusBar = 'hideStatusBar';
   static const String horizontalScreen = 'horizontalScreen';
+  static const String manualExitVetoUnlockMask = 'manualExitVetoUnlockMask';
   static const String orientationFullscreenTrigger = 'orientationFullscreenTrigger';
   static const String orientationOverlay = 'orientationOverlay';
   static const String orientationPolicyMode = 'orientationPolicyMode';
@@ -468,6 +469,11 @@ abstract final class OrientationPref {
 
   static bool get hideStatusBar =>
       BrotherOrientationConfig.storage.read(OrientationKeys.hideStatusBar, defaultValue: false);
+
+  static int get manualExitVetoUnlockMask => BrotherOrientationConfig.storage.read(
+    OrientationKeys.manualExitVetoUnlockMask,
+    defaultValue: ManualExitVetoUnlockMask.defaultMask,
+  );
 
   static bool get horizontalScreen {
     final bool? horizontalScreen = BrotherOrientationConfig.storage.read(

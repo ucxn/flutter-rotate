@@ -262,6 +262,63 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     if (mounted) setState(() {});
   }
 
+  String _manualExitVetoUnlockLabel(int mask) {
+    final labels = <String>[
+      if (mask & ManualExitVetoUnlockMask.leaveLandscape != 0) '物理离开横屏',
+      if (mask & ManualExitVetoUnlockMask.videoChange != 0) '切换视频',
+      if (mask & ManualExitVetoUnlockMask.manualFullscreen != 0) '手动重进全屏',
+    ];
+    return labels.isEmpty ? '全部关闭（退出播放页才恢复）' : labels.join('、');
+  }
+
+  Future<void> _showManualExitVetoUnlockDialog() async {
+    var mask = OrientationPref.manualExitVetoUnlockMask;
+    final res = await showDialog<int>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          Widget item(String title, int bit) => CheckboxListTile(
+            title: Text(title),
+            value: mask & bit != 0,
+            onChanged: (value) {
+              setDialogState(() {
+                if (value == true) {
+                  mask |= bit;
+                } else {
+                  mask &= ~bit;
+                }
+              });
+            },
+          );
+          return AlertDialog(
+            title: const Text('手动退出全屏后的自动横屏解锁条件'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  item('物理离开横屏姿态', ManualExitVetoUnlockMask.leaveLandscape),
+                  item('切换视频', ManualExitVetoUnlockMask.videoChange),
+                  item('手动重进全屏', ManualExitVetoUnlockMask.manualFullscreen),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(mask),
+                child: const Text('确定'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (res == null) return;
+    await BrotherOrientationConfig.storage.put(OrientationKeys.manualExitVetoUnlockMask, res);
+    await OrientationPolicy.compile();
+    if (mounted) setState(() {});
+  }
+
   Future<void> _showAutoExitCausesDialog() async {
     var mask = OrientationPref.advancedAutoExitCauses;
     final res = await showDialog<int>(
@@ -838,6 +895,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           subtitle: '${phase.angleDegrees}°',
           onTap: _editBrotherAngle,
         ),
+      _gravityAdvancedTile('三个页面类型共用（全局生效）'),
     ];
   }
 
@@ -1171,7 +1229,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         '架构设定：哥哥科技，底层&数学：Chat模式GPT6，文案定版：Opus姐姐，安卓底层理解&知识：Gemini氩喵。',
       ),
     ),
-    _gravityAdvancedTile('三个页面类型共用（全局生效）'),
     _selectTile(
       title: '生命周期',
       subtitle: _brotherPhase.desc,
@@ -1645,6 +1702,13 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                           '右横',
                       ].join('、'),
                 onTap: _showFinalDirectionMaskDialog,
+              ),
+              _selectTile(
+                title: '手动退出全屏后的自动横屏解锁条件',
+                subtitle: _manualExitVetoUnlockLabel(
+                  OrientationPref.manualExitVetoUnlockMask,
+                ),
+                onTap: _showManualExitVetoUnlockDialog,
               ),
               _selectTile(
                 title: '方向配置模式',
