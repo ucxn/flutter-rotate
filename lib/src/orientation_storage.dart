@@ -66,19 +66,23 @@ class BrotherOrientationStorage {
 abstract final class BrotherOrientationConfig {
   static BrotherOrientationStorage storage = BrotherOrientationStorage.memory();
   static int Function() _androidSdkInt = () => 34;
+  static bool Function() _isTablet = () => false;
   static VoidCallback? _onAppUpdate;
 
   static int get androidSdkInt => _androidSdkInt();
+  static bool get isTablet => _isTablet();
 
   static void notifyAppUpdate() => _onAppUpdate?.call();
 
   static void configure({
     BrotherOrientationStorage? storage,
     int Function()? androidSdkInt,
+    bool Function()? isTablet,
     VoidCallback? onAppUpdate,
   }) {
     if (storage != null) BrotherOrientationConfig.storage = storage;
     if (androidSdkInt != null) _androidSdkInt = androidSdkInt;
+    if (isTablet != null) _isTablet = isTablet;
     if (onAppUpdate != null) _onAppUpdate = onAppUpdate;
   }
 }
@@ -283,7 +287,13 @@ abstract final class OrientationPref {
       BrotherOrientationConfig.storage.read(OrientationKeys.bedStart, defaultValue: 1410);
 
   static BrotherPhaseConfig get brotherAppPhase {
-    final raw = BrotherOrientationConfig.storage.read(OrientationKeys.brotherAppPhase);
+    final raw = BrotherOrientationConfig.storage.read(
+      OrientationKeys.brotherAppPhase,
+    );
+    return raw == null
+        ? BrotherPhaseConfig.defaultApp
+        : BrotherPhaseConfig.fromStorage(raw);
+  }
 
   static int get brotherAutoExitCauses => BrotherOrientationConfig.storage.read(
     OrientationKeys.brotherAutoExitCauses,
@@ -341,7 +351,13 @@ abstract final class OrientationPref {
       )];
 
   static BrotherPhaseConfig get brotherFullscreenPhase {
-    final raw = BrotherOrientationConfig.storage.read(OrientationKeys.brotherFullscreenPhase);
+    final raw = BrotherOrientationConfig.storage.read(
+      OrientationKeys.brotherFullscreenPhase,
+    );
+    return raw == null
+        ? BrotherPhaseConfig.defaultFullscreen
+        : BrotherPhaseConfig.fromStorage(raw);
+  }
 
   static BrotherDirectionAction get brotherFullscreenPlaybackEnter =>
       BrotherDirectionAction.values[BrotherOrientationConfig.storage.read(
@@ -383,7 +399,13 @@ abstract final class OrientationPref {
       )];
 
   static BrotherPhaseConfig get brotherWindowedPhase {
-    final raw = BrotherOrientationConfig.storage.read(OrientationKeys.brotherWindowedPhase);
+    final raw = BrotherOrientationConfig.storage.read(
+      OrientationKeys.brotherWindowedPhase,
+    );
+    return raw == null
+        ? BrotherPhaseConfig.defaultWindowed
+        : BrotherPhaseConfig.fromStorage(raw);
+  }
 
   static BrotherDirectionAction get brotherWindowedPlaybackResume =>
       BrotherDirectionAction.values[BrotherOrientationConfig.storage.read(
@@ -415,7 +437,22 @@ abstract final class OrientationPref {
       )];
 
   static FullScreenMode get fullScreenMode {
-    int? index = BrotherOrientationConfig.storage.read(OrientationKeys.fullScreenMode);
+    final int? index = BrotherOrientationConfig.storage.read(
+      OrientationKeys.fullScreenMode,
+    );
+    if (index == null) {
+      final FullScreenMode mode =
+          horizontalScreen && BrotherOrientationConfig.isTablet
+          ? FullScreenMode.none
+          : FullScreenMode.auto;
+      BrotherOrientationConfig.storage.put(
+        OrientationKeys.fullScreenMode,
+        mode.index,
+      );
+      return mode;
+    }
+    return FullScreenMode.values[index];
+  }
 
   static FullScreenRotationSource get fullScreenRotationSource =>
       FullScreenRotationSource.values[BrotherOrientationConfig.storage.read(
@@ -433,7 +470,19 @@ abstract final class OrientationPref {
       BrotherOrientationConfig.storage.read(OrientationKeys.hideStatusBar, defaultValue: false);
 
   static bool get horizontalScreen {
-    bool? horizontalScreen = BrotherOrientationConfig.storage.read(OrientationKeys.horizontalScreen);
+    final bool? horizontalScreen = BrotherOrientationConfig.storage.read(
+      OrientationKeys.horizontalScreen,
+    );
+    if (horizontalScreen == null) {
+      final isTablet = BrotherOrientationConfig.isTablet;
+      BrotherOrientationConfig.storage.put(
+        OrientationKeys.horizontalScreen,
+        isTablet,
+      );
+      return isTablet;
+    }
+    return horizontalScreen;
+  }
 
   static OrientationFullscreenTrigger get orientationFullscreenTrigger =>
       OrientationFullscreenTrigger.values[BrotherOrientationConfig.storage.read(
