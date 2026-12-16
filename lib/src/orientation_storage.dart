@@ -147,7 +147,7 @@ abstract final class OrientationKeys {
   static const String fullScreenMode = 'fullScreenMode';
   static const String fullScreenRotationSource = 'fullScreenRotationSource';
   static const String gravityFollowSystemLock = 'gravityFollowSystemLock';
-  static const String hideNavBar = 'hideNavBar';
+  static const String navBarMode = 'navBarMode';
   static const String hideStatusBar = 'hideStatusBar';
   static const String androidHideCaptionBar = 'androidHideCaptionBar';
   static const String androidSystemBarsBehavior = 'androidSystemBarsBehavior';
@@ -470,7 +470,7 @@ abstract final class OrientationPref {
       BrotherOrientationConfig.storage.read(OrientationKeys.gravityFollowSystemLock, defaultValue: true);
 
   static int get hideNavBarMode => BrotherOrientationConfig.storage.read(
-    OrientationKeys.hideNavBar,
+    OrientationKeys.navBarMode,
     defaultValue: 0,
   );
 

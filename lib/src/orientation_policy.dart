@@ -1070,7 +1070,7 @@ final class _BedMode with WidgetsBindingObserver {
   static final List<String> _presetKeys = [
     OrientationKeys.orientationOverlay,
     OrientationKeys.hideStatusBar,
-    OrientationKeys.hideNavBar,
+    OrientationKeys.navBarMode,
     OrientationKeys.androidHideCaptionBar,
     OrientationKeys.androidSystemBarsBehavior,
     OrientationKeys.androidCutoutMode,

@@ -1665,32 +1665,36 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 ),
               ),
               ListTile(
-                title: Text(Platform.isIOS ? '底部横条（小白条）' : '隐藏底部导航栏'),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: SegmentedButton<int>(
-                    showSelectedIcon: false,
-                    segments: [
-                      const ButtonSegment<int>(value: 0, label: Text('正常')),
-                      ButtonSegment<int>(
-                        value: 1,
-                        label: Text(Platform.isIOS ? '自动淡出' : '常规隐藏'),
-                      ),
-                      ButtonSegment<int>(
-                        value: 2,
-                        label: Text(Platform.isIOS ? '防误触' : '粘性沉浸'),
-                      ),
-                    ],
-                    selected: {OrientationPref.hideNavBarMode},
-                    onSelectionChanged: (sel) async {
-                      await BrotherOrientationConfig.storage.put(
-                        OrientationKeys.hideNavBar,
-                        sel.first,
-                      );
-                      await OrientationPolicy.compile();
-                      if (mounted) setState(() {});
-                    },
+                title: Text(Platform.isIOS ? '底部横条' : '底部导航栏'),
+                trailing: SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(horizontal: 10),
+                    ),
                   ),
+                  segments: [
+                    const ButtonSegment<int>(value: 0, label: Text('关')),
+                    ButtonSegment<int>(
+                      value: 1,
+                      label: Text(Platform.isIOS ? '淡出' : '常规'),
+                    ),
+                    ButtonSegment<int>(
+                      value: 2,
+                      label: Text(Platform.isIOS ? '防误触' : '沉浸'),
+                    ),
+                  ],
+                  selected: {OrientationPref.hideNavBarMode},
+                  onSelectionChanged: (sel) async {
+                    await BrotherOrientationConfig.storage.put(
+                      OrientationKeys.navBarMode,
+                      sel.first,
+                    );
+                    await OrientationPolicy.compile();
+                    if (mounted) setState(() {});
+                  },
                 ),
               ),
               Padding(

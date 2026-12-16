@@ -1,7 +1,6 @@
 import Flutter
 import ObjectiveC.runtime
 import UIKit
-
 private var boHomeIndicatorOverride = -1 // -1=原样, 0=常显, 1=自动淡出
 private var boDeferredEdgesOverride = -1 // -1=原样, 0..15=四边掩码
 private var boStatusBarAnimOverride = -1 // -1=原样, 0=none, 1=fade, 2=slide
@@ -234,11 +233,11 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     switch UIDevice.current.orientation {
     case .portrait:
       value = 0
-    case .landscapeRight:
+    case .landscapeLeft:
       value = 1
     case .portraitUpsideDown:
       value = 2
-    case .landscapeLeft:
+    case .landscapeRight:
       value = 3
     default:
       return
