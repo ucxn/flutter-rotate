@@ -132,6 +132,8 @@ extension FlutterViewController {
         applyIosSystemBars(args)
       }
       result(nil)
+    case "iosLab":
+      IosRotationLab.handle(call.arguments, result: result)
     default:
       result(FlutterMethodNotImplemented)
     }

@@ -110,6 +110,15 @@ abstract final class OrientationPlatform {
     if (!Platform.isAndroid) return;
     await _channel.invokeMethod<void>('setAndroidSystemBars', args);
   }
+
+  static Future<String> iosLab(String action, [int arg = 0]) async {
+    if (!Platform.isIOS) return '仅限苹果设备';
+    return await _channel.invokeMethod<String>('iosLab', {
+          'action': action,
+          'arg': arg,
+        }) ??
+        '';
+  }
 }
 
 abstract final class AndroidRequestedOrientation {
