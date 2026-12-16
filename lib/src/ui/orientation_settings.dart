@@ -268,8 +268,19 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       if (mask & ManualExitVetoUnlockMask.videoChange != 0) '切换视频',
       if (mask & ManualExitVetoUnlockMask.manualFullscreen != 0) '手动重进全屏',
     ];
-    return labels.isEmpty ? '全部关闭（退出播放页才恢复）' : labels.join('、');
+    final base = labels.isEmpty ? '全部关闭（退出播放页才恢复）' : labels.join('、');
+    return mask & ManualExitVetoUnlockMask.lockOnAnyExit != 0
+        ? '$base（含竖屏退出上锁）'
+        : base;
   }
+
+  Widget _manualExitVetoTile() => _selectTile(
+    title: '手动退出全屏后的自动横屏解锁条件',
+    subtitle: _manualExitVetoUnlockLabel(
+      OrientationPref.manualExitVetoUnlockMask,
+    ),
+    onTap: _showManualExitVetoUnlockDialog,
+  );
 
   Future<void> _showManualExitVetoUnlockDialog() async {
     var mask = OrientationPref.manualExitVetoUnlockMask;
@@ -299,6 +310,21 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                   item('物理离开横屏姿态', ManualExitVetoUnlockMask.leaveLandscape),
                   item('切换视频', ManualExitVetoUnlockMask.videoChange),
                   item('手动重进全屏', ManualExitVetoUnlockMask.manualFullscreen),
+                  const Divider(),
+                  SwitchListTile(
+                    title: const Text('竖屏手动退出全屏也锁定自动横屏'),
+                    subtitle: const Text('关闭时仅横屏手动退出才上锁；开启后无论横竖均直接上锁'),
+                    value: mask & ManualExitVetoUnlockMask.lockOnAnyExit != 0,
+                    onChanged: (value) {
+                      setDialogState(() {
+                        if (value) {
+                          mask |= ManualExitVetoUnlockMask.lockOnAnyExit;
+                        } else {
+                          mask &= ~ManualExitVetoUnlockMask.lockOnAnyExit;
+                        }
+                      });
+                    },
+                  ),
                 ],
               ),
             ),
@@ -317,19 +343,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     await BrotherOrientationConfig.storage.put(
       OrientationKeys.manualExitVetoUnlockMask,
       res,
-    );
-    await OrientationPolicy.compile();
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _setManualExitLockOnAny(bool value) async {
-    final current = OrientationPref.manualExitVetoUnlockMask;
-    final next = value
-        ? (current | ManualExitVetoUnlockMask.lockOnAnyExit)
-        : (current & ~ManualExitVetoUnlockMask.lockOnAnyExit);
-    await BrotherOrientationConfig.storage.put(
-      OrientationKeys.manualExitVetoUnlockMask,
-      next,
     );
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
@@ -1005,6 +1018,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           }
         },
       ),
+      _manualExitVetoTile(),
       const Divider(),
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -1381,6 +1395,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         label: (e) => e.desc,
       ),
     ),
+    _manualExitVetoTile(),
   ];
 
   List<Widget> _advancedSettings() => [
@@ -1568,6 +1583,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         label: (e) => e.desc,
       ),
     ),
+    _manualExitVetoTile(),
   ];
 
   @override
@@ -1718,22 +1734,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                           '右横',
                       ].join('、'),
                 onTap: _showFinalDirectionMaskDialog,
-              ),
-              _selectTile(
-                title: '手动退出全屏后的自动横屏解锁条件',
-                subtitle: _manualExitVetoUnlockLabel(
-                  OrientationPref.manualExitVetoUnlockMask,
-                ),
-                onTap: _showManualExitVetoUnlockDialog,
-              ),
-              SwitchListTile(
-                title: const Text('竖屏手动退出全屏也锁定自动横屏'),
-                subtitle: const Text('关闭时仅横屏手动退出才上锁；开启后无论横竖，手动退出全屏均直接上锁'),
-                value:
-                    OrientationPref.manualExitVetoUnlockMask &
-                        ManualExitVetoUnlockMask.lockOnAnyExit !=
-                    0,
-                onChanged: _setManualExitLockOnAny,
               ),
               _selectTile(
                 title: '方向配置模式',

@@ -20,7 +20,8 @@ Future<void>? _setPreferredOrientations(
 }
 
 Future<void>? _setAndroidOrientation(int request) {
-  final key = 0x10000 | (request & 0xFFFF);
+  final key =
+      (OrientationPlatform.virtualLock ? 0x50000 : 0x10000) | (request & 0xFFFF);
   if (_lastOrientationRequest == key) return null;
   _lastOrientationRequest = key;
   return OrientationPlatform.setAndroidRequestedOrientation(request);

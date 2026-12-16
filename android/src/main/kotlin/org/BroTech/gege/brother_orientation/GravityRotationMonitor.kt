@@ -110,7 +110,7 @@ internal class GravityRotationMonitor private constructor(
             sensorManager.unregisterListener(this, accelSensor)
             sensorManager.registerListener(this, accelSensor, accelPeriodUs, batchLatencyUs)
         }
-        val wantGame = flatMode == 2 || (flatMode == 1 && flat)
+        val wantGame = flatStepRad > 0f && (flatMode == 2 || (flatMode == 1 && flat))
         if (!wantGame) {
             unregisterGameRot()
         } else if (!gameRegistered || gameRotPeriodUs != oldGame || batchLatencyUs != oldBatch) {
@@ -148,6 +148,7 @@ internal class GravityRotationMonitor private constructor(
     }
 
     private fun registerGameRot() {
+        if (flatStepRad <= 0f) return
         val game = gameRotSensor
             ?: sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR).also { gameRotSensor = it }
             ?: return
@@ -222,7 +223,7 @@ internal class GravityRotationMonitor private constructor(
             submitRaw(raw, event.timestamp)
             return
         }
-        if (!flat || flatStepRad <= 0f) return
+        if (!flat) return
         val r = rotMatrix ?: FloatArray(9).also { rotMatrix = it }
         SensorManager.getRotationMatrixFromVector(r, v)
         if (r[1] * r[1] + r[4] * r[4] < minYawProj2) return
