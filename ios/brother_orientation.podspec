@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary          = 'Cross-platform orthogonal orientation engine for Flutter.'
   s.description      = 'Cross-platform orthogonal orientation engine, physical orientation monitor, system bar controls, and settings UI for Flutter.'
   s.homepage         = 'https://github.com/ucxn/flutter-rotate'
-  s.license          = { :file => '../LICENSE' }
+  s.license          = { :file => '../LICENSE.md' }
   s.author           = { 'BroTech' => 'https://github.com/ucxn' }
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'

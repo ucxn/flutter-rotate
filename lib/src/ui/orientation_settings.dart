@@ -8,6 +8,7 @@ import 'package:brother_orientation/src/orientation_policy.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
 import 'package:brother_orientation/src/ui/gravity_sensor_settings.dart';
 import 'package:brother_orientation/src/ui/ios_orientation_settings.dart';
+import 'package:brother_orientation/src/ui/license_page.dart';
 import 'package:brother_orientation/src/ui/setting_widgets.dart';
 import 'package:brother_orientation/src/ui/system_bar_settings.dart';
 import 'package:flutter/material.dart';
@@ -1603,8 +1604,54 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final mode = OrientationPref.orientationPolicyMode;
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('方向（横竖屏）设置')),
+      appBar: AppBar(
+        title: const Text('方向（横竖屏）设置'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Material(
+              color: cs.primaryContainer.withValues(alpha: 0.7),
+              shape: const StadiumBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BrotherLicensePage(),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.balance_rounded,
+                        size: 14,
+                        color: cs.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '哥哥科技',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onPrimaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           key: ValueKey('${OrientationPolicy.activePresetSlot}_$_presetRev'),

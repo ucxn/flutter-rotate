@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
 
 flutter:
+  assets:
+    - LICENSE.md
   plugin:
     platforms:
       android:

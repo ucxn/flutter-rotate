@@ -9,5 +9,6 @@ export 'src/orientation_policy.dart';
 export 'src/orientation_storage.dart';
 export 'src/orientation_system.dart';
 export 'src/ui/gravity_sensor_settings.dart';
+export 'src/ui/license_page.dart';
 export 'src/ui/orientation_settings.dart';
 export 'src/ui/system_bar_settings.dart';

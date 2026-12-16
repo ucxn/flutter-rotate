@@ -49,4 +49,4 @@ Navigator.of(context).push(
 
 ## 许可协议
 
-详见仓库根目录 [LICENSE](LICENSE)。
+详见仓库根目录 [LICENSE](LICENSE.md)。
