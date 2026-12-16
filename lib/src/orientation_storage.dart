@@ -149,6 +149,11 @@ abstract final class OrientationKeys {
   static const String gravityFollowSystemLock = 'gravityFollowSystemLock';
   static const String hideNavBar = 'hideNavBar';
   static const String hideStatusBar = 'hideStatusBar';
+  static const String androidHideCaptionBar = 'androidHideCaptionBar';
+  static const String androidSystemBarsBehavior = 'androidSystemBarsBehavior';
+  static const String androidCutoutMode = 'androidCutoutMode';
+  static const String androidStatusBarContrast = 'androidStatusBarContrast';
+  static const String androidNavBarContrast = 'androidNavBarContrast';
   static const String horizontalScreen = 'horizontalScreen';
   static const String manualExitVetoUnlockMask = 'manualExitVetoUnlockMask';
   static const String orientationFullscreenTrigger = 'orientationFullscreenTrigger';
@@ -464,11 +469,42 @@ abstract final class OrientationPref {
   static bool get gravityFollowSystemLock =>
       BrotherOrientationConfig.storage.read(OrientationKeys.gravityFollowSystemLock, defaultValue: true);
 
-  static bool get hideNavBar =>
-      BrotherOrientationConfig.storage.read(OrientationKeys.hideNavBar, defaultValue: false);
+  static int get hideNavBarMode {
+    final v = BrotherOrientationConfig.storage.get(OrientationKeys.hideNavBar);
+    if (v is int) return v;
+    if (v is bool) return v ? 1 : 0;
+    return 0;
+  }
+
+  static bool get hideNavBar => hideNavBarMode != 0;
 
   static bool get hideStatusBar =>
       BrotherOrientationConfig.storage.read(OrientationKeys.hideStatusBar, defaultValue: false);
+
+  static bool get androidHideCaptionBar => BrotherOrientationConfig.storage.read(
+    OrientationKeys.androidHideCaptionBar,
+    defaultValue: false,
+  );
+
+  static int get androidSystemBarsBehavior => BrotherOrientationConfig.storage.read(
+    OrientationKeys.androidSystemBarsBehavior,
+    defaultValue: 0,
+  );
+
+  static int get androidCutoutMode => BrotherOrientationConfig.storage.read(
+    OrientationKeys.androidCutoutMode,
+    defaultValue: 0,
+  );
+
+  static bool get androidStatusBarContrast => BrotherOrientationConfig.storage.read(
+    OrientationKeys.androidStatusBarContrast,
+    defaultValue: true,
+  );
+
+  static bool get androidNavBarContrast => BrotherOrientationConfig.storage.read(
+    OrientationKeys.androidNavBarContrast,
+    defaultValue: true,
+  );
 
   static int get manualExitVetoUnlockMask => BrotherOrientationConfig.storage.read(
     OrientationKeys.manualExitVetoUnlockMask,

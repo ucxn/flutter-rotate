@@ -17,3 +17,5 @@ flutter:
       android:
         package: org.BroTech.gege.brother_orientation
         pluginClass: BrotherOrientationPlugin
+      ios:
+        pluginClass: BrotherOrientationPlugin

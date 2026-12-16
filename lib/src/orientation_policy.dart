@@ -4,6 +4,7 @@ import 'dart:ui' show AppLifecycleState, Brightness;
 
 import 'package:brother_orientation/src/bed_overlay.dart';
 import 'package:brother_orientation/src/fullscreen_mode.dart';
+import 'package:brother_orientation/src/ios_orientation.dart';
 import 'package:brother_orientation/src/orientation_mode.dart';
 import 'package:brother_orientation/src/orientation_platform.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
@@ -402,7 +403,7 @@ abstract final class OrientationPolicy {
     compileSeq++;
     _manualExitVetoUnlockMask = OrientationPref.manualExitVetoUnlockMask;
     BedOverlay.sync(OrientationPref.orientationOverlay);
-    setSystemBarMask((OrientationPref.hideStatusBar ? 1 : 0) | (OrientationPref.hideNavBar ? 2 : 0));
+    applySystemBarPreferences();
     _brotherAppRuntimeLatch.clear();
     _brotherAppProposedRuntime.clear();
     final mode = OrientationPref.orientationPolicyMode;
@@ -434,9 +435,13 @@ abstract final class OrientationPolicy {
     final orientationEntry = advanced
         ? OrientationPref.advancedOrientationEntryOrientation
         : simpleEntry!;
-    final fullScreenRotationSource = advanced
+    final rawFullScreenRotationSource = advanced
         ? OrientationPref.advancedFullScreenRotationSource
         : OrientationPref.fullScreenRotationSource;
+    final fullScreenRotationSource = Platform.isIOS &&
+            rawFullScreenRotationSource == FullScreenRotationSource.alwaysAuto
+        ? FullScreenRotationSource.appGravity
+        : rawFullScreenRotationSource;
     final fullScreenAllowed = advanced
         ? OrientationPref.advancedFullScreenAllowedOrientation
         : OrientationPref.fullScreenAllowedOrientation;
@@ -514,15 +519,28 @@ abstract final class OrientationPolicy {
   }
 
   static Future<void> _compileBrotherTech() async {
-    final app = OrientationPlatform.virtualLock
-        ? OrientationPref.brotherAppPhase.copyWith(gravityFollowSystemLock: true)
-        : OrientationPref.brotherAppPhase;
-    final windowed = OrientationPlatform.virtualLock
-        ? OrientationPref.brotherWindowedPhase.copyWith(gravityFollowSystemLock: true)
-        : OrientationPref.brotherWindowedPhase;
-    final fullscreen = OrientationPlatform.virtualLock
-        ? OrientationPref.brotherFullscreenPhase.copyWith(gravityFollowSystemLock: true)
-        : OrientationPref.brotherFullscreenPhase;
+    BrotherPhaseConfig resolvePhase(
+      BrotherPhaseConfig base,
+      BrotherOrientationPhase phase,
+    ) {
+      final resolved = OrientationPlatform.virtualLock
+          ? base.copyWith(gravityFollowSystemLock: true)
+          : base;
+      return Platform.isIOS ? resolveIosBrotherPhase(resolved, phase) : resolved;
+    }
+
+    final app = resolvePhase(
+      OrientationPref.brotherAppPhase,
+      BrotherOrientationPhase.app,
+    );
+    final windowed = resolvePhase(
+      OrientationPref.brotherWindowedPhase,
+      BrotherOrientationPhase.windowed,
+    );
+    final fullscreen = resolvePhase(
+      OrientationPref.brotherFullscreenPhase,
+      BrotherOrientationPhase.fullscreen,
+    );
     bool usesGravity(BrotherPhaseConfig phase, {required bool appPhase}) =>
         !appPhase &&
         (phase.runtimeMode == BrotherRuntimeMode.appGravity ||
@@ -921,6 +939,10 @@ abstract final class OrientationPolicy {
         }
         return;
       default:
+        if (!Platform.isAndroid) {
+          await applyIosBrotherRuntimeMode(phase.runtimeMode);
+          return;
+        }
         final request = switch (phase.runtimeMode) {
           BrotherRuntimeMode.unspecified =>
             AndroidRequestedOrientation.unspecified,
@@ -1045,10 +1067,16 @@ abstract final class OrientationPolicy {
 // 被窝模式：1/2 为原版按时段/深色强锁；3/4 为按时段/深浅自动切换槽位；支持 4 个自由配置槽位
 final class _BedMode with WidgetsBindingObserver {
   static const int slotCount = 4;
-  static const List<String> _presetKeys = [
+  static final List<String> _presetKeys = [
     OrientationKeys.orientationOverlay,
     OrientationKeys.hideStatusBar,
     OrientationKeys.hideNavBar,
+    OrientationKeys.androidHideCaptionBar,
+    OrientationKeys.androidSystemBarsBehavior,
+    OrientationKeys.androidCutoutMode,
+    OrientationKeys.androidStatusBarContrast,
+    OrientationKeys.androidNavBarContrast,
+    if (Platform.isIOS) ...IosOrientationKeys.presetKeys,
     OrientationKeys.horizontalScreen,
     OrientationKeys.removeSafeAreaPortrait,
     OrientationKeys.removeSafeAreaLandscape,

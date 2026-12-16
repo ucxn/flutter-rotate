@@ -85,7 +85,7 @@ abstract final class OrientationPlatform {
   }
 
   static Future<int?> currentOrientationBit() async {
-    if (!Platform.isAndroid) return null;
+    if (!Platform.isAndroid && !Platform.isIOS) return null;
     final value = await _channel.invokeMethod<int>('currentOrientation');
     return switch (value) {
       AndroidRequestedOrientation.portrait => 1,
@@ -94,6 +94,21 @@ abstract final class OrientationPlatform {
       AndroidRequestedOrientation.reverseLandscape => 8,
       _ => null,
     };
+  }
+
+  static Future<void> setIosOrientationMask(int mask) async {
+    if (!Platform.isIOS) return;
+    await _channel.invokeMethod<void>('setIosOrientation', mask);
+  }
+
+  static Future<void> setIosSystemBars(List<int> args) async {
+    if (!Platform.isIOS) return;
+    await _channel.invokeMethod<void>('setIosSystemBars', args);
+  }
+
+  static Future<void> setAndroidSystemBars(List<int> args) async {
+    if (!Platform.isAndroid) return;
+    await _channel.invokeMethod<void>('setAndroidSystemBars', args);
   }
 }
 

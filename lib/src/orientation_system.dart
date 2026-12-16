@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:brother_orientation/src/ios_orientation.dart';
 import 'package:brother_orientation/src/orientation_mode.dart';
 import 'package:brother_orientation/src/orientation_platform.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
@@ -11,12 +12,17 @@ int? _lastOrientationRequest;
 
 Future<void>? _setPreferredOrientations(
   int request,
-  List<DeviceOrientation> orientations,
-) {
+  List<DeviceOrientation> orientations, {
+  int iosMask = 0,
+}) {
   final key = 0x20000 | request;
   if (_lastOrientationRequest == key) return null;
   _lastOrientationRequest = key;
-  return SystemChrome.setPreferredOrientations(orientations);
+  final fut = SystemChrome.setPreferredOrientations(orientations);
+  if (Platform.isIOS && iosMask != 0) {
+    return fut.then((_) => OrientationPlatform.setIosOrientationMask(iosMask));
+  }
+  return fut;
 }
 
 Future<void>? _setAndroidOrientation(int request) {
@@ -31,28 +37,28 @@ Future<void>? portraitUpMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.portrait);
   }
-  return _setPreferredOrientations(1, const [.portraitUp]);
+  return _setPreferredOrientations(1, const [.portraitUp], iosMask: 1);
 }
 
 Future<void>? portraitDownMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.reversePortrait);
   }
-  return _setPreferredOrientations(2, const [.portraitDown]);
+  return _setPreferredOrientations(2, const [.portraitDown], iosMask: 2);
 }
 
 Future<void>? landscapeLeftMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.landscape);
   }
-  return _setPreferredOrientations(4, const [.landscapeLeft]);
+  return _setPreferredOrientations(4, const [.landscapeLeft], iosMask: 4);
 }
 
 Future<void>? landscapeRightMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.reverseLandscape);
   }
-  return _setPreferredOrientations(8, const [.landscapeRight]);
+  return _setPreferredOrientations(8, const [.landscapeRight], iosMask: 8);
 }
 
 Future<void>? fullMode() {
@@ -62,6 +68,7 @@ Future<void>? fullMode() {
   return _setPreferredOrientations(
     OrientationMask.all,
     const [.portraitUp, .portraitDown, .landscapeLeft, .landscapeRight],
+    iosMask: OrientationMask.all,
   );
 }
 
@@ -69,7 +76,7 @@ Future<void>? followSystemMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.unspecified);
   }
-  return _setPreferredOrientations(16, const []);
+  return _setPreferredOrientations(16, const [], iosMask: OrientationMask.all);
 }
 
 Future<void>? fullSensorMode() {
@@ -82,6 +89,22 @@ Future<void>? fullSensorMode() {
 Future<void>? lockedMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.locked);
+  }
+  if (Platform.isIOS) {
+    return OrientationPlatform.currentOrientationBit().then((bit) {
+      switch (bit) {
+        case OrientationMask.portraitDown:
+          return portraitDownMode();
+        case OrientationMask.landscapeLeft:
+          return landscapeLeftMode();
+        case OrientationMask.landscapeRight:
+          return landscapeRightMode();
+        case OrientationMask.portraitUp:
+          return portraitUpMode();
+        default:
+          return null;
+      }
+    });
   }
   return null;
 }
@@ -102,7 +125,7 @@ Future<void>? applyAutoOrientationMask(
       if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
       if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
     ];
-    return _setPreferredOrientations(32 | mask, orientations);
+    return _setPreferredOrientations(32 | mask, orientations, iosMask: mask);
   }
 
   if (ignoreSystemLock) {
@@ -160,25 +183,79 @@ bool _showSystemBar = true;
 int _systemBarMask = 0;
 bool get showSystemBar_ => _showSystemBar;
 
-Future<void> _applyNormalSystemBar({bool startup = false}) => switch (_systemBarMask) {
-  1 => SystemChrome.setEnabledSystemUIMode(
-    .manual,
-    overlays: const [.bottom],
-  ),
-  2 => SystemChrome.setEnabledSystemUIMode(
-    .manual,
-    overlays: const [.top],
-  ),
-  3 => SystemChrome.setEnabledSystemUIMode(.immersiveSticky),
-  _ => startup
-      ? SystemChrome.setEnabledSystemUIMode(.edgeToEdge)
-      : SystemChrome.setEnabledSystemUIMode(
-          Platform.isAndroid && BrotherOrientationConfig.androidSdkInt < 29 ? .manual : .edgeToEdge,
-          overlays: SystemUiOverlay.values,
+Future<void> _applyNormalSystemBar({bool startup = false}) async {
+  if (Platform.isIOS) {
+    await applyIosNormalSystemBars();
+    return;
+  }
+
+  final hideTop = OrientationPref.hideStatusBar;
+  final navMode = OrientationPref.hideNavBarMode;
+  final hideBot = navMode != 0;
+  final hideCap = OrientationPref.androidHideCaptionBar;
+  final advBehavior = OrientationPref.androidSystemBarsBehavior;
+  final cutout = OrientationPref.androidCutoutMode;
+  final statusContrast = OrientationPref.androidStatusBarContrast ? 1 : 0;
+  final navContrast = OrientationPref.androidNavBarContrast ? 1 : 0;
+  final hideMask = (hideTop ? 1 : 0) | (hideBot ? 2 : 0) | (hideCap ? 4 : 0);
+  final effectiveBehavior = advBehavior != 0 ? advBehavior : (navMode == 2 ? 2 : (hideMask != 0 ? 1 : 0));
+
+  if (Platform.isAndroid) {
+    final useChromeOnly = advBehavior == 3 || advBehavior == 4 || advBehavior == 5;
+    if (advBehavior == 3) {
+      await SystemChrome.setEnabledSystemUIMode(.leanBack);
+    } else if (advBehavior == 4) {
+      await SystemChrome.setEnabledSystemUIMode(.edgeToEdge);
+    } else if (advBehavior == 5) {
+      await SystemChrome.setEnabledSystemUIMode(
+        .manual,
+        overlays: [
+          if (!hideTop) .top,
+          if (!hideBot) .bottom,
+        ],
+      );
+    } else if (hideMask == 0) {
+      await (startup
+          ? SystemChrome.setEnabledSystemUIMode(.edgeToEdge)
+          : SystemChrome.setEnabledSystemUIMode(
+              BrotherOrientationConfig.androidSdkInt < 29 ? .manual : .edgeToEdge,
+              overlays: SystemUiOverlay.values,
+            ));
+    } else if (BrotherOrientationConfig.androidSdkInt < 30) {
+      await switch (hideMask & 3) {
+        1 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.bottom]),
+        2 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.top]),
+        _ => SystemChrome.setEnabledSystemUIMode(
+          effectiveBehavior == 2 ? .immersiveSticky : .immersive,
         ),
-};
+      };
+    }
+    await OrientationPlatform.setAndroidSystemBars([
+      useChromeOnly ? -1 : hideMask,
+      effectiveBehavior == 2 ? 2 : 1,
+      cutout,
+      statusContrast,
+      navContrast,
+    ]);
+    return;
+  }
+
+  await switch (_systemBarMask) {
+    1 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.bottom]),
+    2 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.top]),
+    3 => SystemChrome.setEnabledSystemUIMode(.immersiveSticky),
+    _ => SystemChrome.setEnabledSystemUIMode(.edgeToEdge),
+  };
+}
 
 Future<void>? applyStartupSystemBar() => _applyNormalSystemBar(startup: true);
+
+Future<void>? applySystemBarPreferences() {
+  _systemBarMask =
+      (OrientationPref.hideStatusBar ? 1 : 0) |
+      (OrientationPref.hideNavBarMode != 0 ? 2 : 0);
+  return _showSystemBar ? _applyNormalSystemBar() : null;
+}
 
 Future<void>? setSystemBarMask(int mask) {
   if (_systemBarMask == mask) return null;
@@ -191,6 +268,9 @@ Future<void>? hideSystemBar() {
     return null;
   }
   _showSystemBar = false;
+  if (Platform.isIOS) {
+    return applyIosFullscreenSystemBars();
+  }
   return SystemChrome.setEnabledSystemUIMode(.immersiveSticky);
 }
 

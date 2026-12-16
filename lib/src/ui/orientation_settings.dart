@@ -7,7 +7,9 @@ import 'package:brother_orientation/src/orientation_mode.dart';
 import 'package:brother_orientation/src/orientation_policy.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
 import 'package:brother_orientation/src/ui/gravity_sensor_settings.dart';
+import 'package:brother_orientation/src/ui/ios_orientation_settings.dart';
 import 'package:brother_orientation/src/ui/setting_widgets.dart';
+import 'package:brother_orientation/src/ui/system_bar_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
@@ -714,9 +716,11 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   String _signalMaskLabel(int mask) {
     final values = [
       if (mask & BrotherOrientationSignalMask.window != 0) '界面方向变化',
-      if (mask & BrotherOrientationSignalMask.proposedSystem != 0)
+      if (!Platform.isIOS &&
+          mask & BrotherOrientationSignalMask.proposedSystem != 0)
         '系统建议方向变化',
-      if (mask & BrotherOrientationSignalMask.appGravity != 0) 'APP 重力传感器方向变化',
+      if (mask & BrotherOrientationSignalMask.appGravity != 0)
+        Platform.isIOS ? '设备物理姿态变化' : 'APP 重力传感器方向变化',
     ];
     return values.isEmpty ? '无' : values.join(' + ');
   }
@@ -747,12 +751,13 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                     '界面方向变化（窗口尺寸）',
                     BrotherOrientationSignalMask.window,
                   ),
+                  if (!Platform.isIOS)
+                    item(
+                      '系统建议方向（Android 14 起，旋转锁定时也可用）',
+                      BrotherOrientationSignalMask.proposedSystem,
+                    ),
                   item(
-                    '系统建议方向（Android 14 起，旋转锁定时也可用）',
-                    BrotherOrientationSignalMask.proposedSystem,
-                  ),
-                  item(
-                    'APP 重力传感器方向变化',
+                    Platform.isIOS ? '设备物理姿态变化（无视系统旋转锁）' : 'APP 重力传感器方向变化',
                     BrotherOrientationSignalMask.appGravity,
                   ),
                 ],
@@ -860,11 +865,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           subtitle: phase.resumeAction.desc,
           onTap: _editBrotherResumeAction,
         ),
-      _selectTile(
-        title: '运行期间的旋转方式',
-        subtitle: _brotherRuntimeLabel(phase.runtimeMode),
-        onTap: _editBrotherRuntimeMode,
-      ),
+      if (Platform.isIOS)
+        buildIosBrotherRuntimeTile(
+          context: context,
+          phase: _brotherPhase,
+          onSave: _writeBrotherValue,
+        )
+      else
+        _selectTile(
+          title: '运行期间的旋转方式',
+          subtitle: _brotherRuntimeLabel(phase.runtimeMode),
+          onTap: _editBrotherRuntimeMode,
+        ),
       if (_brotherPhase != BrotherOrientationPhase.fullscreen) ...[
         _selectTile(
           title: '从下级以横屏返回后的旋转方式',
@@ -910,21 +922,23 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         subtitle: '${_directionMaskLabel(phase.allowedMask)}${phase.allowedBasis == BrotherAllowedBasis.fixed ? '' : '（未选「固定方向」，此项不生效）'}',
         onTap: _editBrotherAllowedMask,
       ),
-      SwitchListTile(
-        title: const Text('重力 / 系统建议方向遵守系统旋转锁定'),
-        subtitle: const Text('仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转'),
-        value: phase.gravityFollowSystemLock,
-        onChanged: (value) => _writeBrotherPhase(
-          phase.copyWith(gravityFollowSystemLock: value),
+      if (Platform.isAndroid) ...[
+        SwitchListTile(
+          title: const Text('重力 / 系统建议方向遵守系统旋转锁定'),
+          subtitle: const Text('仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转'),
+          value: phase.gravityFollowSystemLock,
+          onChanged: (value) => _writeBrotherPhase(
+            phase.copyWith(gravityFollowSystemLock: value),
+          ),
         ),
-      ),
-      if (_brotherPhase != BrotherOrientationPhase.app)
-        _selectTile(
-          title: 'APP 重力判定横竖的倾斜角度',
-          subtitle: '${phase.angleDegrees}°',
-          onTap: _editBrotherAngle,
-        ),
-      _gravityAdvancedTile('三个页面类型共用（全局生效）'),
+        if (_brotherPhase != BrotherOrientationPhase.app)
+          _selectTile(
+            title: 'APP 重力判定横竖的倾斜角度',
+            subtitle: '${phase.angleDegrees}°',
+            onTap: _editBrotherAngle,
+          ),
+        _gravityAdvancedTile('三个页面类型共用（全局生效）'),
+      ],
     ];
   }
 
@@ -1629,19 +1643,55 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 defaultVal: OrientationPref.controlsLockOrientation,
                 onChanged: (_) => OrientationPolicy.compile(),
               ),
-              BrotherSwitchItem(
-                title: '隐藏顶部状态栏',
-                subtitle: '可与底部导航栏任意组合，随时随槽位切换',
-                setKey: OrientationKeys.hideStatusBar,
-                defaultVal: OrientationPref.hideStatusBar,
-                onChanged: (_) => OrientationPolicy.compile(),
+              ListTile(
+                title: const Text('隐藏顶部状态栏'),
+                subtitle: const Text('点左侧进入系统栏高级设置，点右侧直接开关'),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SystemBarSettingsPage(),
+                  ),
+                ),
+                trailing: Switch(
+                  value: OrientationPref.hideStatusBar,
+                  onChanged: (v) async {
+                    await BrotherOrientationConfig.storage.put(
+                      OrientationKeys.hideStatusBar,
+                      v,
+                    );
+                    await OrientationPolicy.compile();
+                    if (mounted) setState(() {});
+                  },
+                ),
               ),
-              BrotherSwitchItem(
-                title: '隐藏底部导航栏',
-                subtitle: '隐藏系统底部导航栏 / 三大金刚键，可单独开关',
-                setKey: OrientationKeys.hideNavBar,
-                defaultVal: OrientationPref.hideNavBar,
-                onChanged: (_) => OrientationPolicy.compile(),
+              ListTile(
+                title: Text(Platform.isIOS ? '底部横条（小白条）' : '隐藏底部导航栏'),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: [
+                      const ButtonSegment<int>(value: 0, label: Text('正常')),
+                      ButtonSegment<int>(
+                        value: 1,
+                        label: Text(Platform.isIOS ? '自动淡出' : '常规隐藏'),
+                      ),
+                      ButtonSegment<int>(
+                        value: 2,
+                        label: Text(Platform.isIOS ? '防误触' : '粘性沉浸'),
+                      ),
+                    ],
+                    selected: {OrientationPref.hideNavBarMode},
+                    onSelectionChanged: (sel) async {
+                      await BrotherOrientationConfig.storage.put(
+                        OrientationKeys.hideNavBar,
+                        sel.first,
+                      );
+                      await OrientationPolicy.compile();
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

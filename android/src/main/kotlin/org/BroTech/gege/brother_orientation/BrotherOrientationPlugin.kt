@@ -9,6 +9,9 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Surface
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -147,6 +150,12 @@ class BrotherOrientationPlugin :
                 gravityRotation?.updateConfig(args)
                 result.success(null)
             }
+            "setAndroidSystemBars" -> {
+                if (act != null) {
+                    applyAndroidSystemBars(act, call.arguments as List<*>)
+                }
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }
@@ -204,6 +213,59 @@ class BrotherOrientationPlugin :
         if (clearSink) {
             gravitySink = null
             gravityArgs = null
+        }
+    }
+
+    private fun applyAndroidSystemBars(act: Activity, args: List<*>) {
+        val window = act.window ?: return
+        val hideMask = (args[0] as Number).toInt()
+        val behavior = (args[1] as Number).toInt()
+        val cutoutMode = (args[2] as Number).toInt()
+        val statusBarContrast = (args[3] as Number).toInt() != 0
+        val navBarContrast = (args[4] as Number).toInt() != 0
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val lp = window.attributes
+            val nextCutout = when (cutoutMode) {
+                1 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                2 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+                3 -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+                else -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+            }
+            if (lp.layoutInDisplayCutoutMode != nextCutout) {
+                lp.layoutInDisplayCutoutMode = nextCutout
+                window.attributes = lp
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = statusBarContrast
+            window.isNavigationBarContrastEnforced = navBarContrast
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && hideMask >= 0) {
+            val controller = window.insetsController ?: return
+            if (behavior == 1 || behavior == 2) {
+                controller.systemBarsBehavior = if (behavior == 2) {
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                } else {
+                    WindowInsetsController.BEHAVIOR_DEFAULT
+                }
+            }
+            var hideTypes = 0
+            var showTypes = 0
+            if ((hideMask and 1) != 0) hideTypes = hideTypes or WindowInsets.Type.statusBars()
+            else showTypes = showTypes or WindowInsets.Type.statusBars()
+            if ((hideMask and 2) != 0) hideTypes = hideTypes or WindowInsets.Type.navigationBars()
+            else showTypes = showTypes or WindowInsets.Type.navigationBars()
+            if ((hideMask and 4) != 0) hideTypes = hideTypes or WindowInsets.Type.captionBar()
+            else showTypes = showTypes or WindowInsets.Type.captionBar()
+            if (hideTypes != 0) controller.hide(hideTypes)
+            if (showTypes != 0) controller.show(showTypes)
         }
     }
 
