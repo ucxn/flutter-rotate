@@ -2,10 +2,10 @@ import Flutter
 import ObjectiveC.runtime
 import UIKit
 
-private var boHomeIndicatorAutoHidden = false
-private var boDeferredEdges: UIRectEdge = []
-private var boStatusBarAnimation: UIStatusBarAnimation = .none
-private var boStatusBarStyleOverride = 0
+private var boHomeIndicatorOverride = -1 // -1=原样, 0=常显, 1=自动淡出
+private var boDeferredEdgesOverride = -1 // -1=原样, 0..15=四边掩码
+private var boStatusBarAnimOverride = -1 // -1=原样, 0=none, 1=fade, 2=slide
+private var boStatusBarStyleOverride = 0 // 0=原样, 1=light, 2=dark
 private var boHooksInstalled = false
 
 private func boSwizzle(_ cls: AnyClass, _ original: Selector, _ replacement: Selector) {
@@ -59,15 +59,35 @@ private func boInstallViewControllerHooksOnce() {
 
 extension FlutterViewController {
   @objc func bo_prefersHomeIndicatorAutoHidden() -> Bool {
-    return boHomeIndicatorAutoHidden
+    if boHomeIndicatorOverride < 0 {
+      return self.bo_prefersHomeIndicatorAutoHidden()
+    }
+    return boHomeIndicatorOverride != 0
   }
 
   @objc func bo_preferredScreenEdgesDeferringSystemGestures() -> UIRectEdge {
-    return boDeferredEdges
+    if boDeferredEdgesOverride < 0 {
+      return self.bo_preferredScreenEdgesDeferringSystemGestures()
+    }
+    var edges: UIRectEdge = []
+    if (boDeferredEdgesOverride & 1) != 0 { edges.insert(.top) }
+    if (boDeferredEdgesOverride & 2) != 0 { edges.insert(.left) }
+    if (boDeferredEdgesOverride & 4) != 0 { edges.insert(.bottom) }
+    if (boDeferredEdgesOverride & 8) != 0 { edges.insert(.right) }
+    return edges
   }
 
   @objc func bo_preferredStatusBarUpdateAnimation() -> UIStatusBarAnimation {
-    return boStatusBarAnimation
+    switch boStatusBarAnimOverride {
+    case 0:
+      return .none
+    case 1:
+      return .fade
+    case 2:
+      return .slide
+    default:
+      return self.bo_preferredStatusBarUpdateAnimation()
+    }
   }
 
   @objc func bo_preferredStatusBarStyle() -> UIStatusBarStyle {
@@ -85,7 +105,6 @@ extension FlutterViewController {
   private let gravityHandler = IosGravityStreamHandler()
 
   public static func register(with registrar: FlutterPluginRegistrar) {
-    boInstallViewControllerHooksOnce()
     let instance = BrotherOrientationPlugin()
     let methodChannel = FlutterMethodChannel(
       name: "brother_orientation/method",
@@ -137,9 +156,9 @@ extension FlutterViewController {
       return 1
     case .portraitUpsideDown:
       return 9
-    case .landscapeLeft:
-      return 0
     case .landscapeRight:
+      return 0
+    case .landscapeLeft:
       return 8
     default:
       return nil
@@ -150,8 +169,8 @@ extension FlutterViewController {
     var mask: UIInterfaceOrientationMask = []
     if (maskBits & 1) != 0 { mask.insert(.portrait) }
     if (maskBits & 2) != 0 { mask.insert(.portraitUpsideDown) }
-    if (maskBits & 4) != 0 { mask.insert(.landscapeLeft) }
-    if (maskBits & 8) != 0 { mask.insert(.landscapeRight) }
+    if (maskBits & 4) != 0 { mask.insert(.landscapeRight) }
+    if (maskBits & 8) != 0 { mask.insert(.landscapeLeft) }
     if mask.isEmpty { mask = .all }
     if #available(iOS 16.0, *) {
       guard let scene = activeWindowScene() else { return }
@@ -160,22 +179,14 @@ extension FlutterViewController {
   }
 
   private func applyIosSystemBars(_ args: [Int]) {
-    boHomeIndicatorAutoHidden = args[0] != 0
-    var edges: UIRectEdge = []
-    let edgeMask = args[1]
-    if (edgeMask & 1) != 0 { edges.insert(.top) }
-    if (edgeMask & 2) != 0 { edges.insert(.left) }
-    if (edgeMask & 4) != 0 { edges.insert(.bottom) }
-    if (edgeMask & 8) != 0 { edges.insert(.right) }
-    boDeferredEdges = edges
-    switch args[2] {
-    case 1:
-      boStatusBarAnimation = .fade
-    case 2:
-      boStatusBarAnimation = .slide
-    default:
-      boStatusBarAnimation = .none
+    if args[0] >= 0 || args[1] >= 0 || args[2] >= 0 || args[3] != 0 {
+      boInstallViewControllerHooksOnce()
+    } else if !boHooksInstalled {
+      return
     }
+    boHomeIndicatorOverride = args[0]
+    boDeferredEdgesOverride = args[1]
+    boStatusBarAnimOverride = args[2]
     boStatusBarStyleOverride = args[3]
     guard let vc = activeRootViewController() else { return }
     vc.setNeedsUpdateOfHomeIndicatorAutoHidden()

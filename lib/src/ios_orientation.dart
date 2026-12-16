@@ -20,11 +20,6 @@ enum IosBrotherRuntimeMode {
     'like：跟随系统旋转锁定，限于最终许可',
     0xFF1976D2,
   ),
-  kickThenFollowSystem(
-    '切到位后交权给系统白名单（遵守旋转锁）',
-    'like：进入方向切屏 + 跟随系统旋转锁定',
-    0xFF0288D1,
-  ),
   physicalDriveAllowed(
     '硬件物理姿态驱动（无视旋转锁，限于最终许可）',
     'like：APP 重力传感器 / 系统建议旋转方向控制',
@@ -64,8 +59,7 @@ enum IosBrotherRuntimeMode {
   BrotherRuntimeMode toBrotherRuntimeMode() => switch (this) {
     IosBrotherRuntimeMode.inheritRequest => BrotherRuntimeMode.inheritRequest,
     IosBrotherRuntimeMode.unspecified => BrotherRuntimeMode.unspecified,
-    IosBrotherRuntimeMode.followSystemAllowed ||
-    IosBrotherRuntimeMode.kickThenFollowSystem =>
+    IosBrotherRuntimeMode.followSystemAllowed =>
       BrotherRuntimeMode.followSystemAllowed,
     IosBrotherRuntimeMode.physicalDriveAllowed => BrotherRuntimeMode.appGravity,
     IosBrotherRuntimeMode.locked => BrotherRuntimeMode.locked,
@@ -163,6 +157,8 @@ Future<void> applyIosBrotherRuntimeMode(BrotherRuntimeMode mode) async {
   }
 }
 
+bool _iosSystemBarsTouched = false;
+
 Future<void> applyIosNormalSystemBars() async {
   final hideTop = OrientationPref.hideStatusBar;
   await SystemChrome.setEnabledSystemUIMode(
@@ -172,25 +168,34 @@ Future<void> applyIosNormalSystemBars() async {
   final navMode = OrientationPref.hideNavBarMode;
   final homePref = IosOrientationPref.homeIndicatorAutoHide;
   final homeAutoHide =
-      homePref == 0 ? (navMode == 1 ? 1 : 0) : (homePref == 2 ? 1 : 0);
+      homePref == 0 ? (navMode == 1 ? 1 : -1) : (homePref == 2 ? 1 : 0);
   final deferPref = IosOrientationPref.deferSystemGesturesMask;
-  final deferMask = deferPref < 0 ? (navMode == 2 ? 4 : 0) : deferPref;
+  final deferMask = deferPref < 0 ? (navMode == 2 ? 4 : -1) : deferPref;
+  final anim = IosOrientationPref.statusBarAnim - 1;
+  final style = IosOrientationPref.statusBarStyle;
+  if (homeAutoHide < 0 && deferMask < 0 && anim < 0 && style == 0) {
+    if (!_iosSystemBarsTouched) return;
+  } else {
+    _iosSystemBarsTouched = true;
+  }
   await OrientationPlatform.setIosSystemBars([
     homeAutoHide,
     deferMask,
-    IosOrientationPref.statusBarAnim,
-    IosOrientationPref.statusBarStyle,
+    anim,
+    style,
   ]);
 }
 
-Future<void> applyIosFullscreenSystemBars() =>
-    SystemChrome.setEnabledSystemUIMode(.immersiveSticky).then(
-      (_) => OrientationPlatform.setIosSystemBars([
-        1,
-        IosOrientationPref.deferSystemGesturesMask >= 0
-            ? IosOrientationPref.deferSystemGesturesMask
-            : 4,
-        IosOrientationPref.statusBarAnim,
-        IosOrientationPref.statusBarStyle,
-      ]),
-    );
+Future<void> applyIosFullscreenSystemBars() {
+  _iosSystemBarsTouched = true;
+  return SystemChrome.setEnabledSystemUIMode(.immersiveSticky).then(
+    (_) => OrientationPlatform.setIosSystemBars([
+      1,
+      IosOrientationPref.deferSystemGesturesMask >= 0
+          ? IosOrientationPref.deferSystemGesturesMask
+          : 4,
+      IosOrientationPref.statusBarAnim - 1,
+      IosOrientationPref.statusBarStyle,
+    ]),
+  );
+}

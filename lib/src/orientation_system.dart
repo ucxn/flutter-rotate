@@ -195,8 +195,8 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
   final hideCap = OrientationPref.androidHideCaptionBar;
   final advBehavior = OrientationPref.androidSystemBarsBehavior;
   final cutout = OrientationPref.androidCutoutMode;
-  final statusContrast = OrientationPref.androidStatusBarContrast ? 1 : 0;
-  final navContrast = OrientationPref.androidNavBarContrast ? 1 : 0;
+  final statusContrast = OrientationPref.androidStatusBarContrast;
+  final navContrast = OrientationPref.androidNavBarContrast;
   final hideMask = (hideTop ? 1 : 0) | (hideBot ? 2 : 0) | (hideCap ? 4 : 0);
   final effectiveBehavior = advBehavior != 0 ? advBehavior : (navMode == 2 ? 2 : (hideMask != 0 ? 1 : 0));
 
@@ -221,6 +221,9 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
               BrotherOrientationConfig.androidSdkInt < 29 ? .manual : .edgeToEdge,
               overlays: SystemUiOverlay.values,
             ));
+      if (cutout == 0 && statusContrast == 0 && navContrast == 0) {
+        return;
+      }
     } else if (BrotherOrientationConfig.androidSdkInt < 30) {
       await switch (hideMask & 3) {
         1 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.bottom]),

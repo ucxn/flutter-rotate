@@ -221,20 +221,21 @@ class BrotherOrientationPlugin :
         val hideMask = (args[0] as Number).toInt()
         val behavior = (args[1] as Number).toInt()
         val cutoutMode = (args[2] as Number).toInt()
-        val statusBarContrast = (args[3] as Number).toInt() != 0
-        val navBarContrast = (args[4] as Number).toInt() != 0
+        val statusBarContrast = (args[3] as Number).toInt()
+        val navBarContrast = (args[4] as Number).toInt()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (cutoutMode != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val lp = window.attributes
             val nextCutout = when (cutoutMode) {
-                1 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                2 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
-                3 -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                1 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+                2 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                3 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+                4 -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                 } else {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 }
-                else -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+                else -> lp.layoutInDisplayCutoutMode
             }
             if (lp.layoutInDisplayCutoutMode != nextCutout) {
                 lp.layoutInDisplayCutoutMode = nextCutout
@@ -243,8 +244,12 @@ class BrotherOrientationPlugin :
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isStatusBarContrastEnforced = statusBarContrast
-            window.isNavigationBarContrastEnforced = navBarContrast
+            if (statusBarContrast != 0) {
+                window.isStatusBarContrastEnforced = statusBarContrast == 1
+            }
+            if (navBarContrast != 0) {
+                window.isNavigationBarContrastEnforced = navBarContrast == 1
+            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && hideMask >= 0) {

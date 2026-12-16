@@ -79,9 +79,10 @@ List<Widget> buildIosSystemBarItems({
   required String Function(List<(int, String)> options, int value) labelOf,
 }) {
   const anims = <(int, String)>[
-    (0, '无动画（瞬切）'),
-    (1, '淡入淡出'),
-    (2, '上下滑出'),
+    (0, '不干预（保留系统默认）'),
+    (1, '无动画（瞬切）'),
+    (2, '淡入淡出'),
+    (3, '上下滑出'),
   ];
   const styles = <(int, String)>[
     (0, '跟随系统深浅色'),

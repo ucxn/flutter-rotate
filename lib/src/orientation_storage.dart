@@ -469,12 +469,10 @@ abstract final class OrientationPref {
   static bool get gravityFollowSystemLock =>
       BrotherOrientationConfig.storage.read(OrientationKeys.gravityFollowSystemLock, defaultValue: true);
 
-  static int get hideNavBarMode {
-    final v = BrotherOrientationConfig.storage.get(OrientationKeys.hideNavBar);
-    if (v is int) return v;
-    if (v is bool) return v ? 1 : 0;
-    return 0;
-  }
+  static int get hideNavBarMode => BrotherOrientationConfig.storage.read(
+    OrientationKeys.hideNavBar,
+    defaultValue: 0,
+  );
 
   static bool get hideNavBar => hideNavBarMode != 0;
 
@@ -496,14 +494,14 @@ abstract final class OrientationPref {
     defaultValue: 0,
   );
 
-  static bool get androidStatusBarContrast => BrotherOrientationConfig.storage.read(
+  static int get androidStatusBarContrast => BrotherOrientationConfig.storage.read(
     OrientationKeys.androidStatusBarContrast,
-    defaultValue: true,
+    defaultValue: 0,
   );
 
-  static bool get androidNavBarContrast => BrotherOrientationConfig.storage.read(
+  static int get androidNavBarContrast => BrotherOrientationConfig.storage.read(
     OrientationKeys.androidNavBarContrast,
-    defaultValue: true,
+    defaultValue: 0,
   );
 
   static int get manualExitVetoUnlockMask => BrotherOrientationConfig.storage.read(

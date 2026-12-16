@@ -23,10 +23,17 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
   ];
 
   static const _androidCutouts = <(int, String)>[
-    (0, '系统默认'),
-    (1, '短边铺满（横竖屏均延伸进短边挖孔区）'),
-    (2, '永不侵入（横竖屏均严格避开挖孔与刘海）'),
-    (3, '四边强行铺满（连长边挖孔也铺满，Android 11 起）'),
+    (0, '不干预（保持软件原本主题设置）'),
+    (1, '系统默认（横屏通常避让挖孔）'),
+    (2, '短边铺满（横竖屏均延伸进短边挖孔区）'),
+    (3, '永不侵入（横竖屏均严格避开挖孔与刘海）'),
+    (4, '四边强行铺满（连长边挖孔也铺满，Android 11 起）'),
+  ];
+
+  static const _androidContrastOptions = <(int, String)>[
+    (0, '不干预（保持软件原本设置）'),
+    (1, '强制开启系统垫底'),
+    (2, '强制关闭系统垫底（彻底透明）'),
   ];
 
   Future<void> _putAndApply(String key, Object value) async {
@@ -117,19 +124,37 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
                   options: _androidCutouts,
                 ),
               ),
-              SwitchListTile(
+              ListTile(
                 title: const Text('状态栏对比度系统垫底'),
-                subtitle: const Text('关闭后移除系统为保证可读性强制加上的半透明垫底（Android 10 起）'),
-                value: OrientationPref.androidStatusBarContrast,
-                onChanged: (v) =>
-                    _putAndApply(OrientationKeys.androidStatusBarContrast, v),
+                subtitle: Text(
+                  _labelOf(
+                    _androidContrastOptions,
+                    OrientationPref.androidStatusBarContrast,
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _pickInt(
+                  title: '状态栏对比度系统垫底（Android 10 起）',
+                  key: OrientationKeys.androidStatusBarContrast,
+                  current: OrientationPref.androidStatusBarContrast,
+                  options: _androidContrastOptions,
+                ),
               ),
-              SwitchListTile(
+              ListTile(
                 title: const Text('导航栏对比度系统垫底'),
-                subtitle: const Text('关闭后移除底部小白条下方强制加上的灰白垫底（Android 10 起）'),
-                value: OrientationPref.androidNavBarContrast,
-                onChanged: (v) =>
-                    _putAndApply(OrientationKeys.androidNavBarContrast, v),
+                subtitle: Text(
+                  _labelOf(
+                    _androidContrastOptions,
+                    OrientationPref.androidNavBarContrast,
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _pickInt(
+                  title: '导航栏对比度系统垫底（Android 10 起）',
+                  key: OrientationKeys.androidNavBarContrast,
+                  current: OrientationPref.androidNavBarContrast,
+                  options: _androidContrastOptions,
+                ),
               ),
             ] else if (Platform.isIOS)
               ...buildIosSystemBarItems(
