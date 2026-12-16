@@ -101,6 +101,9 @@ extension FlutterViewController {
 }
 
 @objc public class BrotherOrientationPlugin: NSObject, FlutterPlugin {
+  private static let updateClientSettingsSel = NSSelectorFromString("_updateUIClientSettingsWithBlock:")
+  private static let setInterfaceOriSel = NSSelectorFromString("setInterfaceOrientation:")
+  private static let setSupportedOriSel = NSSelectorFromString("setSupportedInterfaceOrientations:")
   private let gravityHandler = IosGravityStreamHandler()
 
   public static func register(with registrar: FlutterPluginRegistrar) {
@@ -132,8 +135,6 @@ extension FlutterViewController {
         applyIosSystemBars(args)
       }
       result(nil)
-    case "iosLab":
-      IosRotationLab.handle(call.arguments, result: result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -173,10 +174,81 @@ extension FlutterViewController {
     if (maskBits & 4) != 0 { mask.insert(.landscapeRight) }
     if (maskBits & 8) != 0 { mask.insert(.landscapeLeft) }
     if mask.isEmpty { mask = .all }
-    if #available(iOS 16.0, *) {
-      guard let scene = activeWindowScene() else { return }
-      scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { _ in }
+    guard let scene = activeWindowScene() else { return }
+    if #available(iOS 16.0, *), UIDevice.current.userInterfaceIdiom != .pad {
+      scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { [weak self] _ in
+        if Thread.isMainThread {
+          self?.applySceneClientSettings(scene, mask: mask)
+        } else {
+          DispatchQueue.main.async {
+            self?.applySceneClientSettings(scene, mask: mask)
+          }
+        }
+      }
+    } else {
+      applySceneClientSettings(scene, mask: mask)
     }
+  }
+
+  private func orientationMaskBit(_ ori: UIInterfaceOrientation) -> UIInterfaceOrientationMask {
+    switch ori {
+    case .portrait:
+      return .portrait
+    case .portraitUpsideDown:
+      return .portraitUpsideDown
+    case .landscapeRight:
+      return .landscapeRight
+    case .landscapeLeft:
+      return .landscapeLeft
+    default:
+      return []
+    }
+  }
+
+  private func pickTargetOrientation(for mask: UIInterfaceOrientationMask) -> UIInterfaceOrientation? {
+    switch UIDevice.current.orientation {
+    case .portrait where mask.contains(.portrait):
+      return .portrait
+    case .portraitUpsideDown where mask.contains(.portraitUpsideDown):
+      return .portraitUpsideDown
+    case .landscapeLeft where mask.contains(.landscapeRight):
+      return .landscapeRight
+    case .landscapeRight where mask.contains(.landscapeLeft):
+      return .landscapeLeft
+    default:
+      break
+    }
+    if mask.contains(.portrait) { return .portrait }
+    if mask.contains(.landscapeRight) { return .landscapeRight }
+    if mask.contains(.landscapeLeft) { return .landscapeLeft }
+    if mask.contains(.portraitUpsideDown) { return .portraitUpsideDown }
+    return nil
+  }
+
+  private func applySceneClientSettings(_ scene: UIWindowScene, mask: UIInterfaceOrientationMask) {
+    let sel = BrotherOrientationPlugin.updateClientSettingsSel
+    guard scene.responds(to: sel), let m = class_getInstanceMethod(type(of: scene), sel) else {
+      return
+    }
+    let needRotate = !mask.contains(orientationMaskBit(scene.interfaceOrientation))
+    let targetOri = needRotate ? pickTargetOrientation(for: mask) : nil
+    typealias UpdateFn = @convention(c) (AnyObject, Selector, @convention(block) (AnyObject) -> Void) -> Void
+    let updateFn = unsafeBitCast(method_getImplementation(m), to: UpdateFn.self)
+    updateFn(scene, sel, { settings in
+      let sOri = BrotherOrientationPlugin.setInterfaceOriSel
+      if let target = targetOri,
+         settings.responds(to: sOri),
+         let mOri = class_getInstanceMethod(type(of: settings), sOri) {
+        typealias SetOri = @convention(c) (AnyObject, Selector, Int) -> Void
+        unsafeBitCast(method_getImplementation(mOri), to: SetOri.self)(settings, sOri, target.rawValue)
+      }
+      let sMask = BrotherOrientationPlugin.setSupportedOriSel
+      if settings.responds(to: sMask),
+         let mMask = class_getInstanceMethod(type(of: settings), sMask) {
+        typealias SetMask = @convention(c) (AnyObject, Selector, UInt) -> Void
+        unsafeBitCast(method_getImplementation(mMask), to: SetMask.self)(settings, sMask, mask.rawValue)
+      }
+    })
   }
 
   private func applyIosSystemBars(_ args: [Int]) {
