@@ -25,13 +25,14 @@ class BrotherSelectDialog<T> extends StatelessWidget {
       content: SingleChildScrollView(
         child: RadioGroup<T>(
           groupValue: value,
-          onChanged: (v) => Navigator.of(context).pop(v),
+          onChanged: (v) => Navigator.of(context).pop(v ?? value),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < values.length; i++)
                 RadioListTile<T>(
                   dense: true,
+                  toggleable: true,
                   value: values[i].$1,
                   title: Text(values[i].$2, style: titleMedium),
                   subtitle: subtitleBuilder?.call(context, i),
@@ -74,6 +75,17 @@ class _BrotherSwitchItemState extends State<BrotherSwitchItem> {
       widget.setKey,
       defaultValue: widget.defaultVal,
     ) as bool;
+  }
+
+  @override
+  void didUpdateWidget(covariant BrotherSwitchItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.setKey != widget.setKey) {
+      _val = BrotherOrientationConfig.storage.get(
+        widget.setKey,
+        defaultValue: widget.defaultVal,
+      ) as bool;
+    }
   }
 
   Future<void> _toggle(bool next) async {

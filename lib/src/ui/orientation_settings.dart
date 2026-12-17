@@ -398,15 +398,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   }
 
   Future<void> _showManualExitConfirmationsDialog() async {
-    final controller = TextEditingController(
-      text: OrientationPref.advancedManualExitConfirmations.toString(),
-    );
+    var text = OrientationPref.advancedManualExitConfirmations.toString();
     final res = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('手动进入的全屏：竖置几次才自动退出'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: text,
+          onChanged: (v) => text = v,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: const InputDecoration(
@@ -416,14 +415,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
           TextButton(
-            onPressed: () => Navigator.of(context).pop(int.tryParse(controller.text),
-            ),
+            onPressed: () => Navigator.of(context).pop(int.tryParse(text)),
             child: const Text('确定'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (res == null) return;
     await BrotherOrientationConfig.storage.put(
       OrientationKeys.advancedManualExitConfirmations,
@@ -781,14 +778,15 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     required String title,
     required int initial,
     String helper = '非负整数；不设上限',
-  }) async {
-    final controller = TextEditingController(text: initial.toString());
-    final res = await showDialog<int>(
+  }) {
+    var text = initial.toString();
+    return showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: text,
+          onChanged: (v) => text = v,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(helperText: helper),
@@ -796,14 +794,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
           TextButton(
-            onPressed: () => Navigator.of(context).pop(int.tryParse(controller.text)),
+            onPressed: () => Navigator.of(context).pop(int.tryParse(text)),
             child: const Text('确定'),
           ),
         ],
       ),
     );
-    controller.dispose();
-    return res;
   }
 
   Future<void> _writeBrotherValue(String key, Object value) async {

@@ -180,6 +180,7 @@ Future<void>? applyAutoOrientationMask(
 }
 
 bool _showSystemBar = true;
+bool _androidNativeBarsTouched = false;
 int _systemBarMask = 0;
 bool get showSystemBar_ => _showSystemBar;
 
@@ -221,11 +222,15 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
               BrotherOrientationConfig.androidSdkInt < 29 ? .manual : .edgeToEdge,
               overlays: SystemUiOverlay.values,
             ));
-      if (cutout == 0 && statusContrast == 0 && navContrast == 0) {
+      if (cutout == 0 &&
+          statusContrast == 0 &&
+          navContrast == 0 &&
+          !_androidNativeBarsTouched) {
         return;
       }
     } else if (BrotherOrientationConfig.androidSdkInt < 30) {
       await switch (hideMask & 3) {
+        0 => SystemChrome.setEnabledSystemUIMode(.edgeToEdge),
         1 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.bottom]),
         2 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.top]),
         _ => SystemChrome.setEnabledSystemUIMode(
@@ -233,6 +238,7 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
         ),
       };
     }
+    _androidNativeBarsTouched = !useChromeOnly && hideMask != 0;
     await OrientationPlatform.setAndroidSystemBars([
       useChromeOnly ? -1 : hideMask,
       effectiveBehavior == 2 ? 2 : 1,

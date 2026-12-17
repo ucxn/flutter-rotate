@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:brother_orientation/src/fullscreen_mode.dart';
 import 'package:brother_orientation/src/orientation_mode.dart';
 import 'package:flutter/foundation.dart' show VoidCallback;
@@ -309,7 +311,9 @@ abstract final class OrientationPref {
 
   static int get brotherEnterSignalMask => BrotherOrientationConfig.storage.read(
     OrientationKeys.brotherEnterSignalMask,
-    defaultValue: BrotherOrientationSignalMask.proposedSystem,
+    defaultValue: Platform.isAndroid
+        ? BrotherOrientationSignalMask.proposedSystem
+        : 0,
   );
 
   static int get brotherEnterSignalRequired => BrotherOrientationConfig.storage.read(
@@ -325,7 +329,9 @@ abstract final class OrientationPref {
 
   static int get brotherExitSignalMask => BrotherOrientationConfig.storage.read(
     OrientationKeys.brotherExitSignalMask,
-    defaultValue: BrotherOrientationSignalMask.proposedSystem,
+    defaultValue: Platform.isAndroid
+        ? BrotherOrientationSignalMask.proposedSystem
+        : 0,
   );
 
   static int get brotherExitSignalRequired => BrotherOrientationConfig.storage.read(
