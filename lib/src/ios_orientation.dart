@@ -78,6 +78,15 @@ abstract final class IosOrientationKeys {
   static const String brotherAppRuntimeMode = 'iosBrotherAppRuntimeMode';
   static const String brotherWindowedRuntimeMode = 'iosBrotherWindowedRuntimeMode';
   static const String brotherFullscreenRuntimeMode = 'iosBrotherFullscreenRuntimeMode';
+  static const String brotherAppResumeLandscapeMode =
+      'iosBrotherAppResumeLandscapeMode';
+  static const String brotherAppResumePortraitMode =
+      'iosBrotherAppResumePortraitMode';
+  static const String brotherAppLatchMode = 'iosBrotherAppLatchMode';
+  static const String brotherWindowedResumeLandscapeMode =
+      'iosBrotherWindowedResumeLandscapeMode';
+  static const String brotherWindowedResumePortraitMode =
+      'iosBrotherWindowedResumePortraitMode';
 
   static const List<String> presetKeys = [
     statusBarAnim,
@@ -87,6 +96,11 @@ abstract final class IosOrientationKeys {
     brotherAppRuntimeMode,
     brotherWindowedRuntimeMode,
     brotherFullscreenRuntimeMode,
+    brotherAppResumeLandscapeMode,
+    brotherAppResumePortraitMode,
+    brotherAppLatchMode,
+    brotherWindowedResumeLandscapeMode,
+    brotherWindowedResumePortraitMode,
   ];
 }
 
@@ -126,16 +140,68 @@ abstract final class IosOrientationPref {
     );
     return IosBrotherRuntimeMode.values[idx];
   }
+
+  static String brotherResumeRuntimeKey(
+    BrotherOrientationPhase phase, {
+    required bool landscape,
+  }) => phase == BrotherOrientationPhase.app
+      ? (landscape
+            ? IosOrientationKeys.brotherAppResumeLandscapeMode
+            : IosOrientationKeys.brotherAppResumePortraitMode)
+      : (landscape
+            ? IosOrientationKeys.brotherWindowedResumeLandscapeMode
+            : IosOrientationKeys.brotherWindowedResumePortraitMode);
+
+  static IosBrotherRuntimeMode? brotherResumeRuntimeMode(
+    BrotherOrientationPhase phase, {
+    required bool landscape,
+  }) {
+    final idx = BrotherOrientationConfig.storage.read(
+      brotherResumeRuntimeKey(phase, landscape: landscape),
+      defaultValue: -1,
+    );
+    return idx < 0 ? null : IosBrotherRuntimeMode.values[idx];
+  }
+
+  static IosBrotherRuntimeMode get brotherAppLatchMode {
+    final idx = BrotherOrientationConfig.storage.read(
+      IosOrientationKeys.brotherAppLatchMode,
+      defaultValue: IosBrotherRuntimeMode.followSystemAllowed.index,
+    );
+    return IosBrotherRuntimeMode.values[idx];
+  }
 }
 
 BrotherPhaseConfig resolveIosBrotherPhase(
   BrotherPhaseConfig base,
   BrotherOrientationPhase phase,
-) => base.copyWith(
+) => BrotherPhaseConfig(
+  enterAction: base.enterAction,
+  resumeAction: base.resumeAction,
   runtimeMode: IosOrientationPref.brotherRuntimeMode(
     phase,
   ).toBrotherRuntimeMode(),
-  gravityFollowSystemLock: false,
+  runtimeActivation: base.runtimeActivation,
+  allowedBasis: base.allowedBasis,
+  allowedMask: base.allowedMask,
+  gravityFollowSystemLock: OrientationPlatform.virtualLock,
+  angleDegrees: base.angleDegrees,
+  resumePortraitRuntimeMode: phase == BrotherOrientationPhase.fullscreen
+      ? null
+      : IosOrientationPref.brotherResumeRuntimeMode(
+          phase,
+          landscape: false,
+        )?.toBrotherRuntimeMode(),
+  resumeLandscapeRuntimeMode: phase == BrotherOrientationPhase.fullscreen
+      ? null
+      : IosOrientationPref.brotherResumeRuntimeMode(
+          phase,
+          landscape: true,
+        )?.toBrotherRuntimeMode(),
+  runtimeLatchAxis: base.runtimeLatchAxis,
+  runtimeLatchMode: phase == BrotherOrientationPhase.app
+      ? IosOrientationPref.brotherAppLatchMode.toBrotherRuntimeMode()
+      : base.runtimeLatchMode,
 );
 
 Future<void> applyIosBrotherRuntimeMode(BrotherRuntimeMode mode) async {

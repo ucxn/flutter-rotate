@@ -2,35 +2,45 @@ import 'package:brother_orientation/src/ios_orientation.dart';
 import 'package:brother_orientation/src/orientation_mode.dart';
 import 'package:flutter/material.dart';
 
-Widget buildIosBrotherRuntimeTile({
+Widget _buildIosBrotherModeTile({
   required BuildContext context,
-  required BrotherOrientationPhase phase,
+  required String title,
+  required String storageKey,
+  required IosBrotherRuntimeMode? current,
+  required bool allowInherit,
   required Future<void> Function(String key, Object value) onSave,
 }) {
-  final iosMode = IosOrientationPref.brotherRuntimeMode(phase);
-  final accent = Color(iosMode.colorValue);
+  final accent = current == null ? null : Color(current.colorValue);
   return ListTile(
-    title: const Text('运行期间的旋转方式'),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          iosMode.desc,
-          style: TextStyle(color: accent, fontWeight: FontWeight.w500),
-        ),
-        Text(
-          iosMode.androidHint,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    ),
+    title: Text(title),
+    subtitle: current == null
+        ? const Text('沿用「运行期间的旋转方式」')
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                current.desc,
+                style: TextStyle(color: accent, fontWeight: FontWeight.w500),
+              ),
+              Text(
+                current.androidHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
     trailing: Icon(Icons.chevron_right, color: accent),
     onTap: () async {
-      final res = await showDialog<IosBrotherRuntimeMode>(
+      final res = await showDialog<int>(
         context: context,
         builder: (context) => SimpleDialog(
-          title: const Text('运行期间的旋转方式'),
+          title: Text(title),
           children: [
+            if (allowInherit)
+              ListTile(
+                title: const Text('沿用「运行期间的旋转方式」'),
+                trailing: current == null ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop(-1),
+              ),
             for (final item in IosBrotherRuntimeMode.values)
               ListTile(
                 leading: Container(
@@ -45,27 +55,72 @@ Widget buildIosBrotherRuntimeTile({
                   item.desc,
                   style: TextStyle(
                     color: Color(item.colorValue),
-                    fontWeight: item == iosMode ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: item == current ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
                 subtitle: Text(
                   item.androidHint,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                trailing: item == iosMode
+                trailing: item == current
                     ? Icon(Icons.check, color: Color(item.colorValue))
                     : null,
-                onTap: () => Navigator.of(context).pop(item),
+                onTap: () => Navigator.of(context).pop(item.index),
               ),
           ],
         ),
       );
       if (res != null) {
-        await onSave(IosOrientationPref.brotherRuntimeKey(phase), res.index);
+        await onSave(storageKey, res);
       }
     },
   );
 }
+
+Widget buildIosBrotherRuntimeTile({
+  required BuildContext context,
+  required BrotherOrientationPhase phase,
+  required Future<void> Function(String key, Object value) onSave,
+}) => _buildIosBrotherModeTile(
+  context: context,
+  title: '运行期间的旋转方式',
+  storageKey: IosOrientationPref.brotherRuntimeKey(phase),
+  current: IosOrientationPref.brotherRuntimeMode(phase),
+  allowInherit: false,
+  onSave: onSave,
+);
+
+Widget buildIosBrotherResumeRuntimeTile({
+  required BuildContext context,
+  required BrotherOrientationPhase phase,
+  required bool landscape,
+  required Future<void> Function(String key, Object value) onSave,
+}) => _buildIosBrotherModeTile(
+  context: context,
+  title: landscape ? '从下级以横屏返回后的旋转方式' : '从下级以竖屏返回后的旋转方式',
+  storageKey: IosOrientationPref.brotherResumeRuntimeKey(
+    phase,
+    landscape: landscape,
+  ),
+  current: IosOrientationPref.brotherResumeRuntimeMode(
+    phase,
+    landscape: landscape,
+  ),
+  allowInherit: true,
+  onSave: onSave,
+);
+
+Widget buildIosBrotherLatchModeTile({
+  required BuildContext context,
+  required Future<void> Function(String key, Object value) onSave,
+}) => _buildIosBrotherModeTile(
+  context: context,
+  title: '切换后的旋转方式',
+  storageKey: IosOrientationKeys.brotherAppLatchMode,
+  current: IosOrientationPref.brotherAppLatchMode,
+  allowInherit: false,
+  onSave: onSave,
+);
 
 List<Widget> buildIosSystemBarItems({
   required BuildContext context,

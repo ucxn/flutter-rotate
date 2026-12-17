@@ -866,33 +866,48 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           subtitle: phase.resumeAction.desc,
           onTap: _editBrotherResumeAction,
         ),
-      if (Platform.isIOS)
-        buildIosBrotherRuntimeTile(
-          context: context,
-          phase: _brotherPhase,
-          onSave: _writeBrotherValue,
-        )
-      else
+      if (Platform.isAndroid)
         _selectTile(
           title: '运行期间的旋转方式',
           subtitle: _brotherRuntimeLabel(phase.runtimeMode),
           onTap: _editBrotherRuntimeMode,
+        )
+      else
+        buildIosBrotherRuntimeTile(
+          context: context,
+          phase: _brotherPhase,
+          onSave: _writeBrotherValue,
         ),
       if (_brotherPhase != BrotherOrientationPhase.fullscreen) ...[
-        _selectTile(
-          title: '从下级以横屏返回后的旋转方式',
-          subtitle: phase.resumeLandscapeRuntimeMode == null
-              ? '沿用「运行期间的旋转方式」'
-              : _brotherRuntimeLabel(phase.resumeLandscapeRuntimeMode!),
-          onTap: () => _editBrotherResumeRuntime(true),
-        ),
-        _selectTile(
-          title: '从下级以竖屏返回后的旋转方式',
-          subtitle: phase.resumePortraitRuntimeMode == null
-              ? '沿用「运行期间的旋转方式」'
-              : _brotherRuntimeLabel(phase.resumePortraitRuntimeMode!),
-          onTap: () => _editBrotherResumeRuntime(false),
-        ),
+        if (Platform.isAndroid) ...[
+          _selectTile(
+            title: '从下级以横屏返回后的旋转方式',
+            subtitle: phase.resumeLandscapeRuntimeMode == null
+                ? '沿用「运行期间的旋转方式」'
+                : _brotherRuntimeLabel(phase.resumeLandscapeRuntimeMode!),
+            onTap: () => _editBrotherResumeRuntime(true),
+          ),
+          _selectTile(
+            title: '从下级以竖屏返回后的旋转方式',
+            subtitle: phase.resumePortraitRuntimeMode == null
+                ? '沿用「运行期间的旋转方式」'
+                : _brotherRuntimeLabel(phase.resumePortraitRuntimeMode!),
+            onTap: () => _editBrotherResumeRuntime(false),
+          ),
+        ] else ...[
+          buildIosBrotherResumeRuntimeTile(
+            context: context,
+            phase: _brotherPhase,
+            landscape: true,
+            onSave: _writeBrotherValue,
+          ),
+          buildIosBrotherResumeRuntimeTile(
+            context: context,
+            phase: _brotherPhase,
+            landscape: false,
+            onSave: _writeBrotherValue,
+          ),
+        ],
       ],
       if (_brotherPhase == BrotherOrientationPhase.app) ...[
         _selectTile(
@@ -901,11 +916,17 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           onTap: _editBrotherRuntimeLatchAxis,
         ),
         if (phase.runtimeLatchAxis != BrotherRuntimeLatchAxis.off)
-          _selectTile(
-            title: '切换后的旋转方式',
-            subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
-            onTap: _editBrotherRuntimeLatchMode,
-          ),
+          if (Platform.isAndroid)
+            _selectTile(
+              title: '切换后的旋转方式',
+              subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
+              onTap: _editBrotherRuntimeLatchMode,
+            )
+          else
+            buildIosBrotherLatchModeTile(
+              context: context,
+              onSave: _writeBrotherValue,
+            ),
       ],
       if (_brotherPhase != BrotherOrientationPhase.app)
         _selectTile(
@@ -1363,7 +1384,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     ),
     BrotherSwitchItem(
-      title: 'APP 重力传感器遵守系统旋转锁定',
+      title: Platform.isAndroid
+          ? 'APP 重力传感器遵守系统旋转锁定'
+          : '启用硬件物理姿态感应（视作系统未锁屏）',
+      subtitle: Platform.isAndroid
+          ? null
+          : '苹果系统不开放旋转锁状态；关闭后视作已锁屏，彻底停用硬件物理姿态监听',
       setKey: OrientationKeys.gravityFollowSystemLock,
       defaultVal: OrientationPref.gravityFollowSystemLock,
       onChanged: (_) => OrientationPolicy.compile(),
@@ -1559,7 +1585,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     ),
     BrotherSwitchItem(
-      title: 'APP 重力传感器遵守系统旋转锁定',
+      title: Platform.isAndroid
+          ? 'APP 重力传感器遵守系统旋转锁定'
+          : '启用硬件物理姿态感应（视作系统未锁屏）',
+      subtitle: Platform.isAndroid
+          ? null
+          : '苹果系统不开放旋转锁状态；关闭后视作已锁屏，彻底停用硬件物理姿态监听',
       setKey: OrientationKeys.advancedGravityFollowSystemLock,
       defaultVal: OrientationPref.advancedGravityFollowSystemLock,
       onChanged: (_) => OrientationPolicy.compile(),

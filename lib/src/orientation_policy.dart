@@ -445,11 +445,11 @@ abstract final class OrientationPolicy {
     final fullScreenAllowed = advanced
         ? OrientationPref.advancedFullScreenAllowedOrientation
         : OrientationPref.fullScreenAllowedOrientation;
+    final rawGravityPref = advanced
+        ? OrientationPref.advancedGravityFollowSystemLock
+        : OrientationPref.gravityFollowSystemLock;
     final gravityFollowSystemLock =
-        OrientationPlatform.virtualLock ||
-        (advanced
-            ? OrientationPref.advancedGravityFollowSystemLock
-            : OrientationPref.gravityFollowSystemLock);
+        OrientationPlatform.virtualLock || rawGravityPref || Platform.isIOS;
     final simpleTrigger =
         advanced ? null : OrientationPref.orientationFullscreenTrigger;
     final triggerEnter = advanced
@@ -488,9 +488,11 @@ abstract final class OrientationPolicy {
             exitTriggerSource != OrientationTriggerSource.system ||
         fullScreenRotationSource == FullScreenRotationSource.appGravity &&
             fullScreenAllowed != FullScreenAllowedOrientation.entryExact;
-    final systemAutoRotate = gravityFollowSystemLock && gravityNeeded
-        ? await OrientationPlatform.systemAutoRotate()
-        : true;
+    final systemAutoRotate = Platform.isAndroid
+        ? (gravityFollowSystemLock && gravityNeeded
+              ? await OrientationPlatform.systemAutoRotate()
+              : true)
+        : !OrientationPlatform.virtualLock && rawGravityPref;
 
     _plan = OrientationPlan(
       appInitial: appInitial,
@@ -523,10 +525,13 @@ abstract final class OrientationPolicy {
       BrotherPhaseConfig base,
       BrotherOrientationPhase phase,
     ) {
-      final resolved = OrientationPlatform.virtualLock
-          ? base.copyWith(gravityFollowSystemLock: true)
-          : base;
-      return Platform.isIOS ? resolveIosBrotherPhase(resolved, phase) : resolved;
+      if (Platform.isAndroid) {
+        return OrientationPlatform.virtualLock
+            ? base.copyWith(gravityFollowSystemLock: true)
+            : base;
+      }
+      if (Platform.isIOS) return resolveIosBrotherPhase(base, phase);
+      return base;
     }
 
     final app = resolvePhase(
