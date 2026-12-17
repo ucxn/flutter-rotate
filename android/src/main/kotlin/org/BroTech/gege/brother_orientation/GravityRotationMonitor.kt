@@ -32,12 +32,15 @@ internal class GravityRotationMonitor private constructor(
     private var minYawProj2 = 0.043227273f
     private var confirmDurationNs = 0L
     private var batchLatencyUs = 0
+    private var maxSwingRadPerNs = 2.0943951e-9f
 
     private var offset = readOffset()
     private var gravityRaw = -1
     private var lastEmitted = -1
     private var pendingRaw = -1
     private var pendingSinceNs = 0L
+    private var prevAngle = 0f
+    private var prevTsNs = 0L
     private var flat = false
     private var gameRegistered = false
     private var paused = false
@@ -84,7 +87,7 @@ internal class GravityRotationMonitor private constructor(
     }
 
     private fun applyFields(args: List<*>) {
-        val exitRad = (args[11] as Number).toDouble() * DEG_TO_RAD
+        val exitRad = (args[12] as Number).toDouble() * DEG_TO_RAD
         exitFlatSin2 = tiltSin2(exitRad)
         enterFlatSin2 = tiltSin2(exitRad - (args[0] as Number).toDouble())
         tanSector = (args[1] as Number).toFloat()
@@ -97,7 +100,9 @@ internal class GravityRotationMonitor private constructor(
         minYawProj2 = (args[8] as Number).toFloat()
         confirmDurationNs = (args[9] as Number).toLong()
         batchLatencyUs = (args[10] as Number).toInt()
+        maxSwingRadPerNs = (args[11] as Number).toFloat()
         if (confirmDurationNs <= 0L) pendingRaw = -1
+        if (maxSwingRadPerNs <= 0f) prevTsNs = 0L
     }
 
     fun updateConfig(args: List<*>) {
@@ -131,6 +136,7 @@ internal class GravityRotationMonitor private constructor(
         flat = false
         refYaw = Float.NaN
         pendingRaw = -1
+        prevTsNs = 0L
     }
 
     fun onActivityStart() {
@@ -139,6 +145,7 @@ internal class GravityRotationMonitor private constructor(
         offset = readOffset()
         refYaw = Float.NaN
         pendingRaw = -1
+        prevTsNs = 0L
         sensorManager.registerListener(this, accelSensor, accelPeriodUs, batchLatencyUs)
         if (flatMode == 2) registerGameRot()
     }
@@ -201,14 +208,33 @@ internal class GravityRotationMonitor private constructor(
                 flat = false
                 refYaw = Float.NaN
                 pendingRaw = -1
+                prevTsNs = 0L
                 if (flatMode == 1) unregisterGameRot()
             } else if (xy2 < total2 * enterFlatSin2) {
                 flat = true
                 refYaw = Float.NaN
                 pendingRaw = -1
+                prevTsNs = 0L
                 if (gravityRaw < 0) gravityRaw = readRawDisplayRotation()
                 if (flatMode == 1) registerGameRot()
                 return
+            }
+            if (maxSwingRadPerNs > 0f) {
+                val angle = atan2(x, y)
+                val ts = event.timestamp
+                val prevTs = prevTsNs
+                val prevA = prevAngle
+                prevAngle = angle
+                prevTsNs = ts
+                if (prevTs != 0L) {
+                    val dt = ts - prevTs
+                    if (dt > 0L && dt < 1_000_000_000L &&
+                        abs(wrapPi(angle - prevA)) > maxSwingRadPerNs * dt.toFloat()
+                    ) {
+                        pendingRaw = -1
+                        return
+                    }
+                }
             }
             val ax = abs(x)
             val ay = abs(y)

@@ -235,6 +235,8 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
         _radToDeg;
     final confirmMs = c[GravitySensorConfig.confirmDurationNs].toDouble() * 1e-6;
     final batchMs = c[GravitySensorConfig.batchLatencyUs].toDouble() * 0.001;
+    final maxSwingDegPerSec =
+        c[GravitySensorConfig.maxSwingRadPerNs].toDouble() * 1e9 * _radToDeg;
 
     return Scaffold(
       appBar: AppBar(
@@ -405,6 +407,23 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                 suffix: ' ms',
                 hint: '建议 0–1000 ms（默认 0 ms 即立即切换）。目标方向需连续保持够久才上报，复用传感器事件时间戳，不额外读系统时钟；≤ 0 关闭。底层直接存为纳秒。',
                 toRaw: (v) => (v * 1000000.0).round(),
+              ),
+            ),
+            _tile(
+              '甩动角速度上限',
+              maxSwingDegPerSec <= 0
+                  ? '关闭（0 °/s）'
+                  : '${_fmt(maxSwingDegPerSec)} °/s',
+              () => _editNumber(
+                index: GravitySensorConfig.maxSwingRadPerNs,
+                title: '甩动角速度上限',
+                current: maxSwingDegPerSec,
+                min: 0,
+                max: 360,
+                divisions: 72,
+                suffix: ' °/s',
+                hint: '建议 60–180 °/s（默认 120 °/s，≤ 0 关闭）。左横甩到右横途中经过竖屏时角速度最大，超过上限即忽略这一帧，避免甩 180° 误触发竖屏退出；停稳后角速度降下来立即生效，无需额外固定延迟。底层直接存为 弧度/纳秒。',
+                toRaw: (v) => v * _degToRad * 1e-9,
               ),
             ),
             _tile(
