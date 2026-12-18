@@ -36,7 +36,7 @@ internal class GravityRotationMonitor private constructor(
 
     private var offset = readOffset()
     private var gravityRaw = -1
-    private var lastEmitted = -1
+    private var lastEmitted = -2
     private var pendingRaw = -1
     private var pendingSinceNs = 0L
     private var prevAngle = 0f
@@ -170,7 +170,8 @@ internal class GravityRotationMonitor private constructor(
     }
 
     private fun submitRaw(raw: Int, timestampNs: Long): Boolean {
-        if (raw == gravityRaw) {
+        val normalized = (raw + offset) and 3
+        if (raw == gravityRaw && normalized == lastEmitted) {
             pendingRaw = -1
             return false
         }
@@ -184,7 +185,6 @@ internal class GravityRotationMonitor private constructor(
             pendingRaw = -1
         }
         gravityRaw = raw
-        val normalized = (raw + offset) and 3
         if (normalized != lastEmitted) {
             lastEmitted = normalized
             sink.success(normalized)
@@ -216,6 +216,10 @@ internal class GravityRotationMonitor private constructor(
                 pendingRaw = -1
                 prevTsNs = 0L
                 if (gravityRaw < 0) gravityRaw = readRawDisplayRotation()
+                if (lastEmitted == -2) {
+                    lastEmitted = -1
+                    sink.success(-1)
+                }
                 if (flatMode == 1) registerGameRot()
                 return
             }
@@ -274,7 +278,7 @@ internal class GravityRotationMonitor private constructor(
             delta += HALF_PI_F
             nextRef += if (down) -HALF_PI_F else HALF_PI_F
         }
-        if (submitRaw(raw, event.timestamp)) {
+        if (raw != gravityRaw && submitRaw(raw, event.timestamp)) {
             refYaw = wrapPi(nextRef)
         }
     }

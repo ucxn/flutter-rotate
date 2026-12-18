@@ -410,7 +410,7 @@ abstract final class OrientationPolicy {
 
   static Future<void> _compileBody() async {
     compileSeq++;
-    _supportsProposedRotation = Platform.isIOS || OrientationPref.android14Plus;
+    _supportsProposedRotation = OrientationPref.android14Plus || Platform.isIOS;
     _manualExitVetoUnlockMask = OrientationPref.manualExitVetoUnlockMask;
     BedOverlay.sync(OrientationPref.orientationOverlay);
     applySystemBarPreferences();

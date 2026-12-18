@@ -185,23 +185,17 @@ int _systemBarMask = 0;
 bool get showSystemBar_ => _showSystemBar;
 
 Future<void> _applyNormalSystemBar({bool startup = false}) async {
-  if (Platform.isIOS) {
-    await applyIosNormalSystemBars();
-    return;
-  }
-
-  final hideTop = OrientationPref.hideStatusBar;
-  final navMode = OrientationPref.hideNavBarMode;
-  final hideBot = navMode != 0;
-  final hideCap = OrientationPref.androidHideCaptionBar;
-  final advBehavior = OrientationPref.androidSystemBarsBehavior;
-  final cutout = OrientationPref.androidCutoutMode;
-  final statusContrast = OrientationPref.androidStatusBarContrast;
-  final navContrast = OrientationPref.androidNavBarContrast;
-  final hideMask = (hideTop ? 1 : 0) | (hideBot ? 2 : 0) | (hideCap ? 4 : 0);
-  final effectiveBehavior = advBehavior != 0 ? advBehavior : (navMode == 2 ? 2 : (hideMask != 0 ? 1 : 0));
-
   if (Platform.isAndroid) {
+    final hideTop = OrientationPref.hideStatusBar;
+    final navMode = OrientationPref.hideNavBarMode;
+    final hideBot = navMode != 0;
+    final hideCap = OrientationPref.androidHideCaptionBar;
+    final advBehavior = OrientationPref.androidSystemBarsBehavior;
+    final cutout = OrientationPref.androidCutoutMode;
+    final statusContrast = OrientationPref.androidStatusBarContrast;
+    final navContrast = OrientationPref.androidNavBarContrast;
+    final hideMask = (hideTop ? 1 : 0) | (hideBot ? 2 : 0) | (hideCap ? 4 : 0);
+    final effectiveBehavior = advBehavior != 0 ? advBehavior : (navMode == 2 ? 2 : (hideMask != 0 ? 1 : 0));
     final useChromeOnly = advBehavior == 3 || advBehavior == 4 || advBehavior == 5;
     if (advBehavior == 3) {
       await SystemChrome.setEnabledSystemUIMode(.leanBack);
@@ -249,6 +243,11 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
     return;
   }
 
+  if (Platform.isIOS) {
+    await applyIosNormalSystemBars();
+    return;
+  }
+
   await switch (_systemBarMask) {
     1 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.bottom]),
     2 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.top]),
@@ -277,6 +276,9 @@ Future<void>? hideSystemBar() {
     return null;
   }
   _showSystemBar = false;
+  if (Platform.isAndroid) {
+    return SystemChrome.setEnabledSystemUIMode(.immersiveSticky);
+  }
   if (Platform.isIOS) {
     return applyIosFullscreenSystemBars();
   }

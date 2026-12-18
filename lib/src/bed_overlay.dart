@@ -50,6 +50,7 @@ abstract final class BedOverlay {
 
   /// 底层方向映射启用时，对系统建议旋转方向（0/1/2/3）做纯角度平移
   static int shiftRotation(int rotation) {
+    if (rotation < 0) return rotation;
     final shift = mapShift;
     return shift == 0 ? rotation : (rotation + shift) & 3;
   }

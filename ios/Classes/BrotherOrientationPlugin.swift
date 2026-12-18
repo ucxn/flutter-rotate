@@ -463,7 +463,7 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
   private let motionManager = CMMotionManager()
   private var sink: FlutterEventSink?
   private var active = false
-  private var last = -1
+  private var last = -2
   private var pending = -1
   private var flat = false
   private var exitFlatSin2 = 0.25 // 默认 30°
@@ -501,7 +501,7 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     lock.lock()
     sink = events
     active = true
-    last = -1
+    last = -2
     pending = -1
     flat = false
     exitFlatSin2 = exitSin2
@@ -521,7 +521,7 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     let wasActive = active
     active = false
     sink = nil
-    last = -1
+    last = -2
     pending = -1
     flat = false
     lock.unlock()
@@ -552,7 +552,12 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     } else if xy2 < total2 * enterFlatSin2 {
       flat = true
       pending = -1
+      if last == -2 {
+        last = -1
+        toEmit = -1
+      }
       lock.unlock()
+      if let v = toEmit { emitOnMain(v) }
       return
     }
 
