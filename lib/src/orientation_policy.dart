@@ -418,7 +418,7 @@ abstract final class OrientationPolicy {
 
   static Future<void> _compileBody() async {
     compileSeq++;
-    _supportsProposedRotation = OrientationPref.android14Plus;
+    _supportsProposedRotation = Platform.isIOS || OrientationPref.android14Plus;
     _manualExitVetoUnlockMask = OrientationPref.manualExitVetoUnlockMask;
     BedOverlay.sync(OrientationPref.orientationOverlay);
     applySystemBarPreferences();
@@ -475,11 +475,7 @@ abstract final class OrientationPolicy {
             },
           }
         : rawFullScreenRotationSource;
-    final fullScreenRotationSource = Platform.isIOS &&
-            resolvedFullScreenRotationSource ==
-                FullScreenRotationSource.alwaysAuto
-        ? FullScreenRotationSource.appGravity
-        : resolvedFullScreenRotationSource;
+    final fullScreenRotationSource = resolvedFullScreenRotationSource;
     final fullScreenAllowed = advanced
         ? OrientationPref.advancedFullScreenAllowedOrientation
         : OrientationPref.fullScreenAllowedOrientation;
@@ -487,7 +483,7 @@ abstract final class OrientationPolicy {
         ? OrientationPref.advancedGravityFollowSystemLock
         : OrientationPref.gravityFollowSystemLock;
     final gravityFollowSystemLock =
-        OrientationPlatform.virtualLock || rawGravityPref || Platform.isIOS;
+        OrientationPlatform.virtualLock || rawGravityPref;
     final simpleTrigger =
         advanced ? null : OrientationPref.orientationFullscreenTrigger;
     final triggerEnter = advanced
@@ -526,11 +522,12 @@ abstract final class OrientationPolicy {
             exitTriggerSource != OrientationTriggerSource.system ||
         fullScreenRotationSource == FullScreenRotationSource.appGravity &&
             fullScreenAllowed != FullScreenAllowedOrientation.entryExact;
-    final systemAutoRotate = Platform.isAndroid
-        ? (gravityFollowSystemLock && gravityNeeded
-              ? await OrientationPlatform.systemAutoRotate()
-              : true)
-        : !OrientationPlatform.virtualLock && rawGravityPref;
+    final systemAutoRotate =
+        (Platform.isAndroid || Platform.isIOS) &&
+            gravityFollowSystemLock &&
+            gravityNeeded
+        ? await OrientationPlatform.systemAutoRotate()
+        : true;
 
     _plan = OrientationPlan(
       appInitial: appInitial,
@@ -559,31 +556,14 @@ abstract final class OrientationPolicy {
   }
 
   static Future<void> _compileBrotherTech() async {
-    BrotherPhaseConfig resolvePhase(
-      BrotherPhaseConfig base,
-      BrotherOrientationPhase phase,
-    ) {
-      if (Platform.isAndroid) {
-        return OrientationPlatform.virtualLock
+    BrotherPhaseConfig resolvePhase(BrotherPhaseConfig base) =>
+        OrientationPlatform.virtualLock
             ? base.copyWith(gravityFollowSystemLock: true)
             : base;
-      }
-      if (Platform.isIOS) return resolveIosBrotherPhase(base, phase);
-      return base;
-    }
 
-    final app = resolvePhase(
-      OrientationPref.brotherAppPhase,
-      BrotherOrientationPhase.app,
-    );
-    final windowed = resolvePhase(
-      OrientationPref.brotherWindowedPhase,
-      BrotherOrientationPhase.windowed,
-    );
-    final fullscreen = resolvePhase(
-      OrientationPref.brotherFullscreenPhase,
-      BrotherOrientationPhase.fullscreen,
-    );
+    final app = resolvePhase(OrientationPref.brotherAppPhase);
+    final windowed = resolvePhase(OrientationPref.brotherWindowedPhase);
+    final fullscreen = resolvePhase(OrientationPref.brotherFullscreenPhase);
     bool usesGravity(BrotherPhaseConfig phase, {required bool appPhase}) =>
         !appPhase &&
         (phase.runtimeMode == BrotherRuntimeMode.appGravity ||
@@ -1298,8 +1278,9 @@ final class _BedMode with WidgetsBindingObserver {
       _inBed = false;
       _setObserving(false);
       scheduledSlot = activeSlot;
-      if (!OrientationPlatform.virtualLock) return false;
-      OrientationPlatform.virtualLock = false;
+      final nextLock = OrientationPref.manualVirtualLock;
+      if (nextLock == OrientationPlatform.virtualLock) return false;
+      OrientationPlatform.virtualLock = nextLock;
       return true;
     }
     final now = DateTime.now();
@@ -1331,7 +1312,9 @@ final class _BedMode with WidgetsBindingObserver {
         _refresh,
       );
     }
-    final nextLock = (_mode == 1 || _mode == 2) && inBed;
+    final nextLock =
+        OrientationPref.manualVirtualLock ||
+        ((_mode == 1 || _mode == 2) && inBed);
     scheduledSlot = (_mode == 3 || _mode == 4)
         ? (inBed ? OrientationPref.bedNightSlot : OrientationPref.bedDaySlot)
         : activeSlot;

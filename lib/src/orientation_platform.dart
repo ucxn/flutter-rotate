@@ -33,13 +33,17 @@ abstract final class OrientationPlatform {
   }
 
   static void setGravityAngle(int angleDegrees) {
-    if (!Platform.isAndroid || !_gravityListening || _gravityAngle == angleDegrees) {
+    if ((!Platform.isAndroid && !Platform.isIOS) ||
+        !_gravityListening ||
+        _gravityAngle == angleDegrees) {
       return;
     }
     _gravityAngle = angleDegrees;
     _channel.invokeMethod<void>(
       'updateGravityConfig',
-      GravitySensorConfig.payload(angleDegrees),
+      Platform.isAndroid
+          ? GravitySensorConfig.payload(angleDegrees)
+          : angleDegrees,
     );
   }
 
@@ -62,7 +66,7 @@ abstract final class OrientationPlatform {
 
   static Future<bool> systemAutoRotate() async {
     if (virtualLock) return false;
-    if (!Platform.isAndroid) return true;
+    if (!Platform.isAndroid && !Platform.isIOS) return true;
     return await _channel.invokeMethod<bool>('systemAutoRotate') ?? true;
   }
 
@@ -111,15 +115,6 @@ abstract final class OrientationPlatform {
   static Future<void> setAndroidSystemBars(List<int> args) async {
     if (!Platform.isAndroid) return;
     await _channel.invokeMethod<void>('setAndroidSystemBars', args);
-  }
-
-  static Future<String> iosSensorLab(String action, [int arg = 0]) async {
-    if (!Platform.isIOS) return '仅限苹果设备';
-    return await _channel.invokeMethod<String>('iosSensorLab', {
-          'action': action,
-          'arg': arg,
-        }) ??
-        '';
   }
 }
 

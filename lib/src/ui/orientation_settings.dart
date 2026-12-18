@@ -7,8 +7,6 @@ import 'package:brother_orientation/src/orientation_mode.dart';
 import 'package:brother_orientation/src/orientation_policy.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
 import 'package:brother_orientation/src/ui/gravity_sensor_settings.dart';
-import 'package:brother_orientation/src/ui/ios_orientation_settings.dart';
-import 'package:brother_orientation/src/ui/ios_sensor_lab_page.dart';
 import 'package:brother_orientation/src/ui/license_page.dart';
 import 'package:brother_orientation/src/ui/setting_widgets.dart';
 import 'package:brother_orientation/src/ui/system_bar_settings.dart';
@@ -594,8 +592,22 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     return BrotherDirectionAction.values;
   }
 
+  static const List<BrotherRuntimeMode> _iosBrotherRuntimeValues = [
+    BrotherRuntimeMode.inheritRequest,
+    BrotherRuntimeMode.unspecified,
+    BrotherRuntimeMode.portrait,
+    BrotherRuntimeMode.reversePortrait,
+    BrotherRuntimeMode.landscape,
+    BrotherRuntimeMode.reverseLandscape,
+    BrotherRuntimeMode.locked,
+    BrotherRuntimeMode.followSystemAllowed,
+    BrotherRuntimeMode.systemGate,
+    BrotherRuntimeMode.proposedSystem,
+    BrotherRuntimeMode.appGravity,
+  ];
+
   List<BrotherRuntimeMode> get _brotherRuntimeValues =>
-      BrotherRuntimeMode.values;
+      Platform.isIOS ? _iosBrotherRuntimeValues : BrotherRuntimeMode.values;
 
   String _brotherRuntimeLabel(BrotherRuntimeMode mode) =>
       _brotherPhase == BrotherOrientationPhase.app &&
@@ -795,11 +807,8 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   String _signalMaskLabel(int mask) {
     final values = [
       if (mask & BrotherOrientationSignalMask.window != 0) '界面方向变化',
-      if (!Platform.isIOS &&
-          mask & BrotherOrientationSignalMask.proposedSystem != 0)
-        '系统建议方向变化',
-      if (mask & BrotherOrientationSignalMask.appGravity != 0)
-        Platform.isIOS ? '设备物理姿态变化' : 'APP 重力传感器方向变化',
+      if (mask & BrotherOrientationSignalMask.proposedSystem != 0) '系统建议方向变化',
+      if (mask & BrotherOrientationSignalMask.appGravity != 0) 'APP 重力传感器方向变化',
     ];
     return values.isEmpty ? '无' : values.join(' + ');
   }
@@ -830,13 +839,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                     '界面方向变化（窗口尺寸）',
                     BrotherOrientationSignalMask.window,
                   ),
-                  if (!Platform.isIOS)
-                    item(
-                      '系统建议方向（Android 14 起，旋转锁定时也可用）',
-                      BrotherOrientationSignalMask.proposedSystem,
-                    ),
                   item(
-                    Platform.isIOS ? '设备物理姿态变化（无视系统旋转锁）' : 'APP 重力传感器方向变化',
+                    Platform.isIOS
+                        ? '系统建议方向（苹果底层事件通道，旋转锁定时也可用）'
+                        : '系统建议方向（Android 14 起，旋转锁定时也可用）',
+                    BrotherOrientationSignalMask.proposedSystem,
+                  ),
+                  item(
+                    'APP 重力传感器方向变化',
                     BrotherOrientationSignalMask.appGravity,
                   ),
                 ],
@@ -943,48 +953,26 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           subtitle: phase.resumeAction.desc,
           onTap: _editBrotherResumeAction,
         ),
-      if (Platform.isAndroid)
-        _selectTile(
-          title: '运行期间的旋转方式',
-          subtitle: _brotherRuntimeLabel(phase.runtimeMode),
-          onTap: _editBrotherRuntimeMode,
-        )
-      else
-        buildIosBrotherRuntimeTile(
-          context: context,
-          phase: _brotherPhase,
-          onSave: _writeBrotherValue,
-        ),
+      _selectTile(
+        title: '运行期间的旋转方式',
+        subtitle: _brotherRuntimeLabel(phase.runtimeMode),
+        onTap: _editBrotherRuntimeMode,
+      ),
       if (_brotherPhase != BrotherOrientationPhase.fullscreen) ...[
-        if (Platform.isAndroid) ...[
-          _selectTile(
-            title: '从下级以横屏返回后的旋转方式',
-            subtitle: phase.resumeLandscapeRuntimeMode == null
-                ? '沿用「运行期间的旋转方式」'
-                : _brotherRuntimeLabel(phase.resumeLandscapeRuntimeMode!),
-            onTap: () => _editBrotherResumeRuntime(true),
-          ),
-          _selectTile(
-            title: '从下级以竖屏返回后的旋转方式',
-            subtitle: phase.resumePortraitRuntimeMode == null
-                ? '沿用「运行期间的旋转方式」'
-                : _brotherRuntimeLabel(phase.resumePortraitRuntimeMode!),
-            onTap: () => _editBrotherResumeRuntime(false),
-          ),
-        ] else ...[
-          buildIosBrotherResumeRuntimeTile(
-            context: context,
-            phase: _brotherPhase,
-            landscape: true,
-            onSave: _writeBrotherValue,
-          ),
-          buildIosBrotherResumeRuntimeTile(
-            context: context,
-            phase: _brotherPhase,
-            landscape: false,
-            onSave: _writeBrotherValue,
-          ),
-        ],
+        _selectTile(
+          title: '从下级以横屏返回后的旋转方式',
+          subtitle: phase.resumeLandscapeRuntimeMode == null
+              ? '沿用「运行期间的旋转方式」'
+              : _brotherRuntimeLabel(phase.resumeLandscapeRuntimeMode!),
+          onTap: () => _editBrotherResumeRuntime(true),
+        ),
+        _selectTile(
+          title: '从下级以竖屏返回后的旋转方式',
+          subtitle: phase.resumePortraitRuntimeMode == null
+              ? '沿用「运行期间的旋转方式」'
+              : _brotherRuntimeLabel(phase.resumePortraitRuntimeMode!),
+          onTap: () => _editBrotherResumeRuntime(false),
+        ),
       ],
       if (_brotherPhase == BrotherOrientationPhase.app) ...[
         _selectTile(
@@ -993,17 +981,11 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           onTap: _editBrotherRuntimeLatchAxis,
         ),
         if (phase.runtimeLatchAxis != BrotherRuntimeLatchAxis.off)
-          if (Platform.isAndroid)
-            _selectTile(
-              title: '切换后的旋转方式',
-              subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
-              onTap: _editBrotherRuntimeLatchMode,
-            )
-          else
-            buildIosBrotherLatchModeTile(
-              context: context,
-              onSave: _writeBrotherValue,
-            ),
+          _selectTile(
+            title: '切换后的旋转方式',
+            subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
+            onTap: _editBrotherRuntimeLatchMode,
+          ),
       ],
       if (_brotherPhase != BrotherOrientationPhase.app)
         _selectTile(
@@ -1021,23 +1003,21 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         subtitle: '${_directionMaskLabel(phase.allowedMask)}${phase.allowedBasis == BrotherAllowedBasis.fixed ? '' : '（未选「固定方向」，此项不生效）'}',
         onTap: _editBrotherAllowedMask,
       ),
-      if (Platform.isAndroid) ...[
-        SwitchListTile(
-          title: const Text('重力 / 系统建议方向遵守系统旋转锁定'),
-          subtitle: const Text('仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转'),
-          value: phase.gravityFollowSystemLock,
-          onChanged: (value) => _writeBrotherPhase(
-            phase.copyWith(gravityFollowSystemLock: value),
-          ),
+      SwitchListTile(
+        title: const Text('重力 / 系统建议方向遵守系统旋转锁定'),
+        subtitle: const Text('仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转'),
+        value: phase.gravityFollowSystemLock,
+        onChanged: (value) => _writeBrotherPhase(
+          phase.copyWith(gravityFollowSystemLock: value),
         ),
-        if (_brotherPhase != BrotherOrientationPhase.app)
-          _selectTile(
-            title: 'APP 重力判定横竖的倾斜角度',
-            subtitle: '${phase.angleDegrees}°',
-            onTap: _editBrotherAngle,
-          ),
-        _gravityAdvancedTile('三个页面类型共用（全局生效）'),
-      ],
+      ),
+      if (_brotherPhase != BrotherOrientationPhase.app)
+        _selectTile(
+          title: 'APP 重力判定横竖的倾斜角度',
+          subtitle: '${phase.angleDegrees}°',
+          onTap: _editBrotherAngle,
+        ),
+      if (Platform.isAndroid) _gravityAdvancedTile('三个页面类型共用（全局生效）'),
     ];
   }
 
@@ -1551,12 +1531,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     ),
     BrotherSwitchItem(
-      title: Platform.isAndroid
-          ? 'APP 重力传感器遵守系统旋转锁定'
-          : '启用硬件物理姿态感应（始终当成开启自动旋转）',
-      subtitle: Platform.isAndroid
-          ? null
-          : '关闭后视作已锁屏，彻底停用重力旋转感应',
+      title: 'APP 重力传感器遵守系统旋转锁定',
       setKey: OrientationKeys.gravityFollowSystemLock,
       defaultVal: OrientationPref.gravityFollowSystemLock,
       onChanged: (_) => OrientationPolicy.compile(),
@@ -1583,15 +1558,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         label: (e) => e.desc,
       ),
     ),
-    if (Platform.isAndroid)
-      _selectTile(
-        title: 'APP 重力判定横竖的倾斜角度',
-        subtitle: '当前：${OrientationPref.angleDegrees}°',
-        onTap: () => _showAngleDegreesDialog(
-          key: OrientationKeys.angleDegrees,
-          value: OrientationPref.angleDegrees,
-        ),
+    _selectTile(
+      title: 'APP 重力判定横竖的倾斜角度',
+      subtitle: '当前：${OrientationPref.angleDegrees}°',
+      onTap: () => _showAngleDegreesDialog(
+        key: OrientationKeys.angleDegrees,
+        value: OrientationPref.angleDegrees,
       ),
+    ),
     _selectTile(
       title: '退出全屏后的方向',
       subtitle: OrientationPref.exitOrientationMode.desc,
@@ -1604,6 +1578,16 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     ),
     _manualExitVetoTile(),
+    BrotherSwitchItem(
+      title: '应用内虚拟旋转锁',
+      subtitle: '开启后视作系统旋转锁已开，仅影响本应用',
+      setKey: OrientationKeys.manualVirtualLock,
+      defaultVal: OrientationPref.manualVirtualLock,
+      onChanged: (_) async {
+        await OrientationPolicy.compile();
+        await OrientationPolicy.restoreApp();
+      },
+    ),
   ];
 
   List<Widget> _advancedSettings() => [
@@ -1752,25 +1736,19 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     ),
     BrotherSwitchItem(
-      title: Platform.isAndroid
-          ? 'APP 重力传感器遵守系统旋转锁定'
-          : '启用硬件物理姿态感应（始终当成开启自动旋转）',
-      subtitle: Platform.isAndroid
-          ? null
-          : '关闭后视作已锁屏，彻底停用重力旋转感应',
+      title: 'APP 重力传感器遵守系统旋转锁定',
       setKey: OrientationKeys.advancedGravityFollowSystemLock,
       defaultVal: OrientationPref.advancedGravityFollowSystemLock,
       onChanged: (_) => OrientationPolicy.compile(),
     ),
-    if (Platform.isAndroid)
-      _selectTile(
-        title: 'APP 重力判定横竖的倾斜角度',
-        subtitle: '当前：${OrientationPref.advancedAngleDegrees}°',
-        onTap: () => _showAngleDegreesDialog(
-          key: OrientationKeys.advancedAngleDegrees,
-          value: OrientationPref.advancedAngleDegrees,
-        ),
+    _selectTile(
+      title: 'APP 重力判定横竖的倾斜角度',
+      subtitle: '当前：${OrientationPref.advancedAngleDegrees}°',
+      onTap: () => _showAngleDegreesDialog(
+        key: OrientationKeys.advancedAngleDegrees,
+        value: OrientationPref.advancedAngleDegrees,
       ),
+    ),
     if (Platform.isAndroid && _advancedUsesGravity)
       _gravityAdvancedTile('滞回、捕获半角、平放融合传感器、采样与延迟等（全局生效）'),
     _selectTile(
@@ -1857,23 +1835,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
           ),
           children: [
-            if (Platform.isIOS)
-              ListTile(
-                tileColor: Colors.deepOrange.withValues(alpha: 0.12),
-                leading: const Icon(Icons.science, color: Colors.deepOrange),
-                title: const Text(
-                  '苹果物理姿态野路子试验台（临时）',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: const Text('后台板私有通道 / 硬件加速度计 / 传感器融合 / 运行时方法表实机对轰'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const IosSensorLabPage(),
-                  ),
-                ),
-              ),
             BrotherSwitchItem(
               title: '横屏时布局美化',
               subtitle: '横屏时使用宽屏布局',

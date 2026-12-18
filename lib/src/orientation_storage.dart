@@ -160,6 +160,7 @@ abstract final class OrientationKeys {
   static const String androidStatusBarContrast = 'androidStatusBarContrast';
   static const String androidNavBarContrast = 'androidNavBarContrast';
   static const String horizontalScreen = 'horizontalScreen';
+  static const String manualVirtualLock = 'manualVirtualLock';
   static const String manualExitVetoUnlockMask = 'manualExitVetoUnlockMask';
   static const String orientationFullscreenTrigger = 'orientationFullscreenTrigger';
   static const String orientationOverlay = 'orientationOverlay';
@@ -522,6 +523,11 @@ abstract final class OrientationPref {
   static int get androidNavBarContrast => BrotherOrientationConfig.storage.read(
     OrientationKeys.androidNavBarContrast,
     defaultValue: 0,
+  );
+
+  static bool get manualVirtualLock => BrotherOrientationConfig.storage.read(
+    OrientationKeys.manualVirtualLock,
+    defaultValue: false,
   );
 
   static int get manualExitVetoUnlockMask => BrotherOrientationConfig.storage.read(

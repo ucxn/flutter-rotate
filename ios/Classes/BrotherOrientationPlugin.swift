@@ -106,7 +106,9 @@ extension FlutterViewController {
   private static let updateClientSettingsSel = NSSelectorFromString("_updateUIClientSettingsWithBlock:")
   private static let setInterfaceOriSel = NSSelectorFromString("setInterfaceOrientation:")
   private static let setSupportedOriSel = NSSelectorFromString("setSupportedInterfaceOrientations:")
+  private let proposedHandler = IosProposedStreamHandler()
   private let gravityHandler = IosGravityStreamHandler()
+  private var uiDeviceNotifsStarted = false
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = BrotherOrientationPlugin()
@@ -115,6 +117,12 @@ extension FlutterViewController {
       binaryMessenger: registrar.messenger()
     )
     registrar.addMethodCallDelegate(instance, channel: methodChannel)
+
+    let proposedChannel = FlutterEventChannel(
+      name: "brother_orientation/proposed",
+      binaryMessenger: registrar.messenger()
+    )
+    proposedChannel.setStreamHandler(instance.proposedHandler)
 
     let gravityChannel = FlutterEventChannel(
       name: "brother_orientation/gravity",
@@ -125,6 +133,8 @@ extension FlutterViewController {
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
+    case "systemAutoRotate":
+      result(isSystemAutoRotateEnabled())
     case "currentOrientation":
       result(currentOrientationCode())
     case "setIosOrientation":
@@ -132,26 +142,35 @@ extension FlutterViewController {
         applyIosOrientationMask(maskBits)
       }
       result(nil)
+    case "updateGravityConfig":
+      if let deg = call.arguments as? Int {
+        gravityHandler.updateAngle(deg)
+      }
+      result(nil)
     case "setIosSystemBars":
       if let args = call.arguments as? [Int], args.count >= 4 {
         applyIosSystemBars(args)
       }
       result(nil)
-    case "iosSensorLab":
-      let dict = call.arguments as? [String: Any]
-      let action = dict?["action"] as? String ?? "snapshot"
-      let arg = dict?["arg"] as? Int ?? 0
-      result(
-        IosSensorLab.shared.handle(
-          action: action,
-          arg: arg,
-          applyMask: { [weak self] mask in self?.applyIosOrientationMask(mask) },
-          activeScene: { [weak self] in self?.activeWindowScene() }
-        )
-      )
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  private func isSystemAutoRotateEnabled() -> Bool {
+    if !uiDeviceNotifsStarted {
+      uiDeviceNotifsStarted = true
+      UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+    }
+    let ui = UIDevice.current.orientation.rawValue
+    if ui == 0 {
+      return false
+    }
+    let bks = proposedHandler.activeOrientation() ?? boReadOneShotBksOrientation()
+    if bks != 0 && bks != ui {
+      return false
+    }
+    return true
   }
 
   private func activeWindowScene() -> UIWindowScene? {
@@ -286,6 +305,152 @@ extension FlutterViewController {
   }
 }
 
+private func boCallBoolSetter(_ obj: AnyObject, _ selName: String, _ val: Bool) {
+  let sel = NSSelectorFromString(selName)
+  guard obj.responds(to: sel), let m = class_getInstanceMethod(type(of: obj), sel) else {
+    return
+  }
+  typealias Fn = @convention(c) (AnyObject, Selector, Bool) -> Void
+  unsafeBitCast(method_getImplementation(m), to: Fn.self)(obj, sel, val)
+}
+
+private func boCallObjectSetter(_ obj: AnyObject, _ selName: String, _ val: AnyObject?) {
+  let sel = NSSelectorFromString(selName)
+  guard obj.responds(to: sel), let m = class_getInstanceMethod(type(of: obj), sel) else {
+    return
+  }
+  typealias Fn = @convention(c) (AnyObject, Selector, AnyObject?) -> Void
+  unsafeBitCast(method_getImplementation(m), to: Fn.self)(obj, sel, val)
+}
+
+private func boCallIntGetter(_ obj: AnyObject, _ selName: String) -> Int? {
+  let sel = NSSelectorFromString(selName)
+  guard obj.responds(to: sel), let m = class_getInstanceMethod(type(of: obj), sel) else {
+    return nil
+  }
+  let retPtr = method_copyReturnType(m)
+  let enc = String(cString: retPtr)
+  free(retPtr)
+  if enc.hasPrefix("q") || enc.hasPrefix("Q") || enc.hasPrefix("l") || enc.hasPrefix("L") {
+    typealias Fn64 = @convention(c) (AnyObject, Selector) -> Int64
+    return Int(unsafeBitCast(method_getImplementation(m), to: Fn64.self)(obj, sel))
+  }
+  typealias Fn32 = @convention(c) (AnyObject, Selector) -> Int32
+  return Int(unsafeBitCast(method_getImplementation(m), to: Fn32.self)(obj, sel))
+}
+
+private func boReadOneShotBksOrientation() -> Int {
+  guard let cls = NSClassFromString("BKSAccelerometer") as? NSObject.Type else {
+    return 0
+  }
+  let obj = cls.init()
+  boCallBoolSetter(obj, "setPassiveOrientationEvents:", false)
+  boCallBoolSetter(obj, "setOrientationEventsEnabled:", true)
+  let val = boCallIntGetter(obj, "currentDeviceOrientation") ?? 0
+  boCallBoolSetter(obj, "setOrientationEventsEnabled:", false)
+  return val
+}
+
+private final class BksOrientationDelegate: NSObject {
+  var onOrientation: ((Int32) -> Void)?
+
+  @objc(accelerometer:didChangeDeviceOrientation:)
+  func bksAccelerometer(_ acc: AnyObject, didChangeDeviceOrientation orientation: Int32) {
+    onOrientation?(orientation)
+  }
+}
+
+private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
+  private let lock = NSLock()
+  private var bksObject: NSObject?
+  private var bksDelegate: BksOrientationDelegate?
+  private var sink: FlutterEventSink?
+  private var active = false
+  private var last = -1
+
+  func activeOrientation() -> Int? {
+    guard active, let obj = bksObject else { return nil }
+    return boCallIntGetter(obj, "currentDeviceOrientation")
+  }
+
+  func onListen(
+    withArguments arguments: Any?,
+    eventSink events: @escaping FlutterEventSink
+  ) -> FlutterError? {
+    onCancel(withArguments: nil)
+    guard let cls = NSClassFromString("BKSAccelerometer") as? NSObject.Type else {
+      return nil
+    }
+    let obj = cls.init()
+    let delegate = BksOrientationDelegate()
+    delegate.onOrientation = { [weak self] raw in
+      self?.handleRawOrientation(Int(raw))
+    }
+
+    lock.lock()
+    bksObject = obj
+    bksDelegate = delegate
+    sink = events
+    active = true
+    last = -1
+    lock.unlock()
+
+    boCallObjectSetter(obj, "setDelegate:", delegate)
+    boCallBoolSetter(obj, "setPassiveOrientationEvents:", false)
+    boCallBoolSetter(obj, "setOrientationEventsEnabled:", true)
+
+    if let initial = boCallIntGetter(obj, "currentDeviceOrientation") {
+      handleRawOrientation(initial)
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    lock.lock()
+    let obj = bksObject
+    bksObject = nil
+    bksDelegate = nil
+    active = false
+    sink = nil
+    last = -1
+    lock.unlock()
+
+    if let obj = obj {
+      boCallBoolSetter(obj, "setOrientationEventsEnabled:", false)
+      boCallObjectSetter(obj, "setDelegate:", nil)
+    }
+    return nil
+  }
+
+  private func handleRawOrientation(_ raw: Int) {
+    let mapped: Int
+    switch raw {
+    case 1:
+      mapped = 0
+    case 3:
+      mapped = 1
+    case 2:
+      mapped = 2
+    case 4:
+      mapped = 3
+    default:
+      return
+    }
+    lock.lock()
+    let shouldEmit = active && mapped != last
+    if shouldEmit { last = mapped }
+    lock.unlock()
+    guard shouldEmit else { return }
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self else { return }
+      self.lock.lock()
+      let liveSink = self.active ? self.sink : nil
+      self.lock.unlock()
+      liveSink?(mapped)
+    }
+  }
+}
+
 private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
   private let lock = NSLock()
   private let queue: OperationQueue = {
@@ -298,7 +463,6 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
   private let motionManager = CMMotionManager()
   private var sink: FlutterEventSink?
   private var active = false
-  private var usingFallbackUiDevice = false
   private var last = -1
   private var pending = -1
   private var flat = false
@@ -306,17 +470,33 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
   private var enterFlatSin2 = 0.1786062 // 默认 25° 滞回
   private let tanSector = 0.46630766 // tan(25°)，与安卓端保持一致
 
+  private static func tiltSin2(_ deg: Int) -> Double {
+    if deg <= 0 { return 0.0 }
+    if deg > 90 { return 2.0 }
+    let s = sin(Double(deg) * (.pi / 180.0))
+    return s * s
+  }
+
+  func updateAngle(_ deg: Int) {
+    let exitSin2 = IosGravityStreamHandler.tiltSin2(deg)
+    let enterSin2 = IosGravityStreamHandler.tiltSin2(deg - 5)
+    lock.lock()
+    exitFlatSin2 = exitSin2
+    enterFlatSin2 = enterSin2
+    lock.unlock()
+  }
+
   func onListen(
     withArguments arguments: Any?,
     eventSink events: @escaping FlutterEventSink
   ) -> FlutterError? {
     onCancel(withArguments: nil)
-    let deg = max(5, min(85, (arguments as? Int) ?? 30))
-    let exitRad = Double(deg) * (.pi / 180.0)
-    let enterRad = Double(max(0, deg - 5)) * (.pi / 180.0)
-    let exitS = sin(exitRad)
-    let enterS = sin(enterRad)
-    let initialFallback = currentInterfaceCode()
+    guard motionManager.isAccelerometerAvailable else {
+      return nil
+    }
+    let deg = (arguments as? Int) ?? 30
+    let exitSin2 = IosGravityStreamHandler.tiltSin2(deg)
+    let enterSin2 = IosGravityStreamHandler.tiltSin2(deg - 5)
 
     lock.lock()
     sink = events
@@ -324,30 +504,15 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     last = -1
     pending = -1
     flat = false
-    exitFlatSin2 = exitS * exitS
-    enterFlatSin2 = enterS * enterS
+    exitFlatSin2 = exitSin2
+    enterFlatSin2 = enterSin2
     lock.unlock()
 
-    if motionManager.isAccelerometerAvailable {
-      usingFallbackUiDevice = false
-      motionManager.accelerometerUpdateInterval = 0.08
-      motionManager.startAccelerometerUpdates(to: queue) { [weak self] data, _ in
-        guard let self = self, let a = data?.acceleration else { return }
-        self.processAccel(x: a.x, y: a.y, z: a.z, initialFallback: initialFallback)
-      }
-      return nil
+    motionManager.accelerometerUpdateInterval = 0.08
+    motionManager.startAccelerometerUpdates(to: queue) { [weak self] data, _ in
+      guard let self = self, let a = data?.acceleration else { return }
+      self.processAccel(x: a.x, y: a.y, z: a.z)
     }
-
-    // 模拟器等无硬件加速度计环境回退到系统通知
-    usingFallbackUiDevice = true
-    UIDevice.current.beginGeneratingDeviceOrientationNotifications()
-    NotificationCenter.default.addObserver(
-      self,
-      selector: #selector(onFallbackChanged),
-      name: UIDevice.orientationDidChangeNotification,
-      object: nil
-    )
-    emitFallbackCurrent()
     return nil
   }
 
@@ -361,18 +526,12 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     flat = false
     lock.unlock()
     guard wasActive else { return nil }
-    if usingFallbackUiDevice {
-      NotificationCenter.default.removeObserver(self)
-      UIDevice.current.endGeneratingDeviceOrientationNotifications()
-      usingFallbackUiDevice = false
-    } else {
-      motionManager.stopAccelerometerUpdates()
-      queue.cancelAllOperations()
-    }
+    motionManager.stopAccelerometerUpdates()
+    queue.cancelAllOperations()
     return nil
   }
 
-  private func processAccel(x: Double, y: Double, z: Double, initialFallback: Int?) {
+  private func processAccel(x: Double, y: Double, z: Double) {
     let xy2 = x * x + y * y
     let total2 = xy2 + z * z
     if total2 < 0.04 { return }
@@ -393,13 +552,7 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     } else if xy2 < total2 * enterFlatSin2 {
       flat = true
       pending = -1
-      // 刚进播放页时若正平放，先用当前窗口方向建一次基线，避免第一次抬起横拿被当成初始态吞掉
-      if last < 0, let fallback = initialFallback {
-        last = fallback
-        toEmit = fallback
-      }
       lock.unlock()
-      if let v = toEmit { emitOnMain(v) }
       return
     }
 
@@ -419,12 +572,10 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     if raw == last {
       pending = -1
     } else if last < 0 {
-      // 首帧立即建立基线
       last = raw
       pending = -1
       toEmit = raw
     } else if raw == pending {
-      // 连续 2 帧一致（~80ms）即确认，过滤单帧甩手尖峰
       last = raw
       pending = -1
       toEmit = raw
@@ -444,50 +595,5 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
       self.lock.unlock()
       currentSink?(value)
     }
-  }
-
-  private func currentInterfaceCode() -> Int? {
-    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
-      return nil
-    }
-    switch scene.interfaceOrientation {
-    case .portrait:
-      return 0
-    case .landscapeRight:
-      return 1
-    case .portraitUpsideDown:
-      return 2
-    case .landscapeLeft:
-      return 3
-    default:
-      return nil
-    }
-  }
-
-  @objc private func onFallbackChanged() {
-    emitFallbackCurrent()
-  }
-
-  private func emitFallbackCurrent() {
-    let value: Int
-    switch UIDevice.current.orientation {
-    case .portrait:
-      value = 0
-    case .landscapeLeft:
-      value = 1
-    case .portraitUpsideDown:
-      value = 2
-    case .landscapeRight:
-      value = 3
-    default:
-      return
-    }
-    lock.lock()
-    let shouldEmit = active && value != last
-    if shouldEmit { last = value }
-    let currentSink = shouldEmit ? sink : nil
-    lock.unlock()
-    currentSink?(value)
   }
 }
