@@ -422,6 +422,22 @@ abstract final class BrotherOrientationSignalMask {
   static const int all = window | proposedSystem | appGravity;
 }
 
+abstract final class BrotherTriggerTargetMask {
+  static const int landscapeVideoLandscape = 1;
+  static const int landscapeVideoPortrait = 2;
+  static const int portraitVideoLandscape = 4;
+  static const int portraitVideoPortrait = 8;
+  static const int allLandscape =
+      landscapeVideoLandscape | portraitVideoLandscape;
+  static const int allPortrait =
+      landscapeVideoPortrait | portraitVideoPortrait;
+  static const int matchVideo =
+      landscapeVideoLandscape | portraitVideoPortrait;
+  static const int oppositeVideo =
+      landscapeVideoPortrait | portraitVideoLandscape;
+  static const int all = allLandscape | allPortrait;
+}
+
 enum FullscreenExitCause {
   manual,
   playbackAuto,

@@ -125,10 +125,10 @@ abstract final class OrientationKeys {
   static const String brotherAutoExitCauses = 'brotherAutoExitCauses';
   static const String brotherEnterSignalMask = 'brotherEnterSignalMask';
   static const String brotherEnterSignalRequired = 'brotherEnterSignalRequired';
-  static const String brotherEnterTriggerContent = 'brotherEnterTriggerContent';
+  static const String brotherEnterTargetMask = 'brotherEnterTargetMask';
   static const String brotherExitSignalMask = 'brotherExitSignalMask';
   static const String brotherExitSignalRequired = 'brotherExitSignalRequired';
-  static const String brotherExitTriggerContent = 'brotherExitTriggerContent';
+  static const String brotherExitTargetMask = 'brotherExitTargetMask';
   static const String brotherFullscreenEnterOverrideMask = 'brotherFullscreenEnterOverrideMask';
   static const String brotherFullscreenManualEnter = 'brotherFullscreenManualEnter';
   static const String brotherFullscreenOrientationEnter = 'brotherFullscreenOrientationEnter';
@@ -336,11 +336,10 @@ abstract final class OrientationPref {
     defaultValue: 1,
   );
 
-  static OrientationTriggerContent get brotherEnterTriggerContent =>
-      OrientationTriggerContent.values[BrotherOrientationConfig.storage.read(
-        OrientationKeys.brotherEnterTriggerContent,
-        defaultValue: OrientationTriggerContent.all.index,
-      )];
+  static int get brotherEnterTargetMask => BrotherOrientationConfig.storage.read(
+    OrientationKeys.brotherEnterTargetMask,
+    defaultValue: BrotherTriggerTargetMask.allLandscape,
+  );
 
   static int get brotherExitSignalMask => BrotherOrientationConfig.storage.read(
     OrientationKeys.brotherExitSignalMask,
@@ -354,11 +353,10 @@ abstract final class OrientationPref {
     defaultValue: 1,
   );
 
-  static OrientationTriggerContent get brotherExitTriggerContent =>
-      OrientationTriggerContent.values[BrotherOrientationConfig.storage.read(
-        OrientationKeys.brotherExitTriggerContent,
-        defaultValue: OrientationTriggerContent.all.index,
-      )];
+  static int get brotherExitTargetMask => BrotherOrientationConfig.storage.read(
+    OrientationKeys.brotherExitTargetMask,
+    defaultValue: BrotherTriggerTargetMask.allPortrait,
+  );
 
   static int get brotherFullscreenEnterOverrideMask => BrotherOrientationConfig.storage.read(
     OrientationKeys.brotherFullscreenEnterOverrideMask,

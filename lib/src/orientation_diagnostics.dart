@@ -76,21 +76,21 @@ abstract final class BrotherDiagnosticsCompiler {
       }
     }
 
-    if (plan.landscapeEnter) {
+    if (plan.enterTriggerEnabled) {
       addTriggerSignals(
         plan.enterSignalMask,
         gravityAllowed:
             !plan.windowed.gravityFollowSystemLock || plan.systemAutoRotate,
-        scope: '横置进入全屏',
+        scope: '方向（横置）进入全屏',
       );
     }
-    if (plan.portraitExit) {
+    if (plan.exitTriggerEnabled) {
       final gravityAllowed =
           !plan.fullscreen.gravityFollowSystemLock || plan.systemAutoRotate;
       addTriggerSignals(
         plan.exitSignalMask,
         gravityAllowed: gravityAllowed,
-        scope: '竖置退出全屏',
+        scope: '方向（旋转）退出全屏',
       );
       if (plan.manualExitConfirmations > 0) {
         addTriggerSignals(

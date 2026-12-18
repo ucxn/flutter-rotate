@@ -111,16 +111,14 @@ final class BrotherOrientationPlan {
     required this.windowedManualResume,
     required this.windowedPlaybackResume,
     required this.windowedOrientationResume,
-    required this.landscapeEnter,
-    required this.portraitExit,
+    required this.enterTargetMask,
+    required this.exitTargetMask,
     required this.enterSignalMask,
     required this.enterSignalRequired,
     required this.exitSignalMask,
     required this.exitSignalRequired,
     required this.manualExitSignalMask,
     required this.manualExitSignalRequired,
-    required this.enterTriggerContent,
-    required this.exitTriggerContent,
     required this.autoExitCauses,
     required this.manualExitConfirmations,
     required this.controlsLockOrientation,
@@ -139,16 +137,14 @@ final class BrotherOrientationPlan {
   final BrotherDirectionAction windowedManualResume;
   final BrotherDirectionAction windowedPlaybackResume;
   final BrotherDirectionAction windowedOrientationResume;
-  final bool landscapeEnter;
-  final bool portraitExit;
+  final int enterTargetMask;
+  final int exitTargetMask;
   final int enterSignalMask;
   final int enterSignalRequired;
   final int exitSignalMask;
   final int exitSignalRequired;
   final int manualExitSignalMask;
   final int manualExitSignalRequired;
-  final OrientationTriggerContent enterTriggerContent;
-  final OrientationTriggerContent exitTriggerContent;
   final int autoExitCauses;
   final int manualExitConfirmations;
   final bool controlsLockOrientation;
@@ -186,17 +182,15 @@ final class BrotherOrientationPlan {
     };
   }
 
-  bool enterContentAllows(bool isVertical) => switch (enterTriggerContent) {
-    OrientationTriggerContent.all => true,
-    OrientationTriggerContent.landscapeVideo => !isVertical,
-    OrientationTriggerContent.portraitVideo => isVertical,
-  };
+  bool get enterTriggerEnabled => enterTargetMask != 0;
 
-  bool exitContentAllows(bool isVertical) => switch (exitTriggerContent) {
-    OrientationTriggerContent.all => true,
-    OrientationTriggerContent.landscapeVideo => !isVertical,
-    OrientationTriggerContent.portraitVideo => isVertical,
-  };
+  bool get exitTriggerEnabled => exitTargetMask != 0;
+
+  int enterAxisBits(bool isVertical) =>
+      (enterTargetMask >> (isVertical ? 2 : 0)) & 3;
+
+  int exitAxisBits(bool isVertical) =>
+      (exitTargetMask >> (isVertical ? 2 : 0)) & 3;
 
   bool exitAllowsEntryCause(FullscreenEntryCause cause) =>
       autoExitCauses & FullscreenEntryCauseMask.of(cause) != 0;
@@ -293,16 +287,14 @@ abstract final class OrientationPolicy {
     windowedManualResume: BrotherDirectionAction.keepCurrent,
     windowedPlaybackResume: BrotherDirectionAction.keepCurrent,
     windowedOrientationResume: BrotherDirectionAction.triggerDirection,
-    landscapeEnter: false,
-    portraitExit: false,
+    enterTargetMask: 0,
+    exitTargetMask: 0,
     enterSignalMask: BrotherOrientationSignalMask.window,
     enterSignalRequired: 1,
     exitSignalMask: BrotherOrientationSignalMask.window,
     exitSignalRequired: 1,
     manualExitSignalMask: BrotherOrientationSignalMask.proposedSystem,
     manualExitSignalRequired: 1,
-    enterTriggerContent: OrientationTriggerContent.all,
-    exitTriggerContent: OrientationTriggerContent.all,
     autoExitCauses: FullscreenEntryCauseMask.orientation,
     manualExitConfirmations: 0,
     controlsLockOrientation: true,
@@ -583,6 +575,12 @@ abstract final class OrientationPolicy {
                 BrotherRuntimeMode.followSystemAllowed ||
             phase.resumeLandscapeRuntimeMode ==
                 BrotherRuntimeMode.followSystemAllowed);
+    final enterTargetMask = OrientationPref.brotherLandscapeEnter
+        ? OrientationPref.brotherEnterTargetMask & BrotherTriggerTargetMask.all
+        : 0;
+    final exitTargetMask = OrientationPref.brotherPortraitExit
+        ? OrientationPref.brotherExitTargetMask & BrotherTriggerTargetMask.all
+        : 0;
     final systemLockNeeded =
         usesDelayedFollowSystem(windowed) ||
         usesDelayedFollowSystem(fullscreen) ||
@@ -593,15 +591,16 @@ abstract final class OrientationPolicy {
             fullscreen.gravityFollowSystemLock) ||
         ((usesGravity(windowed, appPhase: false) ||
                 usesGravity(fullscreen, appPhase: false) ||
-                OrientationPref.brotherLandscapeEnter &&
+                enterTargetMask != 0 &&
                     OrientationPref.brotherEnterSignalMask &
                             BrotherOrientationSignalMask.appGravity !=
                         0 ||
-                OrientationPref.brotherPortraitExit &&
+                exitTargetMask != 0 &&
                     OrientationPref.brotherExitSignalMask &
                             BrotherOrientationSignalMask.appGravity !=
                         0 ||
-                OrientationPref.brotherManualExitConfirmations > 0 &&
+                exitTargetMask != 0 &&
+                    OrientationPref.brotherManualExitConfirmations > 0 &&
                     OrientationPref.brotherManualExitSignalMask &
                             BrotherOrientationSignalMask.appGravity !=
                         0) &&
@@ -623,8 +622,8 @@ abstract final class OrientationPolicy {
       windowedManualResume: OrientationPref.brotherWindowedManualResume,
       windowedPlaybackResume: OrientationPref.brotherWindowedPlaybackResume,
       windowedOrientationResume: OrientationPref.brotherWindowedOrientationResume,
-      landscapeEnter: OrientationPref.brotherLandscapeEnter,
-      portraitExit: OrientationPref.brotherPortraitExit,
+      enterTargetMask: enterTargetMask,
+      exitTargetMask: exitTargetMask,
       enterSignalMask: OrientationPref.brotherEnterSignalMask &
           BrotherOrientationSignalMask.all,
       enterSignalRequired: OrientationPref.brotherEnterSignalRequired,
@@ -634,8 +633,6 @@ abstract final class OrientationPolicy {
       manualExitSignalMask:
           OrientationPref.brotherManualExitSignalMask & BrotherOrientationSignalMask.all,
       manualExitSignalRequired: OrientationPref.brotherManualExitSignalRequired,
-      enterTriggerContent: OrientationPref.brotherEnterTriggerContent,
-      exitTriggerContent: OrientationPref.brotherExitTriggerContent,
       autoExitCauses: OrientationPref.brotherAutoExitCauses,
       manualExitConfirmations: OrientationPref.brotherManualExitConfirmations,
       controlsLockOrientation: OrientationPref.controlsLockOrientation,
@@ -1151,10 +1148,10 @@ final class _BedMode with WidgetsBindingObserver {
     OrientationKeys.brotherPortraitExit,
     OrientationKeys.brotherEnterSignalMask,
     OrientationKeys.brotherEnterSignalRequired,
-    OrientationKeys.brotherEnterTriggerContent,
+    OrientationKeys.brotherEnterTargetMask,
     OrientationKeys.brotherExitSignalMask,
     OrientationKeys.brotherExitSignalRequired,
-    OrientationKeys.brotherExitTriggerContent,
+    OrientationKeys.brotherExitTargetMask,
     OrientationKeys.brotherAutoExitCauses,
     OrientationKeys.brotherManualExitConfirmations,
     OrientationKeys.brotherManualExitSignalMask,

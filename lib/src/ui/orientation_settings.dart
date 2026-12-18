@@ -813,6 +813,117 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     return values.isEmpty ? '无' : values.join(' + ');
   }
 
+  String _triggerTargetMaskLabel(int rawMask) {
+    final mask = rawMask & BrotherTriggerTargetMask.all;
+    switch (mask) {
+      case 0:
+        return '无（未勾选任何触发组合）';
+      case BrotherTriggerTargetMask.allLandscape:
+        return '所有视频：设备横转';
+      case BrotherTriggerTargetMask.allPortrait:
+        return '所有视频：设备竖转';
+      case BrotherTriggerTargetMask.matchVideo:
+        return '与视频同向（横屏→横置，竖屏→竖置）';
+      case BrotherTriggerTargetMask.oppositeVideo:
+        return '与视频反向（横屏→竖置，竖屏→横置）';
+      case BrotherTriggerTargetMask.all:
+        return '所有视频：横竖任意切换';
+    }
+    String axisLabel(int bits) => switch (bits) {
+      1 => '设备横置',
+      2 => '设备竖置',
+      3 => '横竖任意切换',
+      _ => '',
+    };
+    final landBits = mask & 3;
+    final portBits = (mask >> 2) & 3;
+    final parts = [
+      if (landBits != 0) '横屏视频：${axisLabel(landBits)}',
+      if (portBits != 0) '竖屏视频：${axisLabel(portBits)}',
+    ];
+    return parts.join('；');
+  }
+
+  Future<int?> _triggerTargetMaskDialog({
+    required String title,
+    required int initial,
+  }) {
+    var mask = initial & BrotherTriggerTargetMask.all;
+    return showDialog<int>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          Widget item(String label, int bit) => CheckboxListTile(
+            title: Text(label),
+            value: mask & bit != 0,
+            onChanged: (value) {
+              setDialogState(() {
+                if (value == true) {
+                  mask |= bit;
+                } else {
+                  mask &= ~bit;
+                }
+              });
+            },
+          );
+          return AlertDialog(
+            title: Text(title),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  item(
+                    '横屏视频 × 设备横置',
+                    BrotherTriggerTargetMask.landscapeVideoLandscape,
+                  ),
+                  item(
+                    '横屏视频 × 设备竖置',
+                    BrotherTriggerTargetMask.landscapeVideoPortrait,
+                  ),
+                  item(
+                    '竖屏视频 × 设备横置',
+                    BrotherTriggerTargetMask.portraitVideoLandscape,
+                  ),
+                  item(
+                    '竖屏视频 × 设备竖置',
+                    BrotherTriggerTargetMask.portraitVideoPortrait,
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Text(
+                      '同一类视频同时勾选横置与竖置时，表示横竖任意切换均触发。',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(mask),
+                child: const Text('确定'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _editTriggerTargetMask(
+    String key,
+    int current,
+    String title,
+  ) async {
+    final res = await _triggerTargetMaskDialog(title: title, initial: current);
+    if (res != null) await _writeBrotherValue(key, res);
+  }
+
   Future<int?> _signalMaskDialog({
     required String title,
     required int initial,
@@ -1068,20 +1179,29 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   List<Widget> _brotherWindowedSpecial() {
     final overrideMask = OrientationPref.brotherWindowedResumeOverrideMask;
     return [
-      _section('视频非全屏：横置进入全屏、从全屏返回的方向'),
+      _section('视频非全屏：方向🧭进入全屏、从全屏返回的方向'),
       SwitchListTile(
-        title: const Text('横置时自动进入全屏'),
+        title: const Text('旋转自动进入全屏'),
         value: OrientationPref.brotherLandscapeEnter,
         onChanged: (value) =>
             _writeBrotherValue(OrientationKeys.brotherLandscapeEnter, value),
       ),
       _selectTile(
-        title: '判断横转全屏所用的信号',
+        title: '进入全屏的触发条件（视频 × 设备姿态）',
+        subtitle: _triggerTargetMaskLabel(OrientationPref.brotherEnterTargetMask),
+        onTap: () => _editTriggerTargetMask(
+          OrientationKeys.brotherEnterTargetMask,
+          OrientationPref.brotherEnterTargetMask,
+          '进入全屏的触发条件（视频 × 设备姿态）',
+        ),
+      ),
+      _selectTile(
+        title: '判断旋转进入所用的信号',
         subtitle: _signalMaskLabel(OrientationPref.brotherEnterSignalMask),
         onTap: () => _editSignalMask(
           OrientationKeys.brotherEnterSignalMask,
           OrientationPref.brotherEnterSignalMask,
-          '判断横置所用的信号',
+          '判断方向触发进入所用的信号',
         ),
       ),
       _selectTile(
@@ -1092,24 +1212,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           OrientationPref.brotherEnterSignalRequired,
           '进入全屏至少需满足的信号数',
         ),
-      ),
-      _selectTile(
-        title: '横置进入适用的视频',
-        subtitle: OrientationPref.brotherEnterTriggerContent.desc,
-        onTap: () async {
-          final res = await _pickEnum(
-            title: '横置进入适用的视频',
-            value: OrientationPref.brotherEnterTriggerContent,
-            values: OrientationTriggerContent.values,
-            label: (e) => e.desc,
-          );
-          if (res != null) {
-            await _writeBrotherValue(
-              OrientationKeys.brotherEnterTriggerContent,
-              res.index,
-            );
-          }
-        },
       ),
       _manualExitVetoTile(),
       const Divider(),
@@ -1169,7 +1271,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     final enterMask = OrientationPref.brotherFullscreenEnterOverrideMask;
     final exitCauses = OrientationPref.brotherAutoExitCauses;
     return [
-      _section('视频全屏：进入时的方向、竖置退出全屏'),
+      _section('视频全屏：进入时的方向、📱退出全屏'),
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
         child: Text('进入全屏时，可按进入原因分别指定方向，覆盖上面的「进入本生命周期时的方向」。'),
@@ -1221,18 +1323,27 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
       const Divider(),
       SwitchListTile(
-        title: const Text('竖置时自动退出全屏'),
+        title: const Text('方向触发自动退出全屏'),
         value: OrientationPref.brotherPortraitExit,
         onChanged: (value) =>
             _writeBrotherValue(OrientationKeys.brotherPortraitExit, value),
       ),
       _selectTile(
-        title: '判断竖置（自动退出全屏）所需信号',
+        title: '退出全屏的触发条件（视频 × 设备姿态）',
+        subtitle: _triggerTargetMaskLabel(OrientationPref.brotherExitTargetMask),
+        onTap: () => _editTriggerTargetMask(
+          OrientationKeys.brotherExitTargetMask,
+          OrientationPref.brotherExitTargetMask,
+          '退出全屏的触发条件（视频 × 设备姿态）',
+        ),
+      ),
+      _selectTile(
+        title: '判断方向触发退出所用的信号',
         subtitle: _signalMaskLabel(OrientationPref.brotherExitSignalMask),
         onTap: () => _editSignalMask(
           OrientationKeys.brotherExitSignalMask,
           OrientationPref.brotherExitSignalMask,
-          '判断竖置所用的信号',
+          '判断方向触发退出所用的信号',
         ),
       ),
       _selectTile(
@@ -1243,24 +1354,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           OrientationPref.brotherExitSignalRequired,
           '退出全屏至少需满足的信号数',
         ),
-      ),
-      _selectTile(
-        title: '竖置退出适用的视频',
-        subtitle: OrientationPref.brotherExitTriggerContent.desc,
-        onTap: () async {
-          final res = await _pickEnum(
-            title: '竖置退出适用的视频',
-            value: OrientationPref.brotherExitTriggerContent,
-            values: OrientationTriggerContent.values,
-            label: (e) => e.desc,
-          );
-          if (res != null) {
-            await _writeBrotherValue(
-              OrientationKeys.brotherExitTriggerContent,
-              res.index,
-            );
-          }
-        },
       ),
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 8, 16, 2),
@@ -1285,15 +1378,15 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         bit: FullscreenEntryCauseMask.orientation,
       ),
       _selectTile(
-        title: '手动进入的全屏：竖置几次才自动退出',
+        title: '手动进入的全屏：触发几次才自动退出',
         subtitle: OrientationPref.brotherManualExitConfirmations == 0
             ? '关闭'
             : '${OrientationPref.brotherManualExitConfirmations} 次',
         onTap: () async {
           final res = await _nonNegativeIntDialog(
-            title: '手动进入的全屏：竖置几次才自动退出',
+            title: '手动进入的全屏：触发几次才自动退出',
             initial: OrientationPref.brotherManualExitConfirmations,
-            helper: '0 表示和其他全屏一样，竖过来就退出；填 N 表示要「横回去再竖过来」N 次才退出，防止躺着看时误退',
+            helper: '0 表示和其他全屏一样，到达目标姿态就退出；填 N 表示要「离开再回到原先」N 次才退出，防止躺着看时误退',
           );
           if (res != null) {
             await _writeBrotherValue(
