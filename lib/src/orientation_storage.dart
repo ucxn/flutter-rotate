@@ -467,15 +467,9 @@ abstract final class OrientationPref {
       OrientationKeys.fullScreenMode,
     );
     if (index == null) {
-      final FullScreenMode mode =
-          horizontalScreen && BrotherOrientationConfig.isTablet
+      return horizontalScreen && BrotherOrientationConfig.isTablet
           ? FullScreenMode.none
           : FullScreenMode.auto;
-      BrotherOrientationConfig.storage.put(
-        OrientationKeys.fullScreenMode,
-        mode.index,
-      );
-      return mode;
     }
     return FullScreenMode.values[index];
   }
@@ -499,6 +493,7 @@ abstract final class OrientationPref {
   static bool get hideStatusBar =>
       BrotherOrientationConfig.storage.read(OrientationKeys.hideStatusBar, defaultValue: false);
 
+  // 默认压根不往存储写键，全平台 0 写盘；编译后进 OrientationPolicy.supportsProposedRotation 单布尔缓存，热路径一纳秒也不浪费。
   static bool get android14Plus => BrotherOrientationConfig.storage.read(
     OrientationKeys.android14Plus,
     defaultValue: Platform.isAndroid && BrotherOrientationConfig.androidSdkInt > 33,
@@ -538,15 +533,7 @@ abstract final class OrientationPref {
     final bool? horizontalScreen = BrotherOrientationConfig.storage.read(
       OrientationKeys.horizontalScreen,
     );
-    if (horizontalScreen == null) {
-      final isTablet = BrotherOrientationConfig.isTablet;
-      BrotherOrientationConfig.storage.put(
-        OrientationKeys.horizontalScreen,
-        isTablet,
-      );
-      return isTablet;
-    }
-    return horizontalScreen;
+    return horizontalScreen ?? BrotherOrientationConfig.isTablet;
   }
 
   static OrientationFullscreenTrigger get orientationFullscreenTrigger =>

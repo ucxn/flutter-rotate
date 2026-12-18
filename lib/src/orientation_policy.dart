@@ -339,6 +339,21 @@ abstract final class OrientationPolicy {
     await restoreApp();
   }
 
+  // UX 实验室本来就是给小白准备的逃生舱，真有人同时玩被窝自动切槽又跑去点实验室，
+  // 写完先在内存里临时占住当前槽位让它生效；没写死在存储里，重进设置页、点两下被窝时段或重启就恢复了，别小题大做。
+  static Future<void> prepareCleanPresetSlot(int slot) async {
+    if (OrientationPref.bedMode == 3 || OrientationPref.bedMode == 4) {
+      _bedMode.editingSlot = slot;
+    }
+    await _bedMode.prepareCleanSlot(slot);
+  }
+
+  static Future<void> resetPresetSlotToDefaults(int slot) async {
+    await prepareCleanPresetSlot(slot);
+    await compile();
+    await applyStartup();
+  }
+
   static int _manualExitVetoUnlockMask = ManualExitVetoUnlockMask.defaultMask;
 
   static OrientationPlan get plan => _plan;
@@ -416,6 +431,7 @@ abstract final class OrientationPolicy {
       _finalGuard.update();
       return;
     }
+    _brotherAppPhaseActive = false;
     _brotherGuard.update(0);
     final advanced = mode == OrientationPolicyMode.advanced;
 
@@ -1245,6 +1261,33 @@ final class _BedMode with WidgetsBindingObserver {
     }
     if (toDel.isNotEmpty) await box.deleteAll(toDel);
     if (toPut.isNotEmpty) await box.putAll(toPut);
+  }
+
+  // 保存当前槽位后不复制当前配置，直接将目标槽位清空为纯缺省值并切换过去
+  Future<void> prepareCleanSlot(int targetSlot) async {
+    final box = BrotherOrientationConfig.storage;
+    final currentSlot = activeSlot;
+    final slots = Map<dynamic, dynamic>.from(
+      box.get(OrientationKeys.bedPresetSlots) as Map? ?? const {},
+    );
+    if (currentSlot != targetSlot) {
+      final currentSnap = <String, dynamic>{};
+      for (final k in _presetKeys) {
+        if (box.containsKey(k)) currentSnap[k] = box.get(k);
+      }
+      slots[currentSlot] = currentSnap;
+    }
+    slots[targetSlot] = <String, dynamic>{};
+    final toDel = <String>[
+      for (final k in _presetKeys)
+        if (box.containsKey(k)) k,
+    ];
+    if (toDel.isNotEmpty) await box.deleteAll(toDel);
+    await box.putAll({
+      OrientationKeys.bedPresetSlots: slots,
+      OrientationKeys.bedPresetSlot: targetSlot,
+    });
+    _cachedSlot = targetSlot;
   }
 
   // 定下当前是否生效、挂好下一次判断；状态或槽位变化了返回 true

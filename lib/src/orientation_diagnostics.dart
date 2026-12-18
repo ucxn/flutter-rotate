@@ -1,7 +1,4 @@
-import 'dart:io' show Platform;
-
 import 'package:brother_orientation/src/orientation_mode.dart';
-import 'package:brother_orientation/src/orientation_storage.dart';
 import 'package:brother_orientation/src/orientation_policy.dart';
 
 abstract final class BrotherDiagnosticListener {

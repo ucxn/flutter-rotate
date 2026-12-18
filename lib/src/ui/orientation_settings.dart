@@ -15,7 +15,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 class OrientationSettingsPage extends StatefulWidget {
-  const OrientationSettingsPage({super.key});
+  const OrientationSettingsPage({
+    super.key,
+    this.slotPresets = const [],
+  });
+
+  final List<(String, Future<void> Function(int slot))> slotPresets;
 
   @override
   State<OrientationSettingsPage> createState() =>
@@ -134,11 +139,34 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         values: [
           for (var i = 0; i < OrientationPolicy.presetSlotCount; i++)
             if (i != active) (i, '从${_slotName(i)}复制'),
+          (-2, '从零开始'),
         ],
       ),
     );
     if (res == null) return;
-    await OrientationPolicy.copyPresetSlotToActive(res);
+    if (res >= 0) {
+      await OrientationPolicy.copyPresetSlotToActive(res);
+    } else if (res == -2) {
+      if (!mounted) return;
+      final presets = widget.slotPresets;
+      final choice = await showDialog<int>(
+        context: context,
+        builder: (context) => BrotherSelectDialog<int>(
+          title: '从零开始（${_slotName(active)}）',
+          value: -2,
+          values: [
+            for (var i = 0; i < presets.length; i++) (i, presets[i].$1),
+            (-1, '从零开始（清空该槽位）'),
+          ],
+        ),
+      );
+      if (choice == null) return;
+      if (choice == -1) {
+        await OrientationPolicy.resetPresetSlotToDefaults(active);
+      } else {
+        await presets[choice].$2(active);
+      }
+    }
     if (mounted) setState(() => _presetRev++);
   }
 
@@ -1370,6 +1398,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         ),
       ),
     ),
+    // 故意不做平台防呆：iOS 用户要是自己非要在哥哥科技底下把“当前手机是安卓 14+”强行打开，那后果自负。
     SwitchListTile(
       title: const Text('当前手机是安卓 14+'),
       subtitle: const Text(
@@ -1523,10 +1552,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     BrotherSwitchItem(
       title: Platform.isAndroid
           ? 'APP 重力传感器遵守系统旋转锁定'
-          : '启用硬件物理姿态感应（视作系统未锁屏）',
+          : '启用硬件物理姿态感应（始终当成开启自动旋转）',
       subtitle: Platform.isAndroid
           ? null
-          : '苹果系统不开放旋转锁状态；关闭后视作已锁屏，彻底停用硬件物理姿态监听',
+          : '关闭后视作已锁屏，彻底停用重力旋转感应',
       setKey: OrientationKeys.gravityFollowSystemLock,
       defaultVal: OrientationPref.gravityFollowSystemLock,
       onChanged: (_) => OrientationPolicy.compile(),
@@ -1724,10 +1753,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     BrotherSwitchItem(
       title: Platform.isAndroid
           ? 'APP 重力传感器遵守系统旋转锁定'
-          : '启用硬件物理姿态感应（视作系统未锁屏）',
+          : '启用硬件物理姿态感应（始终当成开启自动旋转）',
       subtitle: Platform.isAndroid
           ? null
-          : '苹果系统不开放旋转锁状态；关闭后视作已锁屏，彻底停用硬件物理姿态监听',
+          : '关闭后视作已锁屏，彻底停用重力旋转感应',
       setKey: OrientationKeys.advancedGravityFollowSystemLock,
       defaultVal: OrientationPref.advancedGravityFollowSystemLock,
       onChanged: (_) => OrientationPolicy.compile(),
@@ -1861,6 +1890,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ListTile(
                 title: const Text('隐藏顶部状态栏'),
                 subtitle: const Text('点左侧进入系统栏高级设置，点右侧直接开关'),
+                // 故意不等二级页返回再 setState：别那么心急，心急吃不了热豆腐，退出重进自然就同步了，没必要为这点瞬时回显添代码。
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
@@ -1915,7 +1945,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Wrap(
-                  spacing: 8,
+                  spacing: 6,
                   runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -1923,6 +1953,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                         slot < OrientationPolicy.presetSlotCount;
                         slot++)
                       ChoiceChip(
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                         label: Text(
                           (OrientationPref.bedMode == 3 || OrientationPref.bedMode == 4) &&
                                   OrientationPolicy.scheduledPresetSlot == slot
@@ -1939,9 +1973,16 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                           if (mounted) setState(() => _presetRev++);
                         },
                       ),
-                    TextButton(
+                    IconButton(
                       onPressed: _copyFromOtherSlot,
-                      child: const Text('从其他槽位复制'),
+                      tooltip: '复制到当前槽位 / 从零开始',
+                      icon: const Icon(Icons.content_copy_outlined, size: 18),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
                     ),
                   ],
                 ),

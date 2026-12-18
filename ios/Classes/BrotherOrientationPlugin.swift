@@ -6,6 +6,7 @@ private var boDeferredEdgesOverride = -1 // -1=原样, 0..15=四边掩码
 private var boStatusBarAnimOverride = -1 // -1=原样, 0=none, 1=fade, 2=slide
 private var boStatusBarStyleOverride = 0 // 0=原样, 1=light, 2=dark
 private var boHooksInstalled = false
+private var boSceneClientTouched = false
 
 private func boSwizzle(_ cls: AnyClass, _ original: Selector, _ replacement: Selector) {
   guard let origMethod = class_getInstanceMethod(cls, original),
@@ -226,10 +227,14 @@ extension FlutterViewController {
   }
 
   private func applySceneClientSettings(_ scene: UIWindowScene, mask: UIInterfaceOrientationMask) {
+    if !boSceneClientTouched && mask == .all {
+      return
+    }
     let sel = BrotherOrientationPlugin.updateClientSettingsSel
     guard scene.responds(to: sel), let m = class_getInstanceMethod(type(of: scene), sel) else {
       return
     }
+    boSceneClientTouched = true
     let needRotate = !mask.contains(orientationMaskBit(scene.interfaceOrientation))
     let targetOri = needRotate ? pickTargetOrientation(for: mask) : nil
     typealias UpdateFn = @convention(c) (AnyObject, Selector, @convention(block) (AnyObject) -> Void) -> Void
