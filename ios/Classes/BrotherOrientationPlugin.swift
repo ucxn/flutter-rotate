@@ -1,3 +1,4 @@
+import CoreMotion
 import Flutter
 import ObjectiveC.runtime
 import UIKit
@@ -136,6 +137,18 @@ extension FlutterViewController {
         applyIosSystemBars(args)
       }
       result(nil)
+    case "iosSensorLab":
+      let dict = call.arguments as? [String: Any]
+      let action = dict?["action"] as? String ?? "snapshot"
+      let arg = dict?["arg"] as? Int ?? 0
+      result(
+        IosSensorLab.shared.handle(
+          action: action,
+          arg: arg,
+          applyMask: { [weak self] mask in self?.applyIosOrientationMask(mask) },
+          activeScene: { [weak self] in self?.activeWindowScene() }
+        )
+      )
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -274,40 +287,189 @@ extension FlutterViewController {
 }
 
 private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
+  private let lock = NSLock()
+  private let queue: OperationQueue = {
+    let q = OperationQueue()
+    q.name = "brother_orientation.ios_gravity"
+    q.maxConcurrentOperationCount = 1
+    q.qualityOfService = .utility
+    return q
+  }()
+  private let motionManager = CMMotionManager()
   private var sink: FlutterEventSink?
+  private var active = false
+  private var usingFallbackUiDevice = false
   private var last = -1
+  private var pending = -1
+  private var flat = false
+  private var exitFlatSin2 = 0.25 // 默认 30°
+  private var enterFlatSin2 = 0.1786062 // 默认 25° 滞回
+  private let tanSector = 0.46630766 // tan(25°)，与安卓端保持一致
 
   func onListen(
     withArguments arguments: Any?,
     eventSink events: @escaping FlutterEventSink
   ) -> FlutterError? {
     onCancel(withArguments: nil)
+    let deg = max(5, min(85, (arguments as? Int) ?? 30))
+    let exitRad = Double(deg) * (.pi / 180.0)
+    let enterRad = Double(max(0, deg - 5)) * (.pi / 180.0)
+    let exitS = sin(exitRad)
+    let enterS = sin(enterRad)
+    let initialFallback = currentInterfaceCode()
+
+    lock.lock()
     sink = events
+    active = true
+    last = -1
+    pending = -1
+    flat = false
+    exitFlatSin2 = exitS * exitS
+    enterFlatSin2 = enterS * enterS
+    lock.unlock()
+
+    if motionManager.isAccelerometerAvailable {
+      usingFallbackUiDevice = false
+      motionManager.accelerometerUpdateInterval = 0.08
+      motionManager.startAccelerometerUpdates(to: queue) { [weak self] data, _ in
+        guard let self = self, let a = data?.acceleration else { return }
+        self.processAccel(x: a.x, y: a.y, z: a.z, initialFallback: initialFallback)
+      }
+      return nil
+    }
+
+    // 模拟器等无硬件加速度计环境回退到系统通知
+    usingFallbackUiDevice = true
     UIDevice.current.beginGeneratingDeviceOrientationNotifications()
     NotificationCenter.default.addObserver(
       self,
-      selector: #selector(onChanged),
+      selector: #selector(onFallbackChanged),
       name: UIDevice.orientationDidChangeNotification,
       object: nil
     )
-    emitCurrent()
+    emitFallbackCurrent()
     return nil
   }
 
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
-    guard sink != nil else { return nil }
-    NotificationCenter.default.removeObserver(self)
-    UIDevice.current.endGeneratingDeviceOrientationNotifications()
+    lock.lock()
+    let wasActive = active
+    active = false
     sink = nil
     last = -1
+    pending = -1
+    flat = false
+    lock.unlock()
+    guard wasActive else { return nil }
+    if usingFallbackUiDevice {
+      NotificationCenter.default.removeObserver(self)
+      UIDevice.current.endGeneratingDeviceOrientationNotifications()
+      usingFallbackUiDevice = false
+    } else {
+      motionManager.stopAccelerometerUpdates()
+      queue.cancelAllOperations()
+    }
     return nil
   }
 
-  @objc private func onChanged() {
-    emitCurrent()
+  private func processAccel(x: Double, y: Double, z: Double, initialFallback: Int?) {
+    let xy2 = x * x + y * y
+    let total2 = xy2 + z * z
+    if total2 < 0.04 { return }
+
+    var toEmit: Int?
+    lock.lock()
+    if !active {
+      lock.unlock()
+      return
+    }
+    if flat {
+      if xy2 < total2 * exitFlatSin2 {
+        lock.unlock()
+        return
+      }
+      flat = false
+      pending = -1
+    } else if xy2 < total2 * enterFlatSin2 {
+      flat = true
+      pending = -1
+      // 刚进播放页时若正平放，先用当前窗口方向建一次基线，避免第一次抬起横拿被当成初始态吞掉
+      if last < 0, let fallback = initialFallback {
+        last = fallback
+        toEmit = fallback
+      }
+      lock.unlock()
+      if let v = toEmit { emitOnMain(v) }
+      return
+    }
+
+    let ax = abs(x)
+    let ay = abs(y)
+    let raw: Int
+    if ax < ay * tanSector {
+      raw = y < 0 ? 0 : 2
+    } else if ay < ax * tanSector {
+      raw = x < 0 ? 1 : 3
+    } else {
+      pending = -1
+      lock.unlock()
+      return
+    }
+
+    if raw == last {
+      pending = -1
+    } else if last < 0 {
+      // 首帧立即建立基线
+      last = raw
+      pending = -1
+      toEmit = raw
+    } else if raw == pending {
+      // 连续 2 帧一致（~80ms）即确认，过滤单帧甩手尖峰
+      last = raw
+      pending = -1
+      toEmit = raw
+    } else {
+      pending = raw
+    }
+    lock.unlock()
+
+    if let v = toEmit { emitOnMain(v) }
   }
 
-  private func emitCurrent() {
+  private func emitOnMain(_ value: Int) {
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self else { return }
+      self.lock.lock()
+      let currentSink = self.active ? self.sink : nil
+      self.lock.unlock()
+      currentSink?(value)
+    }
+  }
+
+  private func currentInterfaceCode() -> Int? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
+      return nil
+    }
+    switch scene.interfaceOrientation {
+    case .portrait:
+      return 0
+    case .landscapeRight:
+      return 1
+    case .portraitUpsideDown:
+      return 2
+    case .landscapeLeft:
+      return 3
+    default:
+      return nil
+    }
+  }
+
+  @objc private func onFallbackChanged() {
+    emitFallbackCurrent()
+  }
+
+  private func emitFallbackCurrent() {
     let value: Int
     switch UIDevice.current.orientation {
     case .portrait:
@@ -321,9 +483,11 @@ private final class IosGravityStreamHandler: NSObject, FlutterStreamHandler {
     default:
       return
     }
-    if value != last {
-      last = value
-      sink?(value)
-    }
+    lock.lock()
+    let shouldEmit = active && value != last
+    if shouldEmit { last = value }
+    let currentSink = shouldEmit ? sink : nil
+    lock.unlock()
+    currentSink?(value)
   }
 }

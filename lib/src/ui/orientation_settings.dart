@@ -8,6 +8,7 @@ import 'package:brother_orientation/src/orientation_policy.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
 import 'package:brother_orientation/src/ui/gravity_sensor_settings.dart';
 import 'package:brother_orientation/src/ui/ios_orientation_settings.dart';
+import 'package:brother_orientation/src/ui/ios_sensor_lab_page.dart';
 import 'package:brother_orientation/src/ui/license_page.dart';
 import 'package:brother_orientation/src/ui/setting_widgets.dart';
 import 'package:brother_orientation/src/ui/system_bar_settings.dart';
@@ -1856,6 +1857,23 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
           ),
           children: [
+            if (Platform.isIOS)
+              ListTile(
+                tileColor: Colors.deepOrange.withValues(alpha: 0.12),
+                leading: const Icon(Icons.science, color: Colors.deepOrange),
+                title: const Text(
+                  '苹果物理姿态野路子试验台（临时）',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: const Text('后台板私有通道 / 硬件加速度计 / 传感器融合 / 运行时方法表实机对轰'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const IosSensorLabPage(),
+                  ),
+                ),
+              ),
             BrotherSwitchItem(
               title: '横屏时布局美化',
               subtitle: '横屏时使用宽屏布局',

@@ -25,7 +25,9 @@ abstract final class OrientationPlatform {
     _gravityListening = true;
     return _gravityRotationChannel
         .receiveBroadcastStream(
-          Platform.isAndroid ? GravitySensorConfig.payload(angleDegrees) : null,
+          Platform.isAndroid
+              ? GravitySensorConfig.payload(angleDegrees)
+              : angleDegrees,
         )
         .map((value) => BedOverlay.shiftRotation(value as int));
   }
@@ -109,6 +111,15 @@ abstract final class OrientationPlatform {
   static Future<void> setAndroidSystemBars(List<int> args) async {
     if (!Platform.isAndroid) return;
     await _channel.invokeMethod<void>('setAndroidSystemBars', args);
+  }
+
+  static Future<String> iosSensorLab(String action, [int arg = 0]) async {
+    if (!Platform.isIOS) return '仅限苹果设备';
+    return await _channel.invokeMethod<String>('iosSensorLab', {
+          'action': action,
+          'arg': arg,
+        }) ??
+        '';
   }
 }
 
