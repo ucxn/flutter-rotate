@@ -153,6 +153,7 @@ abstract final class OrientationKeys {
   static const String gravityFollowSystemLock = 'gravityFollowSystemLock';
   static const String navBarMode = 'navBarMode';
   static const String hideStatusBar = 'hideStatusBar';
+  static const String android14Plus = 'android14Plus';
   static const String androidHideCaptionBar = 'androidHideCaptionBar';
   static const String androidSystemBarsBehavior = 'androidSystemBarsBehavior';
   static const String androidCutoutMode = 'androidCutoutMode';
@@ -482,7 +483,7 @@ abstract final class OrientationPref {
   static FullScreenRotationSource get fullScreenRotationSource =>
       FullScreenRotationSource.values[BrotherOrientationConfig.storage.read(
         OrientationKeys.fullScreenRotationSource,
-        defaultValue: FullScreenRotationSource.followSystem.index,
+        defaultValue: FullScreenRotationSource.followWindowed.index,
       )];
 
   static bool get gravityFollowSystemLock =>
@@ -497,6 +498,11 @@ abstract final class OrientationPref {
 
   static bool get hideStatusBar =>
       BrotherOrientationConfig.storage.read(OrientationKeys.hideStatusBar, defaultValue: false);
+
+  static bool get android14Plus => BrotherOrientationConfig.storage.read(
+    OrientationKeys.android14Plus,
+    defaultValue: Platform.isAndroid && BrotherOrientationConfig.androidSdkInt > 33,
+  );
 
   static bool get androidHideCaptionBar => BrotherOrientationConfig.storage.read(
     OrientationKeys.androidHideCaptionBar,

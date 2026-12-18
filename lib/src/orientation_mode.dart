@@ -43,7 +43,8 @@ enum FullScreenRotationSource {
   keepCurrent('保持当前方向'),
   followSystem('遵循系统旋转设置'),
   alwaysAuto('始终自动旋转（忽略旋转锁定）'),
-  appGravity('APP 重力传感器');
+  appGravity('APP 重力传感器'),
+  followWindowed('跟随视频页');
 
   final String desc;
   const FullScreenRotationSource(this.desc);

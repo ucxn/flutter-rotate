@@ -252,6 +252,8 @@ abstract final class OrientationPolicy {
   static bool _brotherAppPhaseActive = false;
   static int compileSeq = 0;
   static bool _brotherEnabled = false;
+  static bool _supportsProposedRotation = false;
+  static bool get supportsProposedRotation => _supportsProposedRotation;
   static BrotherOrientationPlan _brotherPlan = const BrotherOrientationPlan(
     app: BrotherPhaseConfig(
       enterAction: BrotherDirectionAction.systemCurrent,
@@ -401,6 +403,7 @@ abstract final class OrientationPolicy {
 
   static Future<void> _compileBody() async {
     compileSeq++;
+    _supportsProposedRotation = OrientationPref.android14Plus;
     _manualExitVetoUnlockMask = OrientationPref.manualExitVetoUnlockMask;
     BedOverlay.sync(OrientationPref.orientationOverlay);
     applySystemBarPreferences();
@@ -438,10 +441,29 @@ abstract final class OrientationPolicy {
     final rawFullScreenRotationSource = advanced
         ? OrientationPref.advancedFullScreenRotationSource
         : OrientationPref.fullScreenRotationSource;
-    final fullScreenRotationSource = Platform.isIOS &&
-            rawFullScreenRotationSource == FullScreenRotationSource.alwaysAuto
-        ? FullScreenRotationSource.appGravity
+    final resolvedFullScreenRotationSource =
+        rawFullScreenRotationSource == FullScreenRotationSource.followWindowed
+        ? switch (windowedRotation) {
+            WindowedPlayerRotationMode.alwaysAuto =>
+              FullScreenRotationSource.alwaysAuto,
+            WindowedPlayerRotationMode.followSystem =>
+              FullScreenRotationSource.followSystem,
+            WindowedPlayerRotationMode.keepCurrent =>
+              FullScreenRotationSource.keepCurrent,
+            WindowedPlayerRotationMode.inheritApp => switch (appRotation) {
+              AppRotationMode.alwaysAuto => FullScreenRotationSource.alwaysAuto,
+              AppRotationMode.followSystem =>
+                FullScreenRotationSource.followSystem,
+              AppRotationMode.lockInitial =>
+                FullScreenRotationSource.keepCurrent,
+            },
+          }
         : rawFullScreenRotationSource;
+    final fullScreenRotationSource = Platform.isIOS &&
+            resolvedFullScreenRotationSource ==
+                FullScreenRotationSource.alwaysAuto
+        ? FullScreenRotationSource.appGravity
+        : resolvedFullScreenRotationSource;
     final fullScreenAllowed = advanced
         ? OrientationPref.advancedFullScreenAllowedOrientation
         : OrientationPref.fullScreenAllowedOrientation;
@@ -1313,7 +1335,7 @@ final class _BrotherAppProposedRuntime with WidgetsBindingObserver {
   void arm(int allowedMask) {
     clear();
     final mask = allowedMask & OrientationPolicy.effectiveFinalMask;
-    if (!Platform.isAndroid || mask == 0) return;
+    if (!OrientationPolicy.supportsProposedRotation || mask == 0) return;
     _allowedMask = mask;
     WidgetsBinding.instance.addObserver(this);
     _sub = OrientationPlatform.proposedRotations.listen(_onRotation);

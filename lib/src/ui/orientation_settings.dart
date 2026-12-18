@@ -1370,6 +1370,21 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         ),
       ),
     ),
+    SwitchListTile(
+      title: const Text('当前手机是安卓 14+'),
+      subtitle: const Text(
+        '默认按系统真实版本决定；关闭可在新机上模拟安卓 13 及以下（全局生效，仅内存缓存单布尔值，零额外开销）',
+      ),
+      value: OrientationPref.android14Plus,
+      onChanged: (v) async {
+        await BrotherOrientationConfig.storage.put(
+          OrientationKeys.android14Plus,
+          v,
+        );
+        await OrientationPolicy.compile();
+        if (mounted) setState(() {});
+      },
+    ),
   ];
 
   static const List<WindowedPlayerRotationMode> _simpleWindowedModes = [
@@ -1483,7 +1498,13 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       onTap: () => _select(
         title: '全屏期间的旋转方式',
         value: OrientationPref.fullScreenRotationSource,
-        values: FullScreenRotationSource.values,
+        values: const [
+          FullScreenRotationSource.followWindowed,
+          FullScreenRotationSource.keepCurrent,
+          FullScreenRotationSource.followSystem,
+          FullScreenRotationSource.alwaysAuto,
+          FullScreenRotationSource.appGravity,
+        ],
         key: OrientationKeys.fullScreenRotationSource,
         label: (e) => e.desc,
       ),
