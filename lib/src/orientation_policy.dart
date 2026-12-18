@@ -424,7 +424,7 @@ abstract final class OrientationPolicy {
         : OrientationPref.appRotationMode;
     final windowedRotation = advanced
         ? OrientationPref.advancedWindowedPlayerRotationMode
-        : WindowedPlayerRotationMode.inheritApp;
+        : OrientationPref.windowedPlayerRotationMode;
     final simpleEntry = advanced ? null : _simpleEntry(OrientationPref.fullScreenMode);
     final manualEntry = advanced
         ? OrientationPref.advancedManualEntryOrientation
@@ -1091,6 +1091,7 @@ final class _BedMode with WidgetsBindingObserver {
     OrientationKeys.orientationPolicyMode,
     OrientationKeys.appInitialOrientation,
     OrientationKeys.appRotationMode,
+    OrientationKeys.windowedPlayerRotationMode,
     OrientationKeys.fullScreenMode,
     OrientationKeys.fullScreenRotationSource,
     OrientationKeys.fullScreenAllowedOrientation,

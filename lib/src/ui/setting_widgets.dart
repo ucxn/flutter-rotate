@@ -5,6 +5,7 @@ class BrotherSelectDialog<T> extends StatelessWidget {
   final T? value;
   final String title;
   final List<(T, String)> values;
+  final Widget Function(BuildContext, int)? titleBuilder;
   final Widget Function(BuildContext, int)? subtitleBuilder;
 
   const BrotherSelectDialog({
@@ -12,6 +13,7 @@ class BrotherSelectDialog<T> extends StatelessWidget {
     this.value,
     required this.values,
     required this.title,
+    this.titleBuilder,
     this.subtitleBuilder,
   });
 
@@ -34,7 +36,9 @@ class BrotherSelectDialog<T> extends StatelessWidget {
                   dense: true,
                   toggleable: true,
                   value: values[i].$1,
-                  title: Text(values[i].$2, style: titleMedium),
+                  title:
+                      titleBuilder?.call(context, i) ??
+                      Text(values[i].$2, style: titleMedium),
                   subtitle: subtitleBuilder?.call(context, i),
                 ),
             ],

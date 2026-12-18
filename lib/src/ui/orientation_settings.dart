@@ -1320,6 +1320,66 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     ),
   ];
 
+  static const List<WindowedPlayerRotationMode> _simpleWindowedModes = [
+    WindowedPlayerRotationMode.keepCurrent,
+    WindowedPlayerRotationMode.followSystem,
+    WindowedPlayerRotationMode.alwaysAuto,
+  ];
+
+  Widget _simpleWindowedRotationLabel(
+    WindowedPlayerRotationMode mode, {
+    TextStyle? style,
+  }) => switch (mode) {
+    WindowedPlayerRotationMode.followSystem => Text.rich(
+      TextSpan(
+        style: style,
+        children: const [
+          TextSpan(text: '提示（跟随系统旋转锁，部分机型将在左下角弹出 '),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Icon(Icons.screen_rotation, size: 16),
+          ),
+          TextSpan(text: ' 提示）'),
+        ],
+      ),
+    ),
+    WindowedPlayerRotationMode.alwaysAuto => Text(
+      '始终（一直开启自动感应全屏）',
+      style: style,
+    ),
+    _ => Text('关闭（永不自动旋转）', style: style),
+  };
+
+  Future<void> _selectSimpleWindowedRotation() async {
+    final current = OrientationPref.windowedPlayerRotationMode;
+    final res = await showDialog<WindowedPlayerRotationMode>(
+      context: context,
+      builder: (context) => BrotherSelectDialog<WindowedPlayerRotationMode>(
+        title: '视频页是否跟随重力转屏、全屏？',
+        value: current == WindowedPlayerRotationMode.inheritApp
+            ? WindowedPlayerRotationMode.keepCurrent
+            : current,
+        values: const [
+          (WindowedPlayerRotationMode.keepCurrent, '关闭（永不自动旋转）'),
+          (WindowedPlayerRotationMode.followSystem, '提示（跟随系统旋转锁，部分机型将在左下角弹出提示）'),
+          (WindowedPlayerRotationMode.alwaysAuto, '始终（一直开启自动感应全屏）'),
+        ],
+        titleBuilder: (context, i) => _simpleWindowedRotationLabel(
+          _simpleWindowedModes[i],
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+    );
+    if (res == null) return;
+    await BrotherOrientationConfig.storage.put(
+      OrientationKeys.windowedPlayerRotationMode,
+      res.index,
+    );
+    await OrientationPolicy.compile();
+    await OrientationPolicy.restoreApp();
+    if (mounted) setState(() {});
+  }
+
   List<Widget> _simpleSettings() => [
     _section('简单配置'),
     _selectTile(
@@ -1343,6 +1403,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         key: OrientationKeys.appRotationMode,
         label: (e) => e.desc,
       ),
+    ),
+    ListTile(
+      title: const Text('视频页是否跟随重力转屏、全屏？'),
+      subtitle: _simpleWindowedRotationLabel(
+        OrientationPref.windowedPlayerRotationMode,
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: _selectSimpleWindowedRotation,
     ),
     _selectTile(
       title: '进入全屏时方向',

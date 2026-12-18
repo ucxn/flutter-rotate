@@ -112,6 +112,7 @@ abstract final class OrientationKeys {
   static const String angleDegrees = 'angleDegrees';
   static const String appInitialOrientation = 'appInitialOrientation';
   static const String appRotationMode = 'appRotationMode';
+  static const String windowedPlayerRotationMode = 'windowedPlayerRotationMode';
   static const String bedDaySlot = 'bedDaySlot';
   static const String bedEnd = 'bedEnd';
   static const String bedMode = 'bedMode';
@@ -174,7 +175,7 @@ abstract final class OrientationPref {
   static AppInitialOrientation get advancedAppInitialOrientation =>
       AppInitialOrientation.values[BrotherOrientationConfig.storage.read(
         OrientationKeys.advancedAppInitialOrientation,
-        defaultValue: AppInitialOrientation.system.index,
+        defaultValue: AppInitialOrientation.portraitUp.index,
       )];
 
   static AppRotationMode get advancedAppRotationMode =>
@@ -276,7 +277,13 @@ abstract final class OrientationPref {
   static AppRotationMode get appRotationMode =>
       AppRotationMode.values[BrotherOrientationConfig.storage.read(
         OrientationKeys.appRotationMode,
-        defaultValue: AppRotationMode.followSystem.index,
+        defaultValue: AppRotationMode.lockInitial.index,
+      )];
+
+  static WindowedPlayerRotationMode get windowedPlayerRotationMode =>
+      WindowedPlayerRotationMode.values[BrotherOrientationConfig.storage.read(
+        OrientationKeys.windowedPlayerRotationMode,
+        defaultValue: WindowedPlayerRotationMode.followSystem.index,
       )];
 
   static int get bedDaySlot =>
