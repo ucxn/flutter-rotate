@@ -143,19 +143,71 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   }
 
   Future<void> _selectBedMode() async {
+    var startupOnly = OrientationPref.bedEnterOnStartupOnly;
+    final currentMode = OrientationPref.bedMode;
+    const items = <(int, String)>[
+      (0, '关'),
+      (1, '按时段'),
+      (2, '跟随系统深色'),
+      (3, '按时段切换预设'),
+      (4, '按深浅切换预设'),
+    ];
     final mode = await showDialog<int>(
       context: context,
-      builder: (context) => BrotherSelectDialog<int>(
-        title: '被窝模式',
-        value: OrientationPref.bedMode,
-        values: const [
-          (0, '关'),
-          (1, '按时段'),
-          (2, '跟随系统深色'),
-          (3, '按时段切换预设'),
-          (4, '按深浅切换预设'),
-        ],
-      ),
+      builder: (context) {
+        final titleMedium = Theme.of(context).textTheme.titleMedium;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            clipBehavior: Clip.hardEdge,
+            title: const Text('被窝模式'),
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RadioGroup<int>(
+                    groupValue: currentMode,
+                    onChanged: (v) =>
+                        Navigator.of(context).pop(v ?? currentMode),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final item in items)
+                          RadioListTile<int>(
+                            dense: true,
+                            toggleable: true,
+                            value: item.$1,
+                            title: Text(item.$2, style: titleMedium),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 8),
+                  CheckboxListTile(
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: startupOnly,
+                    title: const Text('仅冷启动时切入夜间预设'),
+                    subtitle: const Text(
+                      '仅作用于后两种切换预设模式：运行中到点或变深色不中途强切，退出夜间仍按原规则生效',
+                    ),
+                    onChanged: (v) async {
+                      final next = v ?? false;
+                      setDialogState(() => startupOnly = next);
+                      await BrotherOrientationConfig.storage.put(
+                        OrientationKeys.bedEnterOnStartupOnly,
+                        next,
+                      );
+                      await OrientationPolicy.compile();
+                      if (mounted) setState(() => _presetRev++);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
     if (mode == null || !mounted) return;
     if (mode == 1 || mode == 3) {

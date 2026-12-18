@@ -115,6 +115,7 @@ abstract final class OrientationKeys {
   static const String windowedPlayerRotationMode = 'windowedPlayerRotationMode';
   static const String bedDaySlot = 'bedDaySlot';
   static const String bedEnd = 'bedEnd';
+  static const String bedEnterOnStartupOnly = 'bedEnterOnStartupOnly';
   static const String bedMode = 'bedMode';
   static const String bedNightSlot = 'bedNightSlot';
   static const String bedPresetSlot = 'bedPresetSlot';
@@ -291,6 +292,11 @@ abstract final class OrientationPref {
 
   static int get bedEnd =>
       BrotherOrientationConfig.storage.read(OrientationKeys.bedEnd, defaultValue: 540);
+
+  static bool get bedEnterOnStartupOnly => BrotherOrientationConfig.storage.read(
+    OrientationKeys.bedEnterOnStartupOnly,
+    defaultValue: false,
+  );
 
   static int get bedMode =>
       BrotherOrientationConfig.storage.read(OrientationKeys.bedMode, defaultValue: 0);

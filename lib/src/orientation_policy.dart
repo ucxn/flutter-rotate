@@ -1145,6 +1145,8 @@ final class _BedMode with WidgetsBindingObserver {
 
   int _mode = 0;
   bool _observing = false;
+  bool _startupEvaluated = false;
+  bool _inBed = false;
   Timer? _timer;
   int scheduledSlot = 0;
   int? editingSlot;
@@ -1153,17 +1155,19 @@ final class _BedMode with WidgetsBindingObserver {
   int get activeSlot => _cachedSlot ??=
       BrotherOrientationConfig.storage.get(OrientationKeys.bedPresetSlot, defaultValue: 0) as int;
 
+  void _setObserving(bool active) {
+    if (active == _observing) return;
+    _observing = active;
+    if (active) {
+      WidgetsBinding.instance.addObserver(this);
+    } else {
+      WidgetsBinding.instance.removeObserver(this);
+    }
+  }
+
   // compile 开头调用：读设置、挂好监听，再定一次当前是否生效及预设槽位
   Future<void> configure() async {
     _mode = OrientationPref.bedMode;
-    if ((_mode != 0) != _observing) {
-      _observing = !_observing;
-      if (_observing) {
-        WidgetsBinding.instance.addObserver(this);
-      } else {
-        WidgetsBinding.instance.removeObserver(this);
-      }
-    }
     await _arm();
   }
 
@@ -1225,6 +1229,9 @@ final class _BedMode with WidgetsBindingObserver {
   Future<bool> _arm() async {
     _timer?.cancel();
     if (_mode == 0) {
+      _startupEvaluated = true;
+      _inBed = false;
+      _setObserving(false);
       scheduledSlot = activeSlot;
       if (!OrientationPlatform.virtualLock) return false;
       OrientationPlatform.virtualLock = false;
@@ -1234,14 +1241,24 @@ final class _BedMode with WidgetsBindingObserver {
     final t = now.hour * 60 + now.minute;
     final start = OrientationPref.bedStart;
     final end = OrientationPref.bedEnd;
-    final inBed = switch (_mode) {
+    final nowInBed = switch (_mode) {
       1 || 3 => start <= end ? t >= start && t < end : t >= start || t < end,
       2 || 4 =>
         WidgetsBinding.instance.platformDispatcher.platformBrightness ==
             Brightness.dark,
       _ => false,
     };
-    if (_mode == 1 || _mode == 3) {
+    final startupOnly =
+        (_mode == 3 || _mode == 4) && OrientationPref.bedEnterOnStartupOnly;
+    final inBed = !_startupEvaluated
+        ? nowInBed
+        : (startupOnly && !_inBed && nowInBed ? false : nowInBed);
+    _startupEvaluated = true;
+    _inBed = inBed;
+
+    final needWatch = !startupOnly || inBed;
+    _setObserving(needWatch);
+    if ((_mode == 1 || _mode == 3) && needWatch) {
       var minutes = (inBed ? end : start) - t;
       if (minutes < 1) minutes += 1440;
       _timer = Timer(
