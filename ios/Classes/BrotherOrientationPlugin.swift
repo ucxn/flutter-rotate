@@ -109,6 +109,8 @@ extension FlutterViewController {
   private let proposedHandler = IosProposedStreamHandler()
   private let gravityHandler = IosGravityStreamHandler()
   private var uiDeviceNotifsStarted = false
+  private var autoAllowedMask = 0
+  private var lastAutoAppliedBit = 0
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = BrotherOrientationPlugin()
@@ -138,8 +140,8 @@ extension FlutterViewController {
     case "currentOrientation":
       result(currentOrientationCode())
     case "setIosOrientation":
-      if let maskBits = call.arguments as? Int {
-        applyIosOrientationMask(maskBits)
+      if let rawMask = call.arguments as? Int {
+        handleSetIosOrientation(rawMask)
       }
       result(nil)
     case "updateGravityConfig":
@@ -198,6 +200,36 @@ extension FlutterViewController {
     default:
       return nil
     }
+  }
+
+  private func handleSetIosOrientation(_ rawMask: Int) {
+    let ignoreLock = (rawMask & 0x100) != 0
+    let maskBits = rawMask & 0x0F
+    let effectiveMask = maskBits == 0 ? 0x0F : maskBits
+    if ignoreLock && effectiveMask.nonzeroBitCount > 1 {
+      autoAllowedMask = effectiveMask
+      lastAutoAppliedBit = 0
+      proposedHandler.setAutoRotateCallback { [weak self] bit in
+        guard let self = self,
+              self.autoAllowedMask != 0,
+              (bit & self.autoAllowedMask) != 0,
+              bit != self.lastAutoAppliedBit else {
+          return
+        }
+        self.lastAutoAppliedBit = bit
+        self.applyIosOrientationMask(bit)
+      }
+      if lastAutoAppliedBit == 0 {
+        applyIosOrientationMask(effectiveMask)
+      }
+      return
+    }
+    if autoAllowedMask != 0 {
+      autoAllowedMask = 0
+      lastAutoAppliedBit = 0
+      proposedHandler.setAutoRotateCallback(nil)
+    }
+    applyIosOrientationMask(effectiveMask)
   }
 
   private func applyIosOrientationMask(_ maskBits: Int) {
@@ -367,17 +399,24 @@ private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
   private var sink: FlutterEventSink?
   private var active = false
   private var last = -1
+  private var autoCallback: ((Int) -> Void)?
+  private var lastAutoBit = 0
 
   func activeOrientation() -> Int? {
-    guard active, let obj = bksObject else { return nil }
+    lock.lock()
+    let obj = bksObject
+    lock.unlock()
+    guard let obj = obj else { return nil }
     return boCallIntGetter(obj, "currentDeviceOrientation")
   }
 
-  func onListen(
-    withArguments arguments: Any?,
-    eventSink events: @escaping FlutterEventSink
-  ) -> FlutterError? {
-    onCancel(withArguments: nil)
+  private func ensureBksStarted() -> NSObject? {
+    lock.lock()
+    if let existing = bksObject {
+      lock.unlock()
+      return existing
+    }
+    lock.unlock()
     guard let cls = NSClassFromString("BKSAccelerometer") as? NSObject.Type else {
       return nil
     }
@@ -386,20 +425,72 @@ private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
     delegate.onOrientation = { [weak self] raw in
       self?.handleRawOrientation(Int(raw))
     }
-
     lock.lock()
+    if let existing = bksObject {
+      lock.unlock()
+      return existing
+    }
     bksObject = obj
     bksDelegate = delegate
+    lock.unlock()
+    boCallObjectSetter(obj, "setDelegate:", delegate)
+    boCallBoolSetter(obj, "setPassiveOrientationEvents:", false)
+    boCallBoolSetter(obj, "setOrientationEventsEnabled:", true)
+    return obj
+  }
+
+  private func stopBksIfIdle() {
+    lock.lock()
+    if active || autoCallback != nil {
+      lock.unlock()
+      return
+    }
+    let obj = bksObject
+    bksObject = nil
+    bksDelegate = nil
+    lock.unlock()
+    if let obj = obj {
+      boCallBoolSetter(obj, "setOrientationEventsEnabled:", false)
+      boCallObjectSetter(obj, "setDelegate:", nil)
+    }
+  }
+
+  func setAutoRotateCallback(_ cb: ((Int) -> Void)?) {
+    lock.lock()
+    autoCallback = cb
+    lastAutoBit = 0
+    lock.unlock()
+    if cb == nil {
+      stopBksIfIdle()
+      return
+    }
+    if let obj = ensureBksStarted(),
+       let initial = boCallIntGetter(obj, "currentDeviceOrientation") {
+      let bit = Self.rawToMaskBit(initial)
+      if bit != 0 {
+        lock.lock()
+        lastAutoBit = bit
+        lock.unlock()
+        if Thread.isMainThread {
+          cb?(bit)
+        } else {
+          DispatchQueue.main.async { cb?(bit) }
+        }
+      }
+    }
+  }
+
+  func onListen(
+    withArguments arguments: Any?,
+    eventSink events: @escaping FlutterEventSink
+  ) -> FlutterError? {
+    lock.lock()
     sink = events
     active = true
     last = -1
     lock.unlock()
-
-    boCallObjectSetter(obj, "setDelegate:", delegate)
-    boCallBoolSetter(obj, "setPassiveOrientationEvents:", false)
-    boCallBoolSetter(obj, "setOrientationEventsEnabled:", true)
-
-    if let initial = boCallIntGetter(obj, "currentDeviceOrientation") {
+    if let obj = ensureBksStarted(),
+       let initial = boCallIntGetter(obj, "currentDeviceOrientation") {
       handleRawOrientation(initial)
     }
     return nil
@@ -407,46 +498,63 @@ private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
 
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     lock.lock()
-    let obj = bksObject
-    bksObject = nil
-    bksDelegate = nil
     active = false
     sink = nil
     last = -1
     lock.unlock()
-
-    if let obj = obj {
-      boCallBoolSetter(obj, "setOrientationEventsEnabled:", false)
-      boCallObjectSetter(obj, "setDelegate:", nil)
-    }
+    stopBksIfIdle()
     return nil
+  }
+
+  private static func rawToMaskBit(_ raw: Int) -> Int {
+    switch raw {
+    case 1:
+      return 1
+    case 2:
+      return 2
+    case 3:
+      return 4
+    case 4:
+      return 8
+    default:
+      return 0
+    }
   }
 
   private func handleRawOrientation(_ raw: Int) {
     let mapped: Int
+    let bit: Int
     switch raw {
     case 1:
       mapped = 0
+      bit = 1
     case 3:
       mapped = 1
+      bit = 4
     case 2:
       mapped = 2
+      bit = 2
     case 4:
       mapped = 3
+      bit = 8
     default:
       return
     }
     lock.lock()
-    let shouldEmit = active && mapped != last
-    if shouldEmit { last = mapped }
+    let shouldEmitSink = active && mapped != last
+    if shouldEmitSink { last = mapped }
+    let shouldEmitAuto = autoCallback != nil && bit != lastAutoBit
+    if shouldEmitAuto { lastAutoBit = bit }
     lock.unlock()
-    guard shouldEmit else { return }
+    if !shouldEmitSink && !shouldEmitAuto { return }
     DispatchQueue.main.async { [weak self] in
       guard let self = self else { return }
       self.lock.lock()
-      let liveSink = self.active ? self.sink : nil
+      let liveSink = shouldEmitSink && self.active ? self.sink : nil
+      let liveAuto = shouldEmitAuto ? self.autoCallback : nil
       self.lock.unlock()
       liveSink?(mapped)
+      liveAuto?(bit)
     }
   }
 }

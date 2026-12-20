@@ -19,7 +19,7 @@ Future<void>? _setPreferredOrientations(
   if (_lastOrientationRequest == key) return null;
   _lastOrientationRequest = key;
   final fut = SystemChrome.setPreferredOrientations(orientations);
-  if (Platform.isIOS && iosMask != 0) {
+  if (iosMask != 0 && Platform.isIOS) {
     return fut.then((_) => OrientationPlatform.setIosOrientationMask(iosMask));
   }
   return fut;
@@ -83,7 +83,11 @@ Future<void>? fullSensorMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.fullSensor);
   }
-  return fullMode();
+  return _setPreferredOrientations(
+    0x100 | OrientationMask.all,
+    const [.portraitUp, .portraitDown, .landscapeLeft, .landscapeRight],
+    iosMask: 0x100 | OrientationMask.all,
+  );
 }
 
 Future<void>? lockedMode() {
@@ -125,7 +129,11 @@ Future<void>? applyAutoOrientationMask(
       if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
       if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
     ];
-    return _setPreferredOrientations(32 | mask, orientations, iosMask: mask);
+    return _setPreferredOrientations(
+      (ignoreSystemLock ? 0x120 : 32) | mask,
+      orientations,
+      iosMask: ignoreSystemLock ? (0x100 | mask) : mask,
+    );
   }
 
   if (ignoreSystemLock) {

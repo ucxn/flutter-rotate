@@ -427,9 +427,6 @@ abstract final class OrientationPolicy {
     _brotherGuard.update(0);
     final advanced = mode == OrientationPolicyMode.advanced;
 
-    final appInitial = advanced
-        ? OrientationPref.advancedAppInitialOrientation
-        : OrientationPref.appInitialOrientation;
     final appRotation = advanced
         ? OrientationPref.advancedAppRotationMode
         : OrientationPref.appRotationMode;
@@ -437,19 +434,10 @@ abstract final class OrientationPolicy {
         ? OrientationPref.advancedWindowedPlayerRotationMode
         : OrientationPref.windowedPlayerRotationMode;
     final simpleEntry = advanced ? null : _simpleEntry(OrientationPref.fullScreenMode);
-    final manualEntry = advanced
-        ? OrientationPref.advancedManualEntryOrientation
-        : simpleEntry!;
-    final autoEntry = advanced
-        ? OrientationPref.advancedAutoEntryOrientation
-        : simpleEntry!;
-    final orientationEntry = advanced
-        ? OrientationPref.advancedOrientationEntryOrientation
-        : simpleEntry!;
     final rawFullScreenRotationSource = advanced
         ? OrientationPref.advancedFullScreenRotationSource
         : OrientationPref.fullScreenRotationSource;
-    final resolvedFullScreenRotationSource =
+    final fullScreenRotationSource =
         rawFullScreenRotationSource == FullScreenRotationSource.followWindowed
         ? switch (windowedRotation) {
             WindowedPlayerRotationMode.alwaysAuto =>
@@ -467,15 +455,14 @@ abstract final class OrientationPolicy {
             },
           }
         : rawFullScreenRotationSource;
-    final fullScreenRotationSource = resolvedFullScreenRotationSource;
     final fullScreenAllowed = advanced
         ? OrientationPref.advancedFullScreenAllowedOrientation
         : OrientationPref.fullScreenAllowedOrientation;
-    final rawGravityPref = advanced
-        ? OrientationPref.advancedGravityFollowSystemLock
-        : OrientationPref.gravityFollowSystemLock;
     final gravityFollowSystemLock =
-        OrientationPlatform.virtualLock || rawGravityPref;
+        OrientationPlatform.virtualLock ||
+        (advanced
+            ? OrientationPref.advancedGravityFollowSystemLock
+            : OrientationPref.gravityFollowSystemLock);
     final simpleTrigger =
         advanced ? null : OrientationPref.orientationFullscreenTrigger;
     final triggerEnter = advanced
@@ -492,19 +479,9 @@ abstract final class OrientationPolicy {
     final exitTriggerSource = advanced
         ? OrientationPref.advancedExitTriggerSource
         : OrientationPref.orientationTriggerSource;
-    final triggerContent = advanced
-        ? OrientationPref.advancedTriggerContent
-        : OrientationTriggerContent.all;
-    final angleDegrees = advanced ? OrientationPref.advancedAngleDegrees : OrientationPref.angleDegrees;
     final autoExitCauses = advanced
         ? OrientationPref.advancedAutoExitCauses
         : FullscreenEntryCauseMask.all;
-    final manualExitConfirmations = advanced
-        ? OrientationPref.advancedManualExitConfirmations
-        : 1;
-    final exitMode = advanced
-        ? OrientationPref.advancedExitOrientationMode
-        : OrientationPref.exitOrientationMode;
 
     final gravityNeeded =
         triggerEnter &&
@@ -514,20 +491,22 @@ abstract final class OrientationPolicy {
             exitTriggerSource != OrientationTriggerSource.system ||
         fullScreenRotationSource == FullScreenRotationSource.appGravity &&
             fullScreenAllowed != FullScreenAllowedOrientation.entryExact;
-    final systemAutoRotate =
-        (Platform.isAndroid || Platform.isIOS) &&
-            gravityFollowSystemLock &&
-            gravityNeeded
-        ? await OrientationPlatform.systemAutoRotate()
-        : true;
 
     _plan = OrientationPlan(
-      appInitial: appInitial,
+      appInitial: advanced
+          ? OrientationPref.advancedAppInitialOrientation
+          : OrientationPref.appInitialOrientation,
       appRotation: appRotation,
       windowedRotation: windowedRotation,
-      manualEntry: manualEntry,
-      autoEntry: autoEntry,
-      orientationEntry: orientationEntry,
+      manualEntry: advanced
+          ? OrientationPref.advancedManualEntryOrientation
+          : simpleEntry!,
+      autoEntry: advanced
+          ? OrientationPref.advancedAutoEntryOrientation
+          : simpleEntry!,
+      orientationEntry: advanced
+          ? OrientationPref.advancedOrientationEntryOrientation
+          : simpleEntry!,
       fullScreenRotationSource: fullScreenRotationSource,
       fullScreenAllowed: fullScreenAllowed,
       gravityFollowSystemLock: gravityFollowSystemLock,
@@ -535,14 +514,27 @@ abstract final class OrientationPolicy {
       triggerExit: triggerExit,
       enterTriggerSource: enterTriggerSource,
       exitTriggerSource: exitTriggerSource,
-      triggerContent: triggerContent,
-      angleDegrees: angleDegrees,
+      triggerContent: advanced
+          ? OrientationPref.advancedTriggerContent
+          : OrientationTriggerContent.all,
+      angleDegrees: advanced
+          ? OrientationPref.advancedAngleDegrees
+          : OrientationPref.angleDegrees,
       autoExitCauses: autoExitCauses,
-      manualExitConfirmations: manualExitConfirmations,
-      exitMode: exitMode,
+      manualExitConfirmations: advanced
+          ? OrientationPref.advancedManualExitConfirmations
+          : 1,
+      exitMode: advanced
+          ? OrientationPref.advancedExitOrientationMode
+          : OrientationPref.exitOrientationMode,
       controlsLockOrientation: OrientationPref.controlsLockOrientation,
       finalDirectionMask: OrientationPref.finalDirectionMask,
-      systemAutoRotate: systemAutoRotate,
+      systemAutoRotate:
+          gravityNeeded &&
+                  gravityFollowSystemLock &&
+                  (Platform.isAndroid || Platform.isIOS)
+              ? await OrientationPlatform.systemAutoRotate()
+              : true,
     );
     _finalGuard.update();
   }

@@ -33,18 +33,17 @@ abstract final class OrientationPlatform {
   }
 
   static void setGravityAngle(int angleDegrees) {
-    if ((!Platform.isAndroid && !Platform.isIOS) ||
-        !_gravityListening ||
-        _gravityAngle == angleDegrees) {
-      return;
+    if (!_gravityListening || _gravityAngle == angleDegrees) return;
+    if (Platform.isAndroid) {
+      _gravityAngle = angleDegrees;
+      _channel.invokeMethod<void>(
+        'updateGravityConfig',
+        GravitySensorConfig.payload(angleDegrees),
+      );
+    } else if (Platform.isIOS) {
+      _gravityAngle = angleDegrees;
+      _channel.invokeMethod<void>('updateGravityConfig', angleDegrees);
     }
-    _gravityAngle = angleDegrees;
-    _channel.invokeMethod<void>(
-      'updateGravityConfig',
-      Platform.isAndroid
-          ? GravitySensorConfig.payload(angleDegrees)
-          : angleDegrees,
-    );
   }
 
   static void clearGravityListening() {
@@ -71,7 +70,6 @@ abstract final class OrientationPlatform {
   }
 
   static Future<void> setAndroidRequestedOrientation(int value) async {
-    if (!Platform.isAndroid) return;
     if (virtualLock) {
       value = switch (value) {
         AndroidRequestedOrientation.unspecified ||
@@ -102,20 +100,14 @@ abstract final class OrientationPlatform {
     };
   }
 
-  static Future<void> setIosOrientationMask(int mask) async {
-    if (!Platform.isIOS) return;
-    await _channel.invokeMethod<void>('setIosOrientation', mask);
-  }
+  static Future<void> setIosOrientationMask(int mask) =>
+      _channel.invokeMethod<void>('setIosOrientation', mask);
 
-  static Future<void> setIosSystemBars(List<int> args) async {
-    if (!Platform.isIOS) return;
-    await _channel.invokeMethod<void>('setIosSystemBars', args);
-  }
+  static Future<void> setIosSystemBars(List<int> args) =>
+      _channel.invokeMethod<void>('setIosSystemBars', args);
 
-  static Future<void> setAndroidSystemBars(List<int> args) async {
-    if (!Platform.isAndroid) return;
-    await _channel.invokeMethod<void>('setAndroidSystemBars', args);
-  }
+  static Future<void> setAndroidSystemBars(List<int> args) =>
+      _channel.invokeMethod<void>('setAndroidSystemBars', args);
 }
 
 abstract final class AndroidRequestedOrientation {
