@@ -1072,8 +1072,30 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
             ),
           ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          ),
         ),
+      ),
+    ),
+  );
+
+  Widget _indent(ColorScheme cs, List<Widget> children) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 0, 4),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(
+            color: cs.primary.withValues(alpha: 0.24),
+            width: 1.5,
+          ),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
       ),
     ),
   );
@@ -1123,11 +1145,13 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             onTap: _editBrotherRuntimeLatchAxis,
           ),
           if (phase.runtimeLatchAxis != BrotherRuntimeLatchAxis.off)
-            _selectTile(
-              title: '切换后的旋转方式',
-              subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
-              onTap: _editBrotherRuntimeLatchMode,
-            ),
+            _indent(cs, [
+              _selectTile(
+                title: '切换后的旋转方式',
+                subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
+                onTap: _editBrotherRuntimeLatchMode,
+              ),
+            ]),
         ],
         if (_brotherPhase != BrotherOrientationPhase.app)
           _selectTile(
@@ -1230,37 +1254,38 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           onChanged: (value) =>
               _writeBrotherValue(OrientationKeys.brotherLandscapeEnter, value),
         ),
-        _selectTile(
-          title: '进入全屏的触发条件（视频 × 设备姿态）',
-          subtitle: _triggerTargetMaskLabel(
-            OrientationPref.brotherEnterTargetMask,
+        _indent(cs, [
+          _selectTile(
+            title: '进入全屏的触发条件（视频 × 设备姿态）',
+            subtitle: _triggerTargetMaskLabel(
+              OrientationPref.brotherEnterTargetMask,
+            ),
+            onTap: () => _editTriggerTargetMask(
+              OrientationKeys.brotherEnterTargetMask,
+              OrientationPref.brotherEnterTargetMask,
+              '进入全屏的触发条件（视频 × 设备姿态）',
+            ),
           ),
-          onTap: () => _editTriggerTargetMask(
-            OrientationKeys.brotherEnterTargetMask,
-            OrientationPref.brotherEnterTargetMask,
-            '进入全屏的触发条件（视频 × 设备姿态）',
+          _selectTile(
+            title: '判断旋转进入所用的信号',
+            subtitle: _signalMaskLabel(OrientationPref.brotherEnterSignalMask),
+            onTap: () => _editSignalMask(
+              OrientationKeys.brotherEnterSignalMask,
+              OrientationPref.brotherEnterSignalMask,
+              '判断方向触发进入所用的信号',
+            ),
           ),
-        ),
-        _subDivider(cs),
-        _selectTile(
-          title: '判断旋转进入所用的信号',
-          subtitle: _signalMaskLabel(OrientationPref.brotherEnterSignalMask),
-          onTap: () => _editSignalMask(
-            OrientationKeys.brotherEnterSignalMask,
-            OrientationPref.brotherEnterSignalMask,
-            '判断方向触发进入所用的信号',
+          _selectTile(
+            title: '进入全屏至少需满足的信号数',
+            subtitle: '${OrientationPref.brotherEnterSignalRequired}',
+            onTap: () => _editRequiredCount(
+              OrientationKeys.brotherEnterSignalRequired,
+              OrientationPref.brotherEnterSignalRequired,
+              '进入全屏至少需满足的信号数',
+            ),
           ),
-        ),
-        _selectTile(
-          title: '进入全屏至少需满足的信号数',
-          subtitle: '${OrientationPref.brotherEnterSignalRequired}',
-          onTap: () => _editRequiredCount(
-            OrientationKeys.brotherEnterSignalRequired,
-            OrientationPref.brotherEnterSignalRequired,
-            '进入全屏至少需满足的信号数',
-          ),
-        ),
-        _manualExitVetoTile(),
+          _manualExitVetoTile(),
+        ]),
       ]),
       _broGroup(cs, [
         const Padding(
@@ -1273,16 +1298,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           current: overrideMask,
           bit: FullscreenExitCauseMask.manual,
         ),
-        _selectTile(
-          title: '手动退出后的方向',
-          subtitle:
-              '${OrientationPref.brotherWindowedManualResume.desc}${overrideMask & FullscreenExitCauseMask.manual == 0 ? '（未启用，沿用上面的设置）' : ''}',
-          onTap: () => _editBrotherResumeOverride(
-            FullscreenExitCause.manual,
-            OrientationPref.brotherWindowedManualResume,
-            '手动退出后的方向',
+        _indent(cs, [
+          _selectTile(
+            title: '手动退出后的方向',
+            subtitle:
+                '${OrientationPref.brotherWindowedManualResume.desc}${overrideMask & FullscreenExitCauseMask.manual == 0 ? '（未启用，沿用上面的设置）' : ''}',
+            onTap: () => _editBrotherResumeOverride(
+              FullscreenExitCause.manual,
+              OrientationPref.brotherWindowedManualResume,
+              '手动退出后的方向',
+            ),
           ),
-        ),
+        ]),
         _subDivider(cs),
         _brotherBitSwitch(
           title: '播放自动退出：单独指定返回方向',
@@ -1290,16 +1317,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           current: overrideMask,
           bit: FullscreenExitCauseMask.playbackAuto,
         ),
-        _selectTile(
-          title: '播放自动退出后的方向',
-          subtitle:
-              '${OrientationPref.brotherWindowedPlaybackResume.desc}${overrideMask & FullscreenExitCauseMask.playbackAuto == 0 ? '（未启用，沿用上面的设置）' : ''}',
-          onTap: () => _editBrotherResumeOverride(
-            FullscreenExitCause.playbackAuto,
-            OrientationPref.brotherWindowedPlaybackResume,
-            '播放自动退出后的方向',
+        _indent(cs, [
+          _selectTile(
+            title: '播放自动退出后的方向',
+            subtitle:
+                '${OrientationPref.brotherWindowedPlaybackResume.desc}${overrideMask & FullscreenExitCauseMask.playbackAuto == 0 ? '（未启用，沿用上面的设置）' : ''}',
+            onTap: () => _editBrotherResumeOverride(
+              FullscreenExitCause.playbackAuto,
+              OrientationPref.brotherWindowedPlaybackResume,
+              '播放自动退出后的方向',
+            ),
           ),
-        ),
+        ]),
         _subDivider(cs),
         _brotherBitSwitch(
           title: '方向触发退出：单独指定返回方向',
@@ -1307,16 +1336,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           current: overrideMask,
           bit: FullscreenExitCauseMask.orientation,
         ),
-        _selectTile(
-          title: '方向触发退出后的方向',
-          subtitle:
-              '${OrientationPref.brotherWindowedOrientationResume.desc}${overrideMask & FullscreenExitCauseMask.orientation == 0 ? '（未启用，沿用上面的设置）' : ''}',
-          onTap: () => _editBrotherResumeOverride(
-            FullscreenExitCause.orientation,
-            OrientationPref.brotherWindowedOrientationResume,
-            '方向触发退出后的方向',
+        _indent(cs, [
+          _selectTile(
+            title: '方向触发退出后的方向',
+            subtitle:
+                '${OrientationPref.brotherWindowedOrientationResume.desc}${overrideMask & FullscreenExitCauseMask.orientation == 0 ? '（未启用，沿用上面的设置）' : ''}',
+            onTap: () => _editBrotherResumeOverride(
+              FullscreenExitCause.orientation,
+              OrientationPref.brotherWindowedOrientationResume,
+              '方向触发退出后的方向',
+            ),
           ),
-        ),
+        ]),
       ]),
     ];
   }
@@ -1336,16 +1367,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           current: enterMask,
           bit: FullscreenEntryCauseMask.manual,
         ),
-        _selectTile(
-          title: '手动进入全屏时的方向',
-          subtitle:
-              '${OrientationPref.brotherFullscreenManualEnter.desc}${enterMask & FullscreenEntryCauseMask.manual == 0 ? '（未启用，沿用上面的设置）' : ''}',
-          onTap: () => _editBrotherEntryOverride(
-            FullscreenEntryCause.manual,
-            OrientationPref.brotherFullscreenManualEnter,
-            '手动进入全屏时的方向',
+        _indent(cs, [
+          _selectTile(
+            title: '手动进入全屏时的方向',
+            subtitle:
+                '${OrientationPref.brotherFullscreenManualEnter.desc}${enterMask & FullscreenEntryCauseMask.manual == 0 ? '（未启用，沿用上面的设置）' : ''}',
+            onTap: () => _editBrotherEntryOverride(
+              FullscreenEntryCause.manual,
+              OrientationPref.brotherFullscreenManualEnter,
+              '手动进入全屏时的方向',
+            ),
           ),
-        ),
+        ]),
         _subDivider(cs),
         _brotherBitSwitch(
           title: '播放自动进入：单独指定方向',
@@ -1353,16 +1386,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           current: enterMask,
           bit: FullscreenEntryCauseMask.playbackAuto,
         ),
-        _selectTile(
-          title: '播放自动进入全屏时的方向',
-          subtitle:
-              '${OrientationPref.brotherFullscreenPlaybackEnter.desc}${enterMask & FullscreenEntryCauseMask.playbackAuto == 0 ? '（未启用，沿用上面的设置）' : ''}',
-          onTap: () => _editBrotherEntryOverride(
-            FullscreenEntryCause.playbackAuto,
-            OrientationPref.brotherFullscreenPlaybackEnter,
-            '播放自动进入全屏时的方向',
+        _indent(cs, [
+          _selectTile(
+            title: '播放自动进入全屏时的方向',
+            subtitle:
+                '${OrientationPref.brotherFullscreenPlaybackEnter.desc}${enterMask & FullscreenEntryCauseMask.playbackAuto == 0 ? '（未启用，沿用上面的设置）' : ''}',
+            onTap: () => _editBrotherEntryOverride(
+              FullscreenEntryCause.playbackAuto,
+              OrientationPref.brotherFullscreenPlaybackEnter,
+              '播放自动进入全屏时的方向',
+            ),
           ),
-        ),
+        ]),
         _subDivider(cs),
         _brotherBitSwitch(
           title: '方向触发进入：单独指定方向',
@@ -1370,16 +1405,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           current: enterMask,
           bit: FullscreenEntryCauseMask.orientation,
         ),
-        _selectTile(
-          title: '方向触发进入全屏时的方向',
-          subtitle:
-              '${OrientationPref.brotherFullscreenOrientationEnter.desc}${enterMask & FullscreenEntryCauseMask.orientation == 0 ? '（未启用，沿用上面的设置）' : ''}',
-          onTap: () => _editBrotherEntryOverride(
-            FullscreenEntryCause.orientation,
-            OrientationPref.brotherFullscreenOrientationEnter,
-            '方向触发进入全屏时的方向',
+        _indent(cs, [
+          _selectTile(
+            title: '方向触发进入全屏时的方向',
+            subtitle:
+                '${OrientationPref.brotherFullscreenOrientationEnter.desc}${enterMask & FullscreenEntryCauseMask.orientation == 0 ? '（未启用，沿用上面的设置）' : ''}',
+            onTap: () => _editBrotherEntryOverride(
+              FullscreenEntryCause.orientation,
+              OrientationPref.brotherFullscreenOrientationEnter,
+              '方向触发进入全屏时的方向',
+            ),
           ),
-        ),
+        ]),
       ]),
       _broGroup(cs, [
         SwitchListTile(
@@ -1388,58 +1425,62 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           onChanged: (value) =>
               _writeBrotherValue(OrientationKeys.brotherPortraitExit, value),
         ),
-        _selectTile(
-          title: '退出全屏的触发条件（视频 × 设备姿态）',
-          subtitle: _triggerTargetMaskLabel(
-            OrientationPref.brotherExitTargetMask,
+        _indent(cs, [
+          _selectTile(
+            title: '退出全屏的触发条件（视频 × 设备姿态）',
+            subtitle: _triggerTargetMaskLabel(
+              OrientationPref.brotherExitTargetMask,
+            ),
+            onTap: () => _editTriggerTargetMask(
+              OrientationKeys.brotherExitTargetMask,
+              OrientationPref.brotherExitTargetMask,
+              '退出全屏的触发条件（视频 × 设备姿态）',
+            ),
           ),
-          onTap: () => _editTriggerTargetMask(
-            OrientationKeys.brotherExitTargetMask,
-            OrientationPref.brotherExitTargetMask,
-            '退出全屏的触发条件（视频 × 设备姿态）',
+          _selectTile(
+            title: '判断方向触发退出所用的信号',
+            subtitle: _signalMaskLabel(OrientationPref.brotherExitSignalMask),
+            onTap: () => _editSignalMask(
+              OrientationKeys.brotherExitSignalMask,
+              OrientationPref.brotherExitSignalMask,
+              '判断方向触发退出所用的信号',
+            ),
           ),
-        ),
-        _selectTile(
-          title: '判断方向触发退出所用的信号',
-          subtitle: _signalMaskLabel(OrientationPref.brotherExitSignalMask),
-          onTap: () => _editSignalMask(
-            OrientationKeys.brotherExitSignalMask,
-            OrientationPref.brotherExitSignalMask,
-            '判断方向触发退出所用的信号',
+          _selectTile(
+            title: '退出全屏至少需满足的信号数',
+            subtitle: '${OrientationPref.brotherExitSignalRequired}',
+            onTap: () => _editRequiredCount(
+              OrientationKeys.brotherExitSignalRequired,
+              OrientationPref.brotherExitSignalRequired,
+              '退出全屏至少需满足的信号数',
+            ),
           ),
-        ),
-        _selectTile(
-          title: '退出全屏至少需满足的信号数',
-          subtitle: '${OrientationPref.brotherExitSignalRequired}',
-          onTap: () => _editRequiredCount(
-            OrientationKeys.brotherExitSignalRequired,
-            OrientationPref.brotherExitSignalRequired,
-            '退出全屏至少需满足的信号数',
-          ),
-        ),
+        ]),
         _subDivider(cs),
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 2),
           child: Text('竖置自动退出仅对以下方式进入的全屏生效：'),
         ),
-        _brotherBitSwitch(
-          title: '手动进入的全屏',
-          key: OrientationKeys.brotherAutoExitCauses,
-          current: exitCauses,
-          bit: FullscreenEntryCauseMask.manual,
-        ),
-        _brotherBitSwitch(
-          title: '播放自动进入的全屏',
-          key: OrientationKeys.brotherAutoExitCauses,
-          current: exitCauses,
-          bit: FullscreenEntryCauseMask.playbackAuto,
-        ),
-        _brotherBitSwitch(
-          title: '方向触发进入的全屏',
-          key: OrientationKeys.brotherAutoExitCauses,
-          current: exitCauses,
-          bit: FullscreenEntryCauseMask.orientation,
-        ),
+        _indent(cs, [
+          _brotherBitSwitch(
+            title: '手动进入的全屏',
+            key: OrientationKeys.brotherAutoExitCauses,
+            current: exitCauses,
+            bit: FullscreenEntryCauseMask.manual,
+          ),
+          _brotherBitSwitch(
+            title: '播放自动进入的全屏',
+            key: OrientationKeys.brotherAutoExitCauses,
+            current: exitCauses,
+            bit: FullscreenEntryCauseMask.playbackAuto,
+          ),
+          _brotherBitSwitch(
+            title: '方向触发进入的全屏',
+            key: OrientationKeys.brotherAutoExitCauses,
+            current: exitCauses,
+            bit: FullscreenEntryCauseMask.orientation,
+          ),
+        ]),
         _nestedBox(cs, [
           _selectTile(
             title: '手动进入的全屏：触发几次才自动退出',
@@ -1727,7 +1768,11 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(13)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
     ),
   );
@@ -1753,7 +1798,11 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(9)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
     ),
   );
