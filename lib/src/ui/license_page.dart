@@ -79,8 +79,7 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
       if (input.codeUnitAt(i) == 0x24) {
         final end = input.indexOf(r'$', i + 1);
         if (end > i + 1) {
-          final inner = input.substring(i + 1, end);
-          final m = _kTexBold.firstMatch(inner);
+          final m = _kTexBold.firstMatch(input.substring(i + 1, end));
           if (m != null) {
             flush();
             spans.add(
@@ -146,7 +145,6 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
         if (closeBracket > i + 1) {
           final closeParen = input.indexOf(')', closeBracket + 2);
           if (closeParen > closeBracket + 2) {
-            final label = input.substring(i + 1, closeBracket);
             final url = input.substring(closeBracket + 2, closeParen);
             flush();
             final rec = TapGestureRecognizer()
@@ -154,7 +152,7 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
             _recognizers.add(rec);
             spans.add(
               TextSpan(
-                text: label,
+                text: input.substring(i + 1, closeBracket),
                 recognizer: rec,
                 style: base.copyWith(
                   color: cs.primary,
@@ -362,13 +360,12 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
         );
 
       case _MdListItem(:final marker, :final text):
-        final isOrdered = marker != null;
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (isOrdered)
+              if (marker != null)
                 Container(
                   constraints: const BoxConstraints(minWidth: 22),
                   margin: const EdgeInsets.only(top: 2, right: 10),
@@ -675,11 +672,10 @@ List<_MdBlock> _parseBlocks(String raw) {
       while (i < n && lines[i].trim().startsWith('>')) {
         var q = lines[i].trim().substring(1);
         if (q.startsWith(' ')) q = q.substring(1);
-        final cleaned = _cleanBreak(q);
         if (buf.isNotEmpty && !buf.toString().endsWith('\n')) {
           buf.write('\n');
         }
-        buf.write(cleaned.trimRight());
+        buf.write(_cleanBreak(q).trimRight());
         i++;
       }
       blocks.add(_MdQuote(buf.toString()));
@@ -691,9 +687,8 @@ List<_MdBlock> _parseBlocks(String raw) {
         i + 1 < n &&
         _kTableSep.hasMatch(lines[i + 1].trim())) {
       final headers = _splitTableRow(trimmed);
-      final sepCells = _splitTableRow(lines[i + 1]);
       final aligns = [
-        for (final c in sepCells)
+        for (final c in _splitTableRow(lines[i + 1]))
           c.startsWith(':') && c.endsWith(':')
               ? TextAlign.center
               : c.endsWith(':')

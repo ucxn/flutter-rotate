@@ -533,12 +533,10 @@ abstract final class OrientationPref {
     defaultValue: ManualExitVetoUnlockMask.defaultMask,
   );
 
-  static bool get horizontalScreen {
-    final bool? horizontalScreen = BrotherOrientationConfig.storage.read(
-      OrientationKeys.horizontalScreen,
-    );
-    return horizontalScreen ?? BrotherOrientationConfig.isTablet;
-  }
+  static bool get horizontalScreen =>
+      (BrotherOrientationConfig.storage.read(OrientationKeys.horizontalScreen)
+          as bool?) ??
+      BrotherOrientationConfig.isTablet;
 
   static OrientationFullscreenTrigger get orientationFullscreenTrigger =>
       OrientationFullscreenTrigger.values[BrotherOrientationConfig.storage.read(

@@ -17,9 +17,12 @@ class OrientationSettingsPage extends StatefulWidget {
   const OrientationSettingsPage({
     super.key,
     this.slotPresets = const [],
+    this.appBarActionBuilder,
   });
 
   final List<(String, Future<void> Function(int slot))> slotPresets;
+  final Widget Function(BuildContext context, VoidCallback refresh)?
+  appBarActionBuilder;
 
   @override
   State<OrientationSettingsPage> createState() =>
@@ -837,11 +840,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     };
     final landBits = mask & 3;
     final portBits = (mask >> 2) & 3;
-    final parts = [
+    return [
       if (landBits != 0) '横屏视频：${axisLabel(landBits)}',
       if (portBits != 0) '竖屏视频：${axisLabel(portBits)}',
-    ];
-    return parts.join('；');
+    ].join('；');
   }
 
   Future<int?> _triggerTargetMaskDialog({
@@ -1144,14 +1146,17 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       label: (e) => e.desc,
     );
     if (res == null) return;
-    final key = switch (cause) {
-      FullscreenEntryCause.manual => OrientationKeys.brotherFullscreenManualEnter,
-      FullscreenEntryCause.playbackAuto =>
-        OrientationKeys.brotherFullscreenPlaybackEnter,
-      FullscreenEntryCause.orientation =>
-        OrientationKeys.brotherFullscreenOrientationEnter,
-    };
-    await _writeBrotherValue(key, res.index);
+    await _writeBrotherValue(
+      switch (cause) {
+        FullscreenEntryCause.manual =>
+          OrientationKeys.brotherFullscreenManualEnter,
+        FullscreenEntryCause.playbackAuto =>
+          OrientationKeys.brotherFullscreenPlaybackEnter,
+        FullscreenEntryCause.orientation =>
+          OrientationKeys.brotherFullscreenOrientationEnter,
+      },
+      res.index,
+    );
   }
 
   Future<void> _editBrotherResumeOverride(
@@ -1166,14 +1171,16 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       label: (e) => e.desc,
     );
     if (res == null) return;
-    final key = switch (cause) {
-      FullscreenExitCause.manual => OrientationKeys.brotherWindowedManualResume,
-      FullscreenExitCause.playbackAuto =>
-        OrientationKeys.brotherWindowedPlaybackResume,
-      FullscreenExitCause.orientation =>
-        OrientationKeys.brotherWindowedOrientationResume,
-    };
-    await _writeBrotherValue(key, res.index);
+    await _writeBrotherValue(
+      switch (cause) {
+        FullscreenExitCause.manual => OrientationKeys.brotherWindowedManualResume,
+        FullscreenExitCause.playbackAuto =>
+          OrientationKeys.brotherWindowedPlaybackResume,
+        FullscreenExitCause.orientation =>
+          OrientationKeys.brotherWindowedOrientationResume,
+      },
+      res.index,
+    );
   }
 
   List<Widget> _brotherWindowedSpecial() {
@@ -1876,8 +1883,15 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('方向（横竖屏）设置'),
+        title: const Text('旋转设置'),
         actions: [
+          if (widget.appBarActionBuilder != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: widget.appBarActionBuilder!(context, () {
+                if (mounted) setState(() {});
+              }),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Material(

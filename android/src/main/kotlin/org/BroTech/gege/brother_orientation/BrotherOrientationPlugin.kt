@@ -292,14 +292,13 @@ class BrotherOrientationPlugin :
         }
     }
 
-    private fun portraitRotationOffset(act: Activity, rotation: Int): Int {
-        val naturalLandscape =
+    private fun portraitRotationOffset(act: Activity, rotation: Int): Int =
+        if (
             ((rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_180) &&
                 act.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) ||
             ((rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) &&
                 act.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT)
-        return if (naturalLandscape) 1 else 0
-    }
+        ) 1 else 0
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         val act = activity

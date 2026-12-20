@@ -220,7 +220,6 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
   Widget build(BuildContext context) {
     final c = GravitySensorConfig.raw;
     final flatHystDeg = c[GravitySensorConfig.flatHystRad].toDouble() * _radToDeg;
-    final sectorDeg = math.atan(c[GravitySensorConfig.tanSector].toDouble()) * _radToDeg;
     final flatMode = c[GravitySensorConfig.flatMode].toInt();
     final flatStepDeg = c[GravitySensorConfig.flatStepRad].toDouble() * _radToDeg;
     final pauseBg = c[GravitySensorConfig.pauseInBackground].toInt() != 0;
@@ -279,7 +278,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
             ),
             _tile(
               '倾斜四方向捕获半角',
-              '${_fmt(sectorDeg)}°',
+              '${_fmt(math.atan(c[GravitySensorConfig.tanSector].toDouble()) * _radToDeg)}°',
               () => _editNumber(
                 index: GravitySensorConfig.tanSector,
                 title: '倾斜四方向捕获半角',

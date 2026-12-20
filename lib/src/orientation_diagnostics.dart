@@ -138,9 +138,7 @@ abstract final class BrotherDiagnosticsCompiler {
     void addRuntime(BrotherRuntimeMode mode) {
       final candidate = phase.copyWith(runtimeMode: mode);
       for (final mask in masks) {
-        final active =
-            mask != 0 && !(appPhase && mode == BrotherRuntimeMode.appGravity);
-        if (!active) {
+        if (mask == 0 || (appPhase && mode == BrotherRuntimeMode.appGravity)) {
           if (appPhase && mode == BrotherRuntimeMode.appGravity) {
             notes.add('${mode.desc}：APP 主页/普通页不可用');
           }

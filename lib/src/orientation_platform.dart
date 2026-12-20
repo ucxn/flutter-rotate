@@ -90,8 +90,7 @@ abstract final class OrientationPlatform {
 
   static Future<int?> currentOrientationBit() async {
     if (!Platform.isAndroid && !Platform.isIOS) return null;
-    final value = await _channel.invokeMethod<int>('currentOrientation');
-    return switch (value) {
+    return switch (await _channel.invokeMethod<int>('currentOrientation')) {
       AndroidRequestedOrientation.portrait => 1,
       AndroidRequestedOrientation.reversePortrait => 2,
       AndroidRequestedOrientation.landscape => 4,

@@ -114,23 +114,21 @@ extension FlutterViewController {
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = BrotherOrientationPlugin()
-    let methodChannel = FlutterMethodChannel(
-      name: "brother_orientation/method",
-      binaryMessenger: registrar.messenger()
+    registrar.addMethodCallDelegate(
+      instance,
+      channel: FlutterMethodChannel(
+        name: "brother_orientation/method",
+        binaryMessenger: registrar.messenger()
+      )
     )
-    registrar.addMethodCallDelegate(instance, channel: methodChannel)
-
-    let proposedChannel = FlutterEventChannel(
+    FlutterEventChannel(
       name: "brother_orientation/proposed",
       binaryMessenger: registrar.messenger()
-    )
-    proposedChannel.setStreamHandler(instance.proposedHandler)
-
-    let gravityChannel = FlutterEventChannel(
+    ).setStreamHandler(instance.proposedHandler)
+    FlutterEventChannel(
       name: "brother_orientation/gravity",
       binaryMessenger: registrar.messenger()
-    )
-    gravityChannel.setStreamHandler(instance.gravityHandler)
+    ).setStreamHandler(instance.gravityHandler)
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -203,10 +201,9 @@ extension FlutterViewController {
   }
 
   private func handleSetIosOrientation(_ rawMask: Int) {
-    let ignoreLock = (rawMask & 0x100) != 0
     let maskBits = rawMask & 0x0F
     let effectiveMask = maskBits == 0 ? 0x0F : maskBits
-    if ignoreLock && effectiveMask.nonzeroBitCount > 1 {
+    if (rawMask & 0x100) != 0 && effectiveMask.nonzeroBitCount > 1 {
       autoAllowedMask = effectiveMask
       lastAutoAppliedBit = 0
       proposedHandler.setAutoRotateCallback { [weak self] bit in
@@ -299,11 +296,11 @@ extension FlutterViewController {
       return
     }
     boSceneClientTouched = true
-    let needRotate = !mask.contains(orientationMaskBit(scene.interfaceOrientation))
-    let targetOri = needRotate ? pickTargetOrientation(for: mask) : nil
+    let targetOri = !mask.contains(orientationMaskBit(scene.interfaceOrientation))
+      ? pickTargetOrientation(for: mask)
+      : nil
     typealias UpdateFn = @convention(c) (AnyObject, Selector, @convention(block) (AnyObject) -> Void) -> Void
-    let updateFn = unsafeBitCast(method_getImplementation(m), to: UpdateFn.self)
-    updateFn(scene, sel, { settings in
+    unsafeBitCast(method_getImplementation(m), to: UpdateFn.self)(scene, sel, { settings in
       let sOri = BrotherOrientationPlugin.setInterfaceOriSel
       if let target = targetOri,
          settings.responds(to: sOri),

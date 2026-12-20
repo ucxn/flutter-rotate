@@ -123,15 +123,14 @@ Future<void>? applyAutoOrientationMask(
   required bool ignoreSystemLock,
 }) {
   if (!Platform.isAndroid) {
-    final orientations = <DeviceOrientation>[
-      if (mask & OrientationMask.portraitUp != 0) .portraitUp,
-      if (mask & OrientationMask.portraitDown != 0) .portraitDown,
-      if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
-      if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
-    ];
     return _setPreferredOrientations(
       (ignoreSystemLock ? 0x120 : 32) | mask,
-      orientations,
+      <DeviceOrientation>[
+        if (mask & OrientationMask.portraitUp != 0) .portraitUp,
+        if (mask & OrientationMask.portraitDown != 0) .portraitDown,
+        if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
+        if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
+      ],
       iosMask: ignoreSystemLock ? (0x100 | mask) : mask,
     );
   }
@@ -197,12 +196,11 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
     final hideTop = OrientationPref.hideStatusBar;
     final navMode = OrientationPref.hideNavBarMode;
     final hideBot = navMode != 0;
-    final hideCap = OrientationPref.androidHideCaptionBar;
     final advBehavior = OrientationPref.androidSystemBarsBehavior;
     final cutout = OrientationPref.androidCutoutMode;
     final statusContrast = OrientationPref.androidStatusBarContrast;
     final navContrast = OrientationPref.androidNavBarContrast;
-    final hideMask = (hideTop ? 1 : 0) | (hideBot ? 2 : 0) | (hideCap ? 4 : 0);
+    final hideMask = (hideTop ? 1 : 0) | (hideBot ? 2 : 0) | (OrientationPref.androidHideCaptionBar ? 4 : 0);
     final effectiveBehavior = advBehavior != 0 ? advBehavior : (navMode == 2 ? 2 : (hideMask != 0 ? 1 : 0));
     final useChromeOnly = advBehavior == 3 || advBehavior == 4 || advBehavior == 5;
     if (advBehavior == 3) {
