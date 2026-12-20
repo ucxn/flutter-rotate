@@ -1557,140 +1557,195 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     if (mounted) setState(() {});
   }
 
-  List<Widget> _simpleSettings() => [
+  Widget _blueGroup(ColorScheme cs, List<Widget> children) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.42),
+          width: 1.1,
+        ),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(13)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      ),
+    ),
+  );
+
+  Widget _subDivider(ColorScheme cs) => Divider(
+    height: 1,
+    thickness: 0.9,
+    indent: 16,
+    endIndent: 16,
+    color: cs.error.withValues(alpha: 0.28),
+  );
+
+  Widget _nestedBox(ColorScheme cs, List<Widget> children) => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+          width: 0.9,
+        ),
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(9)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      ),
+    ),
+  );
+
+  Widget _manualVirtualLockTile() => BrotherSwitchItem(
+    title: '应用内虚拟旋转锁',
+    subtitle: '开启后视作系统旋转锁已开，仅影响本应用',
+    setKey: OrientationKeys.manualVirtualLock,
+    defaultVal: OrientationPref.manualVirtualLock,
+    onChanged: (_) async {
+      await OrientationPolicy.compile();
+      await OrientationPolicy.restoreApp();
+    },
+  );
+
+  List<Widget> _simpleSettings(ColorScheme cs) => [
     _section('简单配置'),
-    _selectTile(
-      title: 'APP 初始方向',
-      subtitle: OrientationPref.appInitialOrientation.desc,
-      onTap: () => _select(
+    _blueGroup(cs, [
+      _selectTile(
         title: 'APP 初始方向',
-        value: OrientationPref.appInitialOrientation,
-        values: AppInitialOrientation.values,
-        key: OrientationKeys.appInitialOrientation,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.appInitialOrientation.desc,
+        onTap: () => _select(
+          title: 'APP 初始方向',
+          value: OrientationPref.appInitialOrientation,
+          values: AppInitialOrientation.values,
+          key: OrientationKeys.appInitialOrientation,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: 'APP 运行期间的旋转方式',
-      subtitle: OrientationPref.appRotationMode.desc,
-      onTap: () => _select(
+      _selectTile(
         title: 'APP 运行期间的旋转方式',
-        value: OrientationPref.appRotationMode,
-        values: AppRotationMode.values,
-        key: OrientationKeys.appRotationMode,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.appRotationMode.desc,
+        onTap: () => _select(
+          title: 'APP 运行期间的旋转方式',
+          value: OrientationPref.appRotationMode,
+          values: AppRotationMode.values,
+          key: OrientationKeys.appRotationMode,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    ListTile(
-      title: const Text('视频页是否跟随重力转屏、全屏？'),
-      subtitle: _simpleWindowedRotationLabel(
-        OrientationPref.windowedPlayerRotationMode,
+    ]),
+    _blueGroup(cs, [
+      ListTile(
+        title: const Text('视频页是否跟随重力转屏、全屏？'),
+        subtitle: _simpleWindowedRotationLabel(
+          OrientationPref.windowedPlayerRotationMode,
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: _selectSimpleWindowedRotation,
       ),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: _selectSimpleWindowedRotation,
-    ),
-    _selectTile(
-      title: '进入全屏时方向',
-      subtitle: OrientationPref.fullScreenMode.desc,
-      onTap: () => _select(
-        title: '进入全屏时方向',
-        value: OrientationPref.fullScreenMode,
-        values: FullScreenMode.values
-            .where((e) => e != FullScreenMode.gravity)
-            .toList(growable: false),
-        key: OrientationKeys.fullScreenMode,
-        label: (e) => e.desc,
-      ),
-    ),
-    _selectTile(
-      title: '全屏期间的旋转方式',
-      subtitle: OrientationPref.fullScreenRotationSource.desc,
-      onTap: () => _select(
-        title: '全屏期间的旋转方式',
-        value: OrientationPref.fullScreenRotationSource,
-        values: const [
-          FullScreenRotationSource.followWindowed,
-          FullScreenRotationSource.keepCurrent,
-          FullScreenRotationSource.followSystem,
-          FullScreenRotationSource.alwaysAuto,
-          FullScreenRotationSource.appGravity,
-        ],
-        key: OrientationKeys.fullScreenRotationSource,
-        label: (e) => e.desc,
-      ),
-    ),
-    _selectTile(
-      title: '全屏期间允许方向',
-      subtitle: OrientationPref.fullScreenAllowedOrientation.desc,
-      onTap: () => _select(
-        title: '全屏期间允许方向',
-        value: OrientationPref.fullScreenAllowedOrientation,
-        values: FullScreenAllowedOrientation.values,
-        key: OrientationKeys.fullScreenAllowedOrientation,
-        label: (e) => e.desc,
-      ),
-    ),
-    BrotherSwitchItem(
-      title: 'APP 重力传感器遵守系统旋转锁定',
-      setKey: OrientationKeys.gravityFollowSystemLock,
-      defaultVal: OrientationPref.gravityFollowSystemLock,
-      onChanged: (_) => OrientationPolicy.compile(),
-    ),
-    _selectTile(
-      title: '手机横竖时自动进出全屏',
-      subtitle: OrientationPref.orientationFullscreenTrigger.desc,
-      onTap: () => _select(
+      _selectTile(
         title: '手机横竖时自动进出全屏',
-        value: OrientationPref.orientationFullscreenTrigger,
-        values: OrientationFullscreenTrigger.values,
-        key: OrientationKeys.orientationFullscreenTrigger,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.orientationFullscreenTrigger.desc,
+        onTap: () => _select(
+          title: '手机横竖时自动进出全屏',
+          value: OrientationPref.orientationFullscreenTrigger,
+          values: OrientationFullscreenTrigger.values,
+          key: OrientationKeys.orientationFullscreenTrigger,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '判断手机横竖所用的信号',
-      subtitle: OrientationPref.orientationTriggerSource.desc,
-      onTap: () => _select(
-        title: '判断手机横竖所用的信号',
-        value: OrientationPref.orientationTriggerSource,
-        values: OrientationTriggerSource.values,
-        key: OrientationKeys.orientationTriggerSource,
-        label: (e) => e.desc,
+      _subDivider(cs),
+      _selectTile(
+        title: '进入全屏时方向',
+        subtitle: OrientationPref.fullScreenMode.desc,
+        onTap: () => _select(
+          title: '进入全屏时方向',
+          value: OrientationPref.fullScreenMode,
+          values: FullScreenMode.values
+              .where((e) => e != FullScreenMode.gravity)
+              .toList(growable: false),
+          key: OrientationKeys.fullScreenMode,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: 'APP 重力判定横竖的倾斜角度',
-      subtitle: '当前：${OrientationPref.angleDegrees}°',
-      onTap: () => _showAngleDegreesDialog(
-        key: OrientationKeys.angleDegrees,
-        value: OrientationPref.angleDegrees,
+      _selectTile(
+        title: '全屏期间的旋转方式',
+        subtitle: OrientationPref.fullScreenRotationSource.desc,
+        onTap: () => _select(
+          title: '全屏期间的旋转方式',
+          value: OrientationPref.fullScreenRotationSource,
+          values: const [
+            FullScreenRotationSource.followWindowed,
+            FullScreenRotationSource.keepCurrent,
+            FullScreenRotationSource.followSystem,
+            FullScreenRotationSource.alwaysAuto,
+            FullScreenRotationSource.appGravity,
+          ],
+          key: OrientationKeys.fullScreenRotationSource,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '退出全屏后的方向',
-      subtitle: OrientationPref.exitOrientationMode.desc,
-      onTap: () => _select(
+      _selectTile(
+        title: '全屏期间允许方向',
+        subtitle: OrientationPref.fullScreenAllowedOrientation.desc,
+        onTap: () => _select(
+          title: '全屏期间允许方向',
+          value: OrientationPref.fullScreenAllowedOrientation,
+          values: FullScreenAllowedOrientation.values,
+          key: OrientationKeys.fullScreenAllowedOrientation,
+          label: (e) => e.desc,
+        ),
+      ),
+      _subDivider(cs),
+      _nestedBox(cs, [
+        _selectTile(
+          title: '判断手机横竖所用的信号',
+          subtitle: OrientationPref.orientationTriggerSource.desc,
+          onTap: () => _select(
+            title: '判断手机横竖所用的信号',
+            value: OrientationPref.orientationTriggerSource,
+            values: OrientationTriggerSource.values,
+            key: OrientationKeys.orientationTriggerSource,
+            label: (e) => e.desc,
+          ),
+        ),
+        BrotherSwitchItem(
+          title: 'APP 重力传感器遵守系统旋转锁定',
+          setKey: OrientationKeys.gravityFollowSystemLock,
+          defaultVal: OrientationPref.gravityFollowSystemLock,
+          onChanged: (_) => OrientationPolicy.compile(),
+        ),
+        _selectTile(
+          title: 'APP 重力判定横竖的倾斜角度',
+          subtitle: '当前：${OrientationPref.angleDegrees}°',
+          onTap: () => _showAngleDegreesDialog(
+            key: OrientationKeys.angleDegrees,
+            value: OrientationPref.angleDegrees,
+          ),
+        ),
+      ]),
+    ]),
+    _blueGroup(cs, [
+      _selectTile(
         title: '退出全屏后的方向',
-        value: OrientationPref.exitOrientationMode,
-        values: ExitOrientationMode.values,
-        key: OrientationKeys.exitOrientationMode,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.exitOrientationMode.desc,
+        onTap: () => _select(
+          title: '退出全屏后的方向',
+          value: OrientationPref.exitOrientationMode,
+          values: ExitOrientationMode.values,
+          key: OrientationKeys.exitOrientationMode,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _manualExitVetoTile(),
-    BrotherSwitchItem(
-      title: '应用内虚拟旋转锁',
-      subtitle: '开启后视作系统旋转锁已开，仅影响本应用',
-      setKey: OrientationKeys.manualVirtualLock,
-      defaultVal: OrientationPref.manualVirtualLock,
-      onChanged: (_) async {
-        await OrientationPolicy.compile();
-        await OrientationPolicy.restoreApp();
-      },
-    ),
+      _manualExitVetoTile(),
+    ]),
+    _manualVirtualLockTile(),
   ];
 
-  List<Widget> _advancedSettings() => [
+  List<Widget> _advancedSettings(ColorScheme cs) => [
     _section('高级配置'),
     const Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -1698,183 +1753,195 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         '高级配置与简单配置分别保存，不互相翻译。部分设置要重新进入播放器或下次启动后才生效。',
       ),
     ),
-    _selectTile(
-      title: 'APP 初始方向',
-      subtitle: OrientationPref.advancedAppInitialOrientation.desc,
-      onTap: () => _select(
+    _blueGroup(cs, [
+      _selectTile(
         title: 'APP 初始方向',
-        value: OrientationPref.advancedAppInitialOrientation,
-        values: AppInitialOrientation.values,
-        key: OrientationKeys.advancedAppInitialOrientation,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedAppInitialOrientation.desc,
+        onTap: () => _select(
+          title: 'APP 初始方向',
+          value: OrientationPref.advancedAppInitialOrientation,
+          values: AppInitialOrientation.values,
+          key: OrientationKeys.advancedAppInitialOrientation,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: 'APP 运行期间的旋转方式',
-      subtitle: OrientationPref.advancedAppRotationMode.desc,
-      onTap: () => _select(
+      _selectTile(
         title: 'APP 运行期间的旋转方式',
-        value: OrientationPref.advancedAppRotationMode,
-        values: AppRotationMode.values,
-        key: OrientationKeys.advancedAppRotationMode,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedAppRotationMode.desc,
+        onTap: () => _select(
+          title: 'APP 运行期间的旋转方式',
+          value: OrientationPref.advancedAppRotationMode,
+          values: AppRotationMode.values,
+          key: OrientationKeys.advancedAppRotationMode,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '视频非全屏时的旋转方式',
-      subtitle: OrientationPref.advancedWindowedPlayerRotationMode.desc,
-      onTap: () => _select(
+    ]),
+    _blueGroup(cs, [
+      _selectTile(
         title: '视频非全屏时的旋转方式',
-        value: OrientationPref.advancedWindowedPlayerRotationMode,
-        values: WindowedPlayerRotationMode.values,
-        key: OrientationKeys.advancedWindowedPlayerRotationMode,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedWindowedPlayerRotationMode.desc,
+        onTap: () => _select(
+          title: '视频非全屏时的旋转方式',
+          value: OrientationPref.advancedWindowedPlayerRotationMode,
+          values: WindowedPlayerRotationMode.values,
+          key: OrientationKeys.advancedWindowedPlayerRotationMode,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    BrotherSwitchItem(
-      title: '横置时自动进入全屏',
-      setKey: OrientationKeys.advancedLandscapeEnter,
-      defaultVal: OrientationPref.advancedLandscapeEnter,
-      onChanged: (_) => OrientationPolicy.compile(),
-    ),
-    BrotherSwitchItem(
-      title: '竖置时自动退出全屏',
-      setKey: OrientationKeys.advancedPortraitExit,
-      defaultVal: OrientationPref.advancedPortraitExit,
-      onChanged: (_) => OrientationPolicy.compile(),
-    ),
-    _selectTile(
-      title: '横置进入：判断手机横竖所用的信号',
-      subtitle: OrientationPref.advancedEnterTriggerSource.desc,
-      onTap: () => _select(
-        title: '横置进入：判断手机横竖所用的信号',
-        value: OrientationPref.advancedEnterTriggerSource,
-        values: OrientationTriggerSource.values,
-        key: OrientationKeys.advancedEnterTriggerSource,
-        label: (e) => e.desc,
+      BrotherSwitchItem(
+        title: '横置时自动进入全屏',
+        setKey: OrientationKeys.advancedLandscapeEnter,
+        defaultVal: OrientationPref.advancedLandscapeEnter,
+        onChanged: (_) => OrientationPolicy.compile(),
       ),
-    ),
-    _selectTile(
-      title: '竖置退出：判断手机横竖所用的信号',
-      subtitle: OrientationPref.advancedExitTriggerSource.desc,
-      onTap: () => _select(
-        title: '竖置退出：判断手机横竖所用的信号',
-        value: OrientationPref.advancedExitTriggerSource,
-        values: OrientationTriggerSource.values,
-        key: OrientationKeys.advancedExitTriggerSource,
-        label: (e) => e.desc,
+      BrotherSwitchItem(
+        title: '竖置时自动退出全屏',
+        setKey: OrientationKeys.advancedPortraitExit,
+        defaultVal: OrientationPref.advancedPortraitExit,
+        onChanged: (_) => OrientationPolicy.compile(),
       ),
-    ),
-    _selectTile(
-      title: '自动进出全屏适用的视频',
-      subtitle: OrientationPref.advancedTriggerContent.desc,
-      onTap: () => _select(
+      _selectTile(
         title: '自动进出全屏适用的视频',
-        value: OrientationPref.advancedTriggerContent,
-        values: OrientationTriggerContent.values,
-        key: OrientationKeys.advancedTriggerContent,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedTriggerContent.desc,
+        onTap: () => _select(
+          title: '自动进出全屏适用的视频',
+          value: OrientationPref.advancedTriggerContent,
+          values: OrientationTriggerContent.values,
+          key: OrientationKeys.advancedTriggerContent,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '手动进入全屏时的方向',
-      subtitle: OrientationPref.advancedManualEntryOrientation.desc,
-      onTap: () => _select(
+      _subDivider(cs),
+      _selectTile(
         title: '手动进入全屏时的方向',
-        value: OrientationPref.advancedManualEntryOrientation,
-        values: EntryOrientationPolicy.values
-            .where((e) => e != EntryOrientationPolicy.triggerDirection)
-            .toList(growable: false),
-        key: OrientationKeys.advancedManualEntryOrientation,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedManualEntryOrientation.desc,
+        onTap: () => _select(
+          title: '手动进入全屏时的方向',
+          value: OrientationPref.advancedManualEntryOrientation,
+          values: EntryOrientationPolicy.values
+              .where((e) => e != EntryOrientationPolicy.triggerDirection)
+              .toList(growable: false),
+          key: OrientationKeys.advancedManualEntryOrientation,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '播放自动进入全屏时的方向',
-      subtitle: OrientationPref.advancedAutoEntryOrientation.desc,
-      onTap: () => _select(
+      _selectTile(
         title: '播放自动进入全屏时的方向',
-        value: OrientationPref.advancedAutoEntryOrientation,
-        values: EntryOrientationPolicy.values
-            .where((e) => e != EntryOrientationPolicy.triggerDirection)
-            .toList(growable: false),
-        key: OrientationKeys.advancedAutoEntryOrientation,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedAutoEntryOrientation.desc,
+        onTap: () => _select(
+          title: '播放自动进入全屏时的方向',
+          value: OrientationPref.advancedAutoEntryOrientation,
+          values: EntryOrientationPolicy.values
+              .where((e) => e != EntryOrientationPolicy.triggerDirection)
+              .toList(growable: false),
+          key: OrientationKeys.advancedAutoEntryOrientation,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '方向触发进入全屏时的方向',
-      subtitle: OrientationPref.advancedOrientationEntryOrientation.desc,
-      onTap: () => _select(
+      _selectTile(
         title: '方向触发进入全屏时的方向',
-        value: OrientationPref.advancedOrientationEntryOrientation,
-        values: EntryOrientationPolicy.values,
-        key: OrientationKeys.advancedOrientationEntryOrientation,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedOrientationEntryOrientation.desc,
+        onTap: () => _select(
+          title: '方向触发进入全屏时的方向',
+          value: OrientationPref.advancedOrientationEntryOrientation,
+          values: EntryOrientationPolicy.values,
+          key: OrientationKeys.advancedOrientationEntryOrientation,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '全屏期间的旋转方式',
-      subtitle: OrientationPref.advancedFullScreenRotationSource.desc,
-      onTap: () => _select(
+      _selectTile(
         title: '全屏期间的旋转方式',
-        value: OrientationPref.advancedFullScreenRotationSource,
-        values: FullScreenRotationSource.values,
-        key: OrientationKeys.advancedFullScreenRotationSource,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedFullScreenRotationSource.desc,
+        onTap: () => _select(
+          title: '全屏期间的旋转方式',
+          value: OrientationPref.advancedFullScreenRotationSource,
+          values: FullScreenRotationSource.values,
+          key: OrientationKeys.advancedFullScreenRotationSource,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _selectTile(
-      title: '全屏期间允许方向',
-      subtitle: OrientationPref.advancedFullScreenAllowedOrientation.desc,
-      onTap: () => _select(
+      _selectTile(
         title: '全屏期间允许方向',
-        value: OrientationPref.advancedFullScreenAllowedOrientation,
-        values: FullScreenAllowedOrientation.values,
-        key: OrientationKeys.advancedFullScreenAllowedOrientation,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedFullScreenAllowedOrientation.desc,
+        onTap: () => _select(
+          title: '全屏期间允许方向',
+          value: OrientationPref.advancedFullScreenAllowedOrientation,
+          values: FullScreenAllowedOrientation.values,
+          key: OrientationKeys.advancedFullScreenAllowedOrientation,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    BrotherSwitchItem(
-      title: 'APP 重力传感器遵守系统旋转锁定',
-      setKey: OrientationKeys.advancedGravityFollowSystemLock,
-      defaultVal: OrientationPref.advancedGravityFollowSystemLock,
-      onChanged: (_) => OrientationPolicy.compile(),
-    ),
-    _selectTile(
-      title: 'APP 重力判定横竖的倾斜角度',
-      subtitle: '当前：${OrientationPref.advancedAngleDegrees}°',
-      onTap: () => _showAngleDegreesDialog(
-        key: OrientationKeys.advancedAngleDegrees,
-        value: OrientationPref.advancedAngleDegrees,
+      _subDivider(cs),
+      _nestedBox(cs, [
+        _selectTile(
+          title: '横置进入：判断手机横竖所用的信号',
+          subtitle: OrientationPref.advancedEnterTriggerSource.desc,
+          onTap: () => _select(
+            title: '横置进入：判断手机横竖所用的信号',
+            value: OrientationPref.advancedEnterTriggerSource,
+            values: OrientationTriggerSource.values,
+            key: OrientationKeys.advancedEnterTriggerSource,
+            label: (e) => e.desc,
+          ),
+        ),
+        _selectTile(
+          title: '竖置退出：判断手机横竖所用的信号',
+          subtitle: OrientationPref.advancedExitTriggerSource.desc,
+          onTap: () => _select(
+            title: '竖置退出：判断手机横竖所用的信号',
+            value: OrientationPref.advancedExitTriggerSource,
+            values: OrientationTriggerSource.values,
+            key: OrientationKeys.advancedExitTriggerSource,
+            label: (e) => e.desc,
+          ),
+        ),
+        BrotherSwitchItem(
+          title: 'APP 重力传感器遵守系统旋转锁定',
+          setKey: OrientationKeys.advancedGravityFollowSystemLock,
+          defaultVal: OrientationPref.advancedGravityFollowSystemLock,
+          onChanged: (_) => OrientationPolicy.compile(),
+        ),
+        _selectTile(
+          title: 'APP 重力判定横竖的倾斜角度',
+          subtitle: '当前：${OrientationPref.advancedAngleDegrees}°',
+          onTap: () => _showAngleDegreesDialog(
+            key: OrientationKeys.advancedAngleDegrees,
+            value: OrientationPref.advancedAngleDegrees,
+          ),
+        ),
+        if (Platform.isAndroid && _advancedUsesGravity)
+          _gravityAdvancedTile('滞回、捕获半角、平放融合传感器、采样与延迟等（全局生效）'),
+      ]),
+    ]),
+    _blueGroup(cs, [
+      _selectTile(
+        title: '竖置自动退出对哪些全屏生效',
+        subtitle: _autoExitCausesLabel(OrientationPref.advancedAutoExitCauses),
+        onTap: _showAutoExitCausesDialog,
       ),
-    ),
-    if (Platform.isAndroid && _advancedUsesGravity)
-      _gravityAdvancedTile('滞回、捕获半角、平放融合传感器、采样与延迟等（全局生效）'),
-    _selectTile(
-      title: '竖置自动退出对哪些全屏生效',
-      subtitle: _autoExitCausesLabel(OrientationPref.advancedAutoExitCauses),
-      onTap: _showAutoExitCausesDialog,
-    ),
-    _selectTile(
-      title: '手动进入的全屏：竖置几次才自动退出',
-      subtitle: OrientationPref.advancedManualExitConfirmations == 0
-          ? '关闭'
-          : '${OrientationPref.advancedManualExitConfirmations} 次',
-      onTap: _showManualExitConfirmationsDialog,
-    ),
-    _selectTile(
-      title: '退出全屏后的方向',
-      subtitle: OrientationPref.advancedExitOrientationMode.desc,
-      onTap: () => _select(
+      _selectTile(
+        title: '手动进入的全屏：竖置几次才自动退出',
+        subtitle: OrientationPref.advancedManualExitConfirmations == 0
+            ? '关闭'
+            : '${OrientationPref.advancedManualExitConfirmations} 次',
+        onTap: _showManualExitConfirmationsDialog,
+      ),
+      _subDivider(cs),
+      _selectTile(
         title: '退出全屏后的方向',
-        value: OrientationPref.advancedExitOrientationMode,
-        values: ExitOrientationMode.values,
-        key: OrientationKeys.advancedExitOrientationMode,
-        label: (e) => e.desc,
+        subtitle: OrientationPref.advancedExitOrientationMode.desc,
+        onTap: () => _select(
+          title: '退出全屏后的方向',
+          value: OrientationPref.advancedExitOrientationMode,
+          values: ExitOrientationMode.values,
+          key: OrientationKeys.advancedExitOrientationMode,
+          label: (e) => e.desc,
+        ),
       ),
-    ),
-    _manualExitVetoTile(),
+      _manualExitVetoTile(),
+    ]),
+    _manualVirtualLockTile(),
   ];
 
   @override
@@ -1884,14 +1951,17 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('旋转设置'),
+        flexibleSpace: widget.appBarActionBuilder == null
+            ? null
+            : SafeArea(
+                bottom: false,
+                child: Center(
+                  child: widget.appBarActionBuilder!(context, () {
+                    if (mounted) setState(() => _presetRev++);
+                  }),
+                ),
+              ),
         actions: [
-          if (widget.appBarActionBuilder != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: widget.appBarActionBuilder!(context, () {
-                if (mounted) setState(() => _presetRev++);
-              }),
-            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Material(
@@ -2144,7 +2214,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
               const Divider(),
               ...switch (mode) {
-                OrientationPolicyMode.simple => _simpleSettings(),
-                OrientationPolicyMode.advanced => _advancedSettings(),
+                OrientationPolicyMode.simple => _simpleSettings(cs),
+                OrientationPolicyMode.advanced => _advancedSettings(cs),
                 OrientationPolicyMode.brotherTech => _brotherSettings(),
               }, ],], ), ), );}}
