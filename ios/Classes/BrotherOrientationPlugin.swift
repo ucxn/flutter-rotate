@@ -398,6 +398,33 @@ private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
   private var last = -1
   private var autoCallback: ((Int) -> Void)?
   private var lastAutoBit = 0
+  private var pausedForBackground = false
+
+  deinit {
+    NotificationCenter.default.removeObserver(self)
+  }
+
+  @objc private func onDidEnterBackground() {
+    lock.lock()
+    let obj = bksObject
+    if obj != nil { pausedForBackground = true }
+    lock.unlock()
+    if let obj = obj {
+      boCallBoolSetter(obj, "setOrientationEventsEnabled:", false)
+    }
+  }
+
+  @objc private func onWillEnterForeground() {
+    lock.lock()
+    let obj = pausedForBackground ? bksObject : nil
+    pausedForBackground = false
+    lock.unlock()
+    guard let obj = obj else { return }
+    boCallBoolSetter(obj, "setOrientationEventsEnabled:", true)
+    if let initial = boCallIntGetter(obj, "currentDeviceOrientation") {
+      handleRawOrientation(initial)
+    }
+  }
 
   func activeOrientation() -> Int? {
     lock.lock()
@@ -430,6 +457,18 @@ private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
     bksObject = obj
     bksDelegate = delegate
     lock.unlock()
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(onDidEnterBackground),
+      name: UIApplication.didEnterBackgroundNotification,
+      object: nil
+    )
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(onWillEnterForeground),
+      name: UIApplication.willEnterForegroundNotification,
+      object: nil
+    )
     boCallObjectSetter(obj, "setDelegate:", delegate)
     boCallBoolSetter(obj, "setPassiveOrientationEvents:", false)
     boCallBoolSetter(obj, "setOrientationEventsEnabled:", true)
@@ -445,8 +484,10 @@ private final class IosProposedStreamHandler: NSObject, FlutterStreamHandler {
     let obj = bksObject
     bksObject = nil
     bksDelegate = nil
+    pausedForBackground = false
     lock.unlock()
     if let obj = obj {
+      NotificationCenter.default.removeObserver(self)
       boCallBoolSetter(obj, "setOrientationEventsEnabled:", false)
       boCallObjectSetter(obj, "setDelegate:", nil)
     }

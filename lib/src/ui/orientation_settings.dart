@@ -1889,7 +1889,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: widget.appBarActionBuilder!(context, () {
-                if (mounted) setState(() {});
+                if (mounted) setState(() => _presetRev++);
               }),
             ),
           Padding(

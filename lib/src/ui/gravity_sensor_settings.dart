@@ -282,7 +282,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
               () => _editNumber(
                 index: GravitySensorConfig.tanSector,
                 title: '倾斜四方向捕获半角',
-                current: sectorDeg,
+                current: math.atan(c[GravitySensorConfig.tanSector].toDouble()) * _radToDeg,
                 min: 5,
                 max: 44,
                 divisions: 39,
