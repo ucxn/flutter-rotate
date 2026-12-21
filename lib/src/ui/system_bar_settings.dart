@@ -14,7 +14,6 @@ class SystemBarSettingsPage extends StatefulWidget {
 
 class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
   static const _androidBehaviors = <(int, String)>[
-    (0, '跟随底部胶囊开关'),
     (1, '常规隐藏（边缘一划拉出后常驻显示）'),
     (2, '粘性沉浸（划出半透明，约两秒自动缩回）'),
     (3, '影院模式（轻触屏幕任意位置全部唤出）'),

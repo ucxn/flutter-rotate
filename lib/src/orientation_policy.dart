@@ -1273,17 +1273,22 @@ final class _BedMode with WidgetsBindingObserver {
       OrientationPlatform.virtualLock = nextLock;
       return true;
     }
-    final now = DateTime.now();
-    final t = now.hour * 60 + now.minute;
-    final start = OrientationPref.bedStart;
-    final end = OrientationPref.bedEnd;
-    final nowInBed = switch (_mode) {
-      1 || 3 => start <= end ? t >= start && t < end : t >= start || t < end,
-      2 || 4 =>
-        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-            Brightness.dark,
-      _ => false,
-    };
+    DateTime? now;
+    var t = 0;
+    var start = 0;
+    var end = 0;
+    final bool nowInBed;
+    if (_mode == 1 || _mode == 3) {
+      now = DateTime.now();
+      t = now.hour * 60 + now.minute;
+      start = OrientationPref.bedStart;
+      end = OrientationPref.bedEnd;
+      nowInBed = start <= end ? t >= start && t < end : t >= start || t < end;
+    } else {
+      nowInBed = (_mode == 2 || _mode == 4) &&
+          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark;
+    }
     final startupOnly =
         (_mode == 3 || _mode == 4) && OrientationPref.bedEnterOnStartupOnly;
     final inBed = !_startupEvaluated
@@ -1294,7 +1299,7 @@ final class _BedMode with WidgetsBindingObserver {
 
     final needWatch = !startupOnly || inBed;
     _setObserving(needWatch);
-    if ((_mode == 1 || _mode == 3) && needWatch) {
+    if (now != null && needWatch) {
       var minutes = (inBed ? end : start) - t;
       if (minutes < 1) minutes += 1440;
       _timer = Timer(
@@ -1317,6 +1322,28 @@ final class _BedMode with WidgetsBindingObserver {
       return false;
     }
     OrientationPlatform.virtualLock = nextLock;
+    return true;
+  }
+
+  Future<bool> tryEnterOnLatch() async {
+    if ((_mode != 3 && _mode != 4) ||
+        _inBed ||
+        !OrientationPref.bedEnterOnAppLatch) {
+      return false;
+    }
+    if (_mode == 3) {
+      final t = DateTime.now().hour * 60 + DateTime.now().minute;
+      final start = OrientationPref.bedStart;
+      final end = OrientationPref.bedEnd;
+      if (!(start <= end ? t >= start && t < end : t >= start || t < end)) {
+        return false;
+      }
+    } else if (WidgetsBinding.instance.platformDispatcher.platformBrightness !=
+        Brightness.dark) {
+      return false;
+    }
+    _inBed = true;
+    await _refresh();
     return true;
   }
 
@@ -1561,6 +1588,7 @@ final class _BrotherAppRuntimeLatch with WidgetsBindingObserver {
       }
       final allowedMask = _allowedMask;
       clear();
+      if (await OrientationPolicy._bedMode.tryEnterOnLatch()) return;
       OrientationPolicy.setBrotherActiveAllowedMask(
         allowedMask,
         phase,

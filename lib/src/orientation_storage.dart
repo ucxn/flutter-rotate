@@ -116,6 +116,7 @@ abstract final class OrientationKeys {
   static const String bedDaySlot = 'bedDaySlot';
   static const String bedEnd = 'bedEnd';
   static const String bedEnterOnStartupOnly = 'bedEnterOnStartupOnly';
+  static const String bedEnterOnAppLatch = 'bedEnterOnAppLatch';
   static const String bedMode = 'bedMode';
   static const String bedNightSlot = 'bedNightSlot';
   static const String bedPresetSlot = 'bedPresetSlot';
@@ -297,6 +298,11 @@ abstract final class OrientationPref {
 
   static bool get bedEnterOnStartupOnly => BrotherOrientationConfig.storage.read(
     OrientationKeys.bedEnterOnStartupOnly,
+    defaultValue: false,
+  );
+
+  static bool get bedEnterOnAppLatch => BrotherOrientationConfig.storage.read(
+    OrientationKeys.bedEnterOnAppLatch,
     defaultValue: false,
   );
 
@@ -505,7 +511,7 @@ abstract final class OrientationPref {
 
   static int get androidSystemBarsBehavior => BrotherOrientationConfig.storage.read(
     OrientationKeys.androidSystemBarsBehavior,
-    defaultValue: 0,
+    defaultValue: 1,
   );
 
   static int get androidCutoutMode => BrotherOrientationConfig.storage.read(

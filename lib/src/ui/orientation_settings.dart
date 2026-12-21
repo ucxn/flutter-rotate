@@ -174,6 +174,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
 
   Future<void> _selectBedMode() async {
     var startupOnly = OrientationPref.bedEnterOnStartupOnly;
+    var enterOnLatch = OrientationPref.bedEnterOnAppLatch;
     final currentMode = OrientationPref.bedMode;
     const items = <(int, String)>[
       (0, '关'),
@@ -230,6 +231,22 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                       );
                       await OrientationPolicy.compile();
                       if (mounted) setState(() => _presetRev++);
+                    },
+                  ),
+                  CheckboxListTile(
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: enterOnLatch,
+                    title: const Text('触发一次性切换时切入夜间预设'),
+                    subtitle: const Text(
+                      '仅作用于后两种切换预设模式：满足 APP 普通页一次性切换条件且已到夜间时切入，与上方冷启动选项独立运作',
+                    ),
+                    onChanged: (v) async {
+                      setDialogState(() => enterOnLatch = v ?? false);
+                      await BrotherOrientationConfig.storage.put(
+                        OrientationKeys.bedEnterOnAppLatch,
+                        enterOnLatch,
+                      );
                     },
                   ),
                 ],
@@ -2137,7 +2154,8 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             ? null
             : SafeArea(
                 bottom: false,
-                child: Center(
+                child: Align(
+                  alignment: const Alignment(0.236, 0),
                   child: widget.appBarActionBuilder!(context, () {
                     if (mounted) setState(() => _presetRev++);
                   }),
@@ -2248,37 +2266,86 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 ),
               ),
               ListTile(
-                title: Text(Platform.isIOS ? '底部横条' : '底部导航栏'),
-                trailing: SegmentedButton<int>(
-                  showSelectedIcon: false,
-                  style: const ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(horizontal: 10),
-                    ),
-                  ),
-                  segments: [
-                    const ButtonSegment<int>(value: 0, label: Text('关')),
-                    ButtonSegment<int>(
-                      value: 1,
-                      label: Text(Platform.isIOS ? '淡出' : '常规'),
-                    ),
-                    ButtonSegment<int>(
-                      value: 2,
-                      label: Text(Platform.isIOS ? '防误触' : '沉浸'),
-                    ),
-                  ],
-                  selected: {OrientationPref.hideNavBarMode},
-                  onSelectionChanged: (sel) async {
-                    await BrotherOrientationConfig.storage.put(
-                      OrientationKeys.navBarMode,
-                      sel.first,
-                    );
-                    await OrientationPolicy.compile();
-                    if (mounted) setState(() {});
-                  },
+                title: Text(
+                  Platform.isAndroid || !Platform.isIOS ? '底部导航栏' : '底部横条',
                 ),
+                trailing: Platform.isAndroid
+                    ? SegmentedButton<int>(
+                        showSelectedIcon: false,
+                        multiSelectionEnabled: true,
+                        emptySelectionAllowed: true,
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                        ),
+                        segments: [
+                          ButtonSegment<int>(
+                            value: 0,
+                            label: Text(OrientationPref.hideNavBar ? '开' : '关'),
+                          ),
+                          const ButtonSegment<int>(value: 1, label: Text('常规')),
+                          const ButtonSegment<int>(value: 2, label: Text('沉浸')),
+                        ],
+                        selected: {
+                          if (!OrientationPref.hideNavBar)
+                            0
+                          else if (OrientationPref.androidSystemBarsBehavior == 1)
+                            1
+                          else if (OrientationPref.androidSystemBarsBehavior == 2)
+                            2,
+                        },
+                        onSelectionChanged: (sel) async {
+                          await BrotherOrientationConfig.storage.put(
+                            sel.contains(0) == OrientationPref.hideNavBar
+                                ? OrientationKeys.navBarMode
+                                : OrientationKeys.androidSystemBarsBehavior,
+                            sel.contains(0) == OrientationPref.hideNavBar
+                                ? (OrientationPref.hideNavBar ? 0 : 1)
+                                : sel.contains(1) !=
+                                        (OrientationPref.hideNavBar &&
+                                            OrientationPref
+                                                    .androidSystemBarsBehavior ==
+                                                1)
+                                    ? 1
+                                    : 2,
+                          );
+                          await OrientationPolicy.compile();
+                          if (mounted) setState(() {});
+                        },
+                      )
+                    : SegmentedButton<int>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                        ),
+                        segments: [
+                          const ButtonSegment<int>(value: 0, label: Text('关')),
+                          ButtonSegment<int>(
+                            value: 1,
+                            label: Text(Platform.isIOS ? '淡出' : '常规'),
+                          ),
+                          ButtonSegment<int>(
+                            value: 2,
+                            label: Text(Platform.isIOS ? '防误触' : '沉浸'),
+                          ),
+                        ],
+                        selected: {OrientationPref.hideNavBarMode},
+                        onSelectionChanged: (sel) async {
+                          await BrotherOrientationConfig.storage.put(
+                            OrientationKeys.navBarMode,
+                            sel.first,
+                          );
+                          await OrientationPolicy.compile();
+                          if (mounted) setState(() {});
+                        },
+                      ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
