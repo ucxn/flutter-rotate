@@ -1619,7 +1619,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                         ),
                       ),
                       Text(
-                        '只读 · 静态编译',
+                        '只读 · 静态解释器',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: cs.onSurfaceVariant,
@@ -1663,7 +1663,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         child: SwitchListTile(
           title: const Text('当前手机是安卓 14+'),
           subtitle: const Text(
-            '默认按系统真实版本决定；关闭可在新机上模拟安卓 13 及以下（全局生效，仅内存缓存单布尔值，零额外开销）',
+            '缺省按系统真版本决定；关闭可模拟安卓14以下（全局生效，内存缓存布尔值）',
           ),
           value: OrientationPref.android14Plus,
           onChanged: (v) async {
