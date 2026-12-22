@@ -1,18 +1,86 @@
 name: 发布版本
 
-# 推送 v 开头的标签即发布，例如：git tag v1.0.0 && git push origin v1.0.0
+# 支持两种触发方式：
+# 1. 在 GitHub Actions 页面点击「Run workflow」手动填入版本号发布
+# 2. 推送 v 开头的标签自动发布，例如：git tag v1.0.0 && git push origin v1.0.0
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "发布版本号（例如 v1.0.0）"
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  android:
+    name: Android 示例编译 (Release)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create --platforms=android .
+        working-directory: example
+      - run: flutter build apk --release
+        working-directory: example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-android
+          path: example/build/app/outputs/flutter-apk/app-release.apk
+
+  ios:
+    name: iOS 示例编译 (Release)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create --platforms=ios .
+        working-directory: example
+      - run: flutter build ios --release --no-codesign
+        working-directory: example
+      - run: |
+          mkdir -p build/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -qr ../example-ios-unsigned.ipa Payload
+        working-directory: example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-ios
+          path: example/build/example-ios-unsigned.ipa
+
+  release:
+    name: 发布 Release
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          mv dist/app-release.apk "dist/brother_orientation_example_${TAG}_android.apk"
+          mv dist/example-ios-unsigned.ipa "dist/brother_orientation_example_${TAG}_ios_unsigned.ipa"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes
+          fi

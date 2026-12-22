@@ -37,10 +37,14 @@ jobs:
         working-directory: example
       - run: flutter build apk --debug
         working-directory: example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: example-android-debug-apk
+          path: example/build/app/outputs/flutter-apk/app-debug.apk
 
   ios:
     name: iOS 示例编译
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -51,3 +55,12 @@ jobs:
         working-directory: example
       - run: flutter build ios --debug --no-codesign
         working-directory: example
+      - run: |
+          mkdir -p build/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -qr ../example-ios-debug-unsigned.ipa Payload
+        working-directory: example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: example-ios-debug-ipa
+          path: example/build/example-ios-debug-unsigned.ipa

@@ -1,16 +1,16 @@
 name: brother_orientation
-description: 哥哥科技旋转引擎：屏幕方向策略、重力传感器监测与现成的设置页（Android / iOS）。
+description: Orthogonal screen orientation engine for Flutter with per-stage rotation policies, gravity sensor signals and a ready-made settings page for Android and iOS.
 version: 1.0.0
 homepage: https://github.com/ucxn/flutter-rotate
 repository: https://github.com/ucxn/flutter-rotate
 issue_tracker: https://github.com/ucxn/flutter-rotate/issues
-# 最多 5 个，只能用小写英文、数字和连字符
+# Up to 5 topics: lowercase letters, digits and hyphens only
 topics:
   - screen-orientation
   - sensors
   - video-player
   - settings-ui
-# 通过 Git 依赖分发，不发布到 pub.dev
+# Distributed as a Git dependency, not published to pub.dev
 publish_to: "none"
 
 environment:
