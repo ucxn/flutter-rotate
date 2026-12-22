@@ -1,10 +1,19 @@
-# brother_orientation
+# brother_orientation · 哥哥科技旋转引擎
+![Flutter](https://img.shields.io/badge/Flutter-插件-02569B?logo=flutter&logoColor=white)
+![Platform](https://img.shields.io/badge/平台-Android%20%7C%20iOS-3DDC84)
+![Deps](https://img.shields.io/badge/第三方依赖-0-brightgreen)
+[![License](https://img.shields.io/badge/许可-保留显著署名-EA4B71)](LICENSE.md)  
+[![Reference:APL for Bro](https://img.shields.io/badge/开源-APL_哥哥科技版-3DA639?logo=opensourceinitiative&logoColor=white&labelColor=222222)](https://raw.githubusercontent.com/ucxn/ZTE-Stat_Max/refs/heads/main/LICENSE/APL-Bro-License.txt)
+[![Or: CC BY-ND 4.0](https://img.shields.io/badge/可另选-CC_BY--ND_4.0-EF9421?logo=creativecommons&logoColor=white&labelColor=222222)](https://creativecommons.org/licenses/by-nd/4.0/deed.zh-hans)
+[![BR-PBY-1.0](https://img.shields.io/badge/%E7%BD%B2%E5%90%8D-BR--PBY--1.0-6A5ACD?labelColor=222222&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBvbHlnb24gcG9pbnRzPSIxMiwxIDIyLDYuNSAyMiwxNy41IDEyLDIzIDIsMTcuNSAyLDYuNSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjE4Ii8%2BPHBvbHlnb24gcG9pbnRzPSIxMiwxIDIyLDYuNSAxMiwxMiAyLDYuNSIgZmlsbD0iI2ZmZmZmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTIsMTIgMjIsNi41IDIyLDE3LjUgMTIsMjMiIGZpbGw9IiNjNGI1ZmQiLz48cG9seWdvbiBwb2ludHM9IjEyLDEyIDIsNi41IDIsMTcuNSAxMiwyMyIgZmlsbD0iI2U5ZDVmZiIgZmlsbC1vcGFjaXR5PSIwLjcyIi8%2BPC9zdmc%2B)](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/BR-PBY-1.0.md)
 
 可能是目前 Flutter 里最正交、最完备、最解耦的屏幕方向引擎。
 
-哥哥科技出品。它把「APP 普通页面」「视频非全屏」「视频全屏」三个阶段的旋转策略拆开配置，带 Android 原生重力监测、Android 14+ 的系统建议方向，还附带一套 Material 3 设置页，宿主 APP 拿来就能给用户调。
+手机系统在旋转上只给了用户一个开关。可是看视频的人习惯千奇百怪：有人锁着方向也想一横过来就全屏，有人躺着刷最怕画面乱翻，有人进了全屏只想固定朝一边，好让充电线别硌手。这个库把这些习惯拆成一个个独立的选项，让每个人拼出自己的那一套。
 
-用户的配置会先编译成一份静态计划，需要哪路监听才订阅哪路，离开对应场景立刻注销，全程不轮询。系统原生做不到的方向组合，引擎也按你的选择执行，不会擅自改写。
+哥哥科技出品。它把「APP 普通页面」「视频非全屏」「视频全屏」三个阶段的旋转策略拆开配置，带 Android 原生重力监测、Android 14+ 的系统建议方向，还附带一套 Material 3 设置页，接进你的 APP 就能用。
+
+使用者配置会先编译成一份静态计划，需要哪路监听才订阅哪路，离开对应场景立刻注销，全程不轮询。系统原生做不到的方向组合，引擎也按你的选择执行，不会擅自改写。
 
 ## 特性概览
 - **零第三方依赖**：只依赖 Flutter SDK。存储和系统版本都由宿主注入，所以不绑定任何状态管理或持久化库。
@@ -12,48 +21,155 @@
 - **正交策略引擎与性能诊断**：支持按普通页面、视频非全屏、视频全屏三阶段独立编排方向策略，叠加画布旋转 / 底层方向映射，并附带只读的静态监听诊断。
 - **开箱即用的可视化设置页**：内置方向策略设置页与重力传感器微调页，采用标准 Material 3 组件。
 
-## 它管什么
-
+### 这是什么
 Flutter 自带的 `SystemChrome.setPreferredOrientations` 只能设一个允许方向集合。视频类 APP 要的东西多得多：首页转不转，进视频页转不转，进全屏朝哪边，全屏里要不要跟着手转，退出全屏回到什么方向，手机横过来要不要自动进全屏。这个库把这些问题拆成互相独立的选项，由一个策略编译器统一处理。
 
-### 三个阶段
+## 设计思路
+屏幕旋转在系统里只有一个小开关，到了视频 APP 里却是众口难调：有人锁了方向也想横过来就全屏，有人躺着看最怕画面乱转。哥哥科技的做法是把问题拆开，每一件单独让你选。
+## 先花一分钟看懂旋转
 
-APP 普通页面、视频非全屏、视频全屏。三个阶段共用同一套选项：进入时的方向、从下级页面返回时的方向、运行期间的旋转方式。全屏阶段还可以按进入原因（手动、播放自动、方向触发）分别指定方向，视频非全屏阶段可以按退出原因分别指定返回方向。
+### 转屏和全屏是两件事
+横过来的画面可以还是普通页面，全屏的视频也可以是竖着的。本库把“朝哪边”和“要不要全屏”分开记录，所以能配出“自动转但别自动全屏”这类组合。
 
-### 三套配置模式
+### 测和控分开的理念
+“测”是弄清楚手机现在朝哪边，“控”是决定画面朝哪边。控制最终都要经过窗口：APP 告诉系统，自己这个窗口想要什么方向。区别在于由谁拿主意。
 
-简单配置、高级配置、哥哥科技模式。三套各自保存，不互相翻译。简单配置选项最少，适合大多数人。哥哥科技模式把所有能力都摊开，是唯一能用 Android 14+ 系统建议方向的模式。
+- **直接指定。** 横屏、反向竖屏、锁定当前方向都属于这一类，APP 说一次就行。
+- **交给系统。** APP 告诉系统按什么规则转，之后测量和旋转都由系统完成。遵守旋转锁和忽略旋转锁都在这一类，区别只是系统理不理用户那个开关。
+- **APP 拿主意。** APP 得知手机朝向后，自己指定方向。手机还竖着时点了横屏，画面可以一直横着，不会被系统转回去。
 
-### 方向信号
+第三类有两种测法。APP 重力传感器是测和控都自己来，倾斜角度等参数可以细调，代价是费电。系统建议方向是系统测、APP 控，Android 14 起才有，建议的方向变了才通知一次，比较省电；系统旋转锁开着时它照样通知，听不听锁由你选。
 
-判断手机是不是横过来了，有三种信号可选，也可以组合并设置至少满足几个：
+控制基本只有一个出口：APP 告诉系统，我这个窗口想要什么方向。测量则有三个来源：
 
 - 界面方向变化，也就是窗口尺寸变化，只在屏幕真的转了才回调，几乎没有开销。
 - 系统建议方向，Android 14 起可用，系统回调，开销很小，系统旋转锁定时也有信号。
-- APP 重力传感器，自己读传感器算方向，反应最跟手，也最耗电。
+- APP 重力传感器，自己读传感器算方向，微调起来最自由，也最耗电。
 
 重力传感器和系统建议方向都可以选择是否遵守系统旋转锁定。
 
-### 其他能力
+三种可以组合使用，还能要求“至少几个同时成立”才算数，专治误触。
 
-- **预设槽位**：4 个槽位，可以互相复制，也可以从宿主提供的预设或空白重新开始。
-- **被窝模式**：到点或系统切到深色时，把系统旋转锁当作开着，躺着看不乱转；也可以改成到点自动切换槽位。
-- **方向叠加层**：画布旋转，或者底层方向映射，用于侧躺时让画面和握持方向对上。
-- **最终允许方向集合**：无论上面怎么配，最后再用一个方向集合兜一层。
-- **性能诊断**：设置页里有一块只读文字，列出当前配置实际订阅了哪些监听、哪些不订阅，以及各阶段用什么旋转方式。
-- **重力传感器高级参数**（Android）：滞回角度、判定扇区、平放判定模式、后台是否暂停、加速度计和游戏旋转矢量的采样周期、最小合加速度、确认时长、批处理延迟、最大摆动角速度，全局生效。
+### 最后看谁拿主意
 
-## 平台
+任何一种旋转方式，都是在回答“这事交给谁”。APP 可以**直接指定**一个方向，说完就完事；可以**交给系统**，定好规则后测和转都由系统完成；也可以**自己拿主意**，拿到手机朝向后亲自下指令。
 
-| 平台 | 内容 |
+交给系统时还分听不听旋转锁。两者都是把窗口托管给系统，区别只在系统理不理用户那个开关。
+
+自己拿主意有个独特的好处：手机还竖着时点了横屏，画面能稳稳横着，不会被系统转回竖屏。
+
+## 22 种旋转方式，逐个拆开
+这是哥哥科技模式的可配置性之一：Android 的 16 种原语、5 种自研方式，再加一个“沿用”。括号里是系统原名，方便查文档。
+
+### 先看一张表
+
+16 种原语名字很唬人，拆开看只在回答两个问题：**能转到哪几个方向**，以及**听不听旋转锁**。APP 递给系统的是一个意愿，传感器由系统看，画面由系统转。
+
+| 能转到哪 | 听旋转锁 | 无视旋转锁 | 固定不动 |
+| --- | --- | --- | --- |
+| 只要横屏 | USER_LANDSCAPE | SENSOR_LANDSCAPE | LANDSCAPE、REVERSE_LANDSCAPE |
+| 只要竖屏 | USER_PORTRAIT | SENSOR_PORTRAIT | PORTRAIT、REVERSE_PORTRAIT |
+| 三个方向（多数手机） | USER | SENSOR | |
+| 四个方向 | FULL_USER | FULL_SENSOR | |
+
+表外还有四个：UNSPECIFIED、BEHIND、NOSENSOR、LOCKED。看懂这张表，下面的清单就是查字典。
+
+### 不表态：3 种
+
+| 方式 | 原理 |
 | --- | --- |
-| Android | Kotlin 原生层：重力旋转监测，Android 14+ 系统建议方向监听 |
-| iOS | Swift 原生层，以及一页 iOS 专用设置 |
+| 沿用当前设置 | 什么指令都不发，上一次是怎样就还是怎样。 |
+| 系统默认（UNSPECIFIED） | APP 声明自己没有要求，由系统决定。各家手机的表现可能略有差别。 |
+| 跟随下层界面（BEHIND） | 下面那层界面朝哪边，自己就朝哪边。 |
+
+### 直接指定：6 种
+
+| 方式 | 原理 |
+| --- | --- |
+| 竖屏（PORTRAIT） | 正着竖，手机怎么晃都不动。 |
+| 横屏（LANDSCAPE） | 固定朝常规那一侧横过来。 |
+| 反向竖屏（REVERSE_PORTRAIT） | 倒着竖。 |
+| 反向横屏（REVERSE_LANDSCAPE） | 朝另一侧横过来，充电口硌手时很有用。 |
+| 锁定当前方向（LOCKED） | 现在朝哪就钉在哪。 |
+| 自然方向（NOSENSOR） | 不看传感器，回到设备出厂时的朝向。手机一般是竖屏，不少平板是横屏。 |
+
+### 交给系统，无视旋转锁：4 种
+系统一直看着传感器，用户开了旋转锁也照转。
+
+| 方式 | 能转到哪 |
+| --- | --- |
+| 左右横屏（SENSOR_LANDSCAPE） | 只在两个横屏之间翻，绝不变竖屏。 |
+| 正倒竖屏（SENSOR_PORTRAIT） | 只在两个竖屏之间翻。 |
+| 传感器旋转（SENSOR） | 多数手机是三个方向，倒竖屏除外。 |
+| 四向旋转（FULL_SENSOR） | 四个方向全开。 |
+
+### 交给系统，尊重旋转锁：4 种
+用户没锁就跟着转，锁了就老实待着。
+
+| 方式 | 能转到哪 |
+| --- | --- |
+| 跟随旋转锁（USER） | 按用户的系统设置走，多数手机不含倒竖屏。 |
+| 横屏内跟随（USER_LANDSCAPE） | 一定是横屏，没锁时可以左右翻。 |
+| 竖屏内跟随（USER_PORTRAIT） | 一定是竖屏，没锁时可以正倒翻。 |
+| 四向跟随（FULL_USER） | 没锁时四个方向都能去。 |
+
+### 自研组合：3 种
+
+| 方式 | 原理 |
+| --- | --- |
+| 听旋转锁，限于最终许可 | 你先勾好允许哪几个方向，系统只在这个范围里转，并且听旋转锁。 |
+| 无视旋转锁，限于最终许可 | 同上，但锁了也照转。 |
+| 只读系统旋转开关 | 设置方向的那一刻看一眼开关：锁着就定住，没锁就自己开四向。 |
+
+你勾的方向组合，系统未必有现成的指令，比如“正竖屏加左横屏”。遇到这种情况，Android 上引擎会先让系统转，同时盯着窗口，一旦转到许可之外就拉回来。
+
+### APP 接管：2 种
+
+**APP 重力传感器控制。** APP 对系统说“我自己来”，之后测量和下指令全由自己完成。这样就能调很多系统不开放的东西：倾斜多少度才算转、在临界角附近怎么防止来回抽搐、手机平放时怎么判断（放在桌上转一下也能认出来）、甩动太快或颠簸失重时要不要忽略。代价是要持续读传感器。普通页面不提供这一项，刷首页犯不上这么大阵仗。\
+支持配置滞回角度、判定扇区、平放判定模式、后台是否暂停、加速度计和游戏旋转矢量的采样周期、最小合加速度、确认时长、批处理延迟、最大摆动角速度，全局生效。
+
+**系统建议方向控制。** 测量交给系统，执行留给 APP。Android 14 起，系统判断手机该转向时会通知 APP，和旋转锁开着时角落冒出的那个小按钮同一个来源，用户不用去点它。它省电，灵敏度由系统决定，要不要遵守旋转锁由你选。
+
+## 三个阶段，分开配置
+刷首页、看小窗视频、看全屏，需求往往完全不同。本库把它们分成 **APP 普通页面**、**视频非全屏**、**视频全屏** 三个阶段，每个阶段回答三个问题：
+
+1. **进来时朝哪。** 保持原样、按视频横竖、按屏幕比例（照顾折叠屏）、指定某一侧，或者用触发全屏时手机的朝向。
+2. **从下一层回来时朝哪。** 可以和刚进来时不一样。
+3. **停留期间怎么转。** 就是上面那 22 种。
+
+全屏还能按进入原因分别设置：手动点按钮、播放时自动进、横过手机触发。退出也一样分原因处理。
+
+## 自动进出全屏
+
+- **谁能触发。** 横屏视频和竖屏视频，配上设备横置和竖置，四种组合单独勾选。
+- **进和退分开算。** 进入、退出、手动进入后的退出，各自设定需要几个信号成立。
+- **防止误退。** 手动进入的全屏，可以要求竖过来达到指定次数才退出，躺着翻个身不至于退掉。
+- **退出后别马上拉回去。** 手动退出全屏想看评论时，手机还横着也不会被立刻拽回全屏。什么时候恢复自动进入，可以选离开横屏、切换视频或手动再进一次。
+
+## 还有这些
+
+- **转一次以后换规则。** 例如先自由转，一转到横屏就锁住；也可以让某种方式等手机第一次转动后才生效。
+- **4 个预设槽位。** 可以互相复制，或者从预设、空白开始。
+- **被窝模式。** 到了睡觉时间或系统切到深色，自动锁住方向，也可以改为切换到另一个槽位。
+- **两把额外的锁。** 应用内虚拟旋转锁只管自己这个 APP；播放器的控件锁也可以顺带锁住方向。
+- **阳奉阴违。** 窗口保持原样，只把画面转过去。
+- **底层方向映射。** 把所有方向整体偏转 90°、180° 或 270°，侧躺时的手感和坐着一样。这两项属于进阶玩法。
+- **系统栏设置。** 状态栏、导航栏、刘海区域一起管。
+- **性能诊断。** 设置页直接列出当前配置订阅了哪些监听。配置先编译好，用到哪路才开哪路，离开场景就注销。
+
+## 三套配置模式
+
+**简单配置** 选项最少，够大多数人用。**高级配置** 把初始方向和运行期间的旋转分开。**哥哥科技模式** 开放全部能力，也是唯一能用系统建议方向的模式。三套各自保存，切换时互不覆盖。
+
+## Android 和 iOS 的区别
+Android 现成的方向指令很丰富，系统建议方向也是公开接口。iOS 则保守得多：旋转锁开着时，公开接口拿不到手机的实际朝向。本库偏偏拿到了。
+
+做法是改用私有接口读取朝向，再比对公开接口的结果来推断旋转锁有没有开。所以 iOS 的“系统建议方向”和“重力传感器”虽然原理、耗电差别很大，实际都是 APP 自己弄清朝向、自己动手转屏。iPad 上还能在不声明“始终全屏”的情况下强制转屏，小窗功能得以保留。
+
+打个比方，Android 给的是菜单，APP 按名字点菜；iOS 要的是清单，APP 只能报“允许哪几个方向”。引擎把每一种原语翻译成两件事：清单里写什么，要不要自己盯着朝向去转。同一套设置在两个平台上都能用。
 
 ## 快速接入
-
 ### 1. 添加依赖
-
 ```yaml
 dependencies:
   brother_orientation:
@@ -65,7 +181,6 @@ dependencies:
 ### 2. 初始化
 
 在 `main()` 里，宿主的本地存储准备好以后、调用 `OrientationPolicy.initialize()` 之前，注入一次配置：
-
 ```dart
 BrotherOrientationConfig.configure(
   storage: BrotherOrientationStorage(
@@ -93,8 +208,9 @@ await OrientationPolicy.initialize();
 
 存储键名都集中在 `OrientationKeys` 里。它沿用的是 PiliBro 原来的键名，从旧版本升级的用户，已有配置可以直接接上。
 
-### 3. 打开设置页（可选）
+不注入 `storage` 时配置只存在内存里，重启就丢。`androidSdkInt` 不传默认按 34 处理。`isTablet` 只用来给新用户挑默认值。`onAppUpdate` 在画面旋转角度改变时重建界面。存储键名沿用 PiliBro 旧版，老配置可以直接接上。
 
+### 3. 打开设置页
 ```dart
 Navigator.of(context).push(
   MaterialPageRoute(builder: (_) => const OrientationSettingsPage()),
@@ -108,23 +224,17 @@ Navigator.of(context).push(
 
 用户离开设置页时，如果配置有变化，会按最新配置重新应用 APP 的方向。
 
-## 宿主播放器怎么配合
+想加自己的预设或“快速配置”按钮，传 `slotPresets` 和 `appBarActionBuilder` 即可。
 
-这个库负责编译策略、把方向落到系统上、提供各路方向信号。什么时候进全屏、什么时候退全屏、订阅哪路信号，是宿主播放器自己的事。PiliBro 的播放控制器是现成的参考实现，其中旋转相关的胶水代码大约 1300 行，围绕以下功能组织。
+## 播放器怎么配合
+这个库只处理屏幕方向。何时进出全屏由你的播放器决定，需要订阅哪些信号，编译出的方案里会写明。播放器要做的：
 
-**读编译好的计划。** `OrientationPolicy.isBrotherTech` 判断当前是不是哥哥科技模式，是就读 `OrientationPolicy.brotherPlan`，否则读 `OrientationPolicy.plan`。`OrientationPolicy.supportsProposedRotation` 告诉你当前系统能不能用系统建议方向。设置页每改一次配置都会重新编译，`OrientationPolicy.compileSeq` 随之递增。
-
-**按需订阅信号。** 计划里写明了当前配置用到哪几路信号，没用到的不要订阅。界面方向变化用 `WidgetsBinding` 的 `didChangeMetrics`，系统建议方向订阅 `OrientationPlatform.proposedRotations`，重力订阅 `OrientationPlatform.gravityRotations(angle)`。改倾斜角度用 `setGravityAngle`，不再需要时调 `clearGravityListening`。两路流发出的都是整数，非负时是 `DeviceOrientation.values` 的下标。另外 `OrientationPlatform.systemAutoRotate()` 查系统自动旋转有没有开，`currentOrientationBit()` 查当前窗口方向。
-
-**进出视频页和全屏时落地方向。**
-
-- 进入视频页：简单和高级模式调 `OrientationPolicy.applyWindowedRuntime`，哥哥科技模式把「视频非全屏」阶段应用一遍。
-- 进入全屏：按进入原因（`FullscreenEntryCause`：`manual`、`playbackAuto`、`orientation`）从计划里取对应的进入方向，应用后再应用全屏期间的旋转方式。哥哥科技模式用 `applyBrotherDirectionAction` 和 `applyBrotherRuntime`，简单和高级模式用 `applySystemPolicy`。
-- 退出全屏：按退出原因（`FullscreenExitCause`，同样是 `manual`、`playbackAuto`、`orientation`）取返回方向。简单和高级模式还要看 `exitMode`，是恢复 APP 方向、沿用播放器窗口的旋转方式，还是锁定。
-- 离开播放器：调 `OrientationPolicy.restoreApp()`，免得视频页的策略漏到其他页面。
-
-**手动退出全屏之后的拦截。** 用户手动退出全屏，又还横着拿手机时，宿主需要暂时拦住自动进全屏。什么时候解除拦截，由 `OrientationPolicy.manualExitVetoUnlockMask` 决定：物理离开横屏、切换视频、手动重新进全屏，可以任意组合。
+1. 读取方案。哥哥科技模式读 `OrientationPolicy.brotherPlan`，其他模式读 `OrientationPolicy.plan`。
+2. 按方案订阅信号。系统建议方向用 `OrientationPlatform.proposedRotations`，重力用 `OrientationPlatform.gravityRotations(angle)`。
+3. 进出视频页和全屏时调用对应的应用方法。
+4. 离开播放器时调用 `OrientationPolicy.restoreApp()`，免得影响其他页面。  
+完整写法可以参考 PiliBro 的播放控制器。
 
 ## 许可协议
 
-无论哪种使用方式，都必须保留「哥哥科技」的显著署名。授权路径和细则见仓库根目录的 [LICENSE](LICENSE.md)。
+无论哪种使用方式，都必须保留“哥哥科技”的显著署名。授权路径和细则见 [LICENSE](LICENSE.md)。

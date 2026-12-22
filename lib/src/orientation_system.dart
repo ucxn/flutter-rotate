@@ -19,7 +19,7 @@ Future<void>? _setPreferredOrientations(
   if (_lastOrientationRequest == key) return null;
   _lastOrientationRequest = key;
   final fut = SystemChrome.setPreferredOrientations(orientations);
-  if (iosMask != 0 && Platform.isIOS) {
+  if (iosMask != 0) {
     return fut.then((_) => OrientationPlatform.setIosOrientationMask(iosMask));
   }
   return fut;
@@ -94,23 +94,20 @@ Future<void>? lockedMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.locked);
   }
-  if (Platform.isIOS) {
-    return OrientationPlatform.currentOrientationBit().then((bit) {
-      switch (bit) {
-        case OrientationMask.portraitDown:
-          return portraitDownMode();
-        case OrientationMask.landscapeLeft:
-          return landscapeLeftMode();
-        case OrientationMask.landscapeRight:
-          return landscapeRightMode();
-        case OrientationMask.portraitUp:
-          return portraitUpMode();
-        default:
-          return null;
-      }
-    });
-  }
-  return null;
+  return OrientationPlatform.currentOrientationBit().then((bit) {
+    switch (bit) {
+      case OrientationMask.portraitDown:
+        return portraitDownMode();
+      case OrientationMask.landscapeLeft:
+        return landscapeLeftMode();
+      case OrientationMask.landscapeRight:
+        return landscapeRightMode();
+      case OrientationMask.portraitUp:
+        return portraitUpMode();
+      default:
+        return null;
+    }
+  });
 }
 
 Future<void>? androidRequestedOrientationMode(int request) {
@@ -122,68 +119,68 @@ Future<void>? applyAutoOrientationMask(
   int mask, {
   required bool ignoreSystemLock,
 }) {
-  if (!Platform.isAndroid) {
-    return _setPreferredOrientations(
-      (ignoreSystemLock ? 0x120 : 32) | mask,
-      <DeviceOrientation>[
-        if (mask & OrientationMask.portraitUp != 0) .portraitUp,
-        if (mask & OrientationMask.portraitDown != 0) .portraitDown,
-        if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
-        if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
-      ],
-      iosMask: ignoreSystemLock ? (0x100 | mask) : mask,
-    );
-  }
+  if (Platform.isAndroid) {
+    if (ignoreSystemLock) {
+      final request = switch (mask) {
+        OrientationMask.all => AndroidRequestedOrientation.fullSensor,
+        OrientationMask.portrait => AndroidRequestedOrientation.sensorPortrait,
+        OrientationMask.landscape => AndroidRequestedOrientation.sensorLandscape,
+        13 => AndroidRequestedOrientation.sensor,
+        OrientationMask.portraitUp => AndroidRequestedOrientation.portrait,
+        OrientationMask.portraitDown =>
+          AndroidRequestedOrientation.reversePortrait,
+        OrientationMask.landscapeLeft =>
+          AndroidRequestedOrientation.landscape,
+        OrientationMask.landscapeRight =>
+          AndroidRequestedOrientation.reverseLandscape,
+        _ => null,
+      };
+      return request == null
+          ? fullSensorMode()
+          : _setAndroidOrientation(request);
+    }
 
-  if (ignoreSystemLock) {
-    final request = switch (mask) {
-      OrientationMask.all => AndroidRequestedOrientation.fullSensor,
-      OrientationMask.portrait => AndroidRequestedOrientation.sensorPortrait,
-      OrientationMask.landscape => AndroidRequestedOrientation.sensorLandscape,
-      13 => AndroidRequestedOrientation.sensor,
-      OrientationMask.portraitUp => AndroidRequestedOrientation.portrait,
-      OrientationMask.portraitDown =>
-        AndroidRequestedOrientation.reversePortrait,
-      OrientationMask.landscapeLeft =>
-        AndroidRequestedOrientation.landscape,
-      OrientationMask.landscapeRight =>
-        AndroidRequestedOrientation.reverseLandscape,
+    final orientations = switch (mask) {
+      OrientationMask.portraitUp => const [DeviceOrientation.portraitUp],
+      OrientationMask.portraitDown => const [DeviceOrientation.portraitDown],
+      OrientationMask.landscapeLeft => const [DeviceOrientation.landscapeLeft],
+      OrientationMask.landscapeRight => const [DeviceOrientation.landscapeRight],
+      OrientationMask.portrait => const [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+        ],
+      OrientationMask.landscape => const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
+      13 => const [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
+      OrientationMask.all => const [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
       _ => null,
     };
-    return request == null
-        ? fullSensorMode()
-        : _setAndroidOrientation(request);
+    return orientations == null
+        ? followSystemMode()
+        : _setPreferredOrientations(64 | mask, orientations);
   }
 
-  final orientations = switch (mask) {
-    OrientationMask.portraitUp => const [DeviceOrientation.portraitUp],
-    OrientationMask.portraitDown => const [DeviceOrientation.portraitDown],
-    OrientationMask.landscapeLeft => const [DeviceOrientation.landscapeLeft],
-    OrientationMask.landscapeRight => const [DeviceOrientation.landscapeRight],
-    OrientationMask.portrait => const [
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ],
-    OrientationMask.landscape => const [
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ],
-    13 => const [
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ],
-    OrientationMask.all => const [
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ],
-    _ => null,
-  };
-  return orientations == null
-      ? followSystemMode()
-      : _setPreferredOrientations(64 | mask, orientations);
+  return _setPreferredOrientations(
+    (ignoreSystemLock ? 0x120 : 32) | mask,
+    <DeviceOrientation>[
+      if (mask & OrientationMask.portraitUp != 0) .portraitUp,
+      if (mask & OrientationMask.portraitDown != 0) .portraitDown,
+      if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
+      if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
+    ],
+    iosMask: ignoreSystemLock ? (0x100 | mask) : mask,
+  );
 }
 
 bool _showSystemBar = true;
@@ -249,27 +246,13 @@ Future<void> _applyNormalSystemBar({bool startup = false}) async {
     return;
   }
 
-  if (Platform.isIOS) {
-    await applyIosNormalSystemBars();
-    return;
-  }
-
-  await switch (_systemBarMask) {
-    1 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.bottom]),
-    2 => SystemChrome.setEnabledSystemUIMode(.manual, overlays: const [.top]),
-    3 => SystemChrome.setEnabledSystemUIMode(.immersiveSticky),
-    _ => SystemChrome.setEnabledSystemUIMode(.edgeToEdge),
-  };
+  await applyIosNormalSystemBars();
 }
 
 Future<void>? applyStartupSystemBar() => _applyNormalSystemBar(startup: true);
 
-Future<void>? applySystemBarPreferences() {
-  _systemBarMask =
-      (OrientationPref.hideStatusBar ? 1 : 0) |
-      (OrientationPref.hideNavBarMode != 0 ? 2 : 0);
-  return _showSystemBar ? _applyNormalSystemBar() : null;
-}
+Future<void>? applySystemBarPreferences() =>
+    _showSystemBar ? _applyNormalSystemBar() : null;
 
 Future<void>? setSystemBarMask(int mask) {
   if (_systemBarMask == mask) return null;
@@ -285,10 +268,7 @@ Future<void>? hideSystemBar() {
   if (Platform.isAndroid) {
     return SystemChrome.setEnabledSystemUIMode(.immersiveSticky);
   }
-  if (Platform.isIOS) {
-    return applyIosFullscreenSystemBars();
-  }
-  return SystemChrome.setEnabledSystemUIMode(.immersiveSticky);
+  return applyIosFullscreenSystemBars();
 }
 
 //退出全屏显示

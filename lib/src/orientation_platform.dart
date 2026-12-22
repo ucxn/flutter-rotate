@@ -40,7 +40,7 @@ abstract final class OrientationPlatform {
         'updateGravityConfig',
         GravitySensorConfig.payload(angleDegrees),
       );
-    } else if (Platform.isIOS) {
+    } else {
       _gravityAngle = angleDegrees;
       _channel.invokeMethod<void>('updateGravityConfig', angleDegrees);
     }
@@ -65,7 +65,6 @@ abstract final class OrientationPlatform {
 
   static Future<bool> systemAutoRotate() async {
     if (virtualLock) return false;
-    if (!Platform.isAndroid && !Platform.isIOS) return true;
     return await _channel.invokeMethod<bool>('systemAutoRotate') ?? true;
   }
 
@@ -89,7 +88,6 @@ abstract final class OrientationPlatform {
   }
 
   static Future<int?> currentOrientationBit() async {
-    if (!Platform.isAndroid && !Platform.isIOS) return null;
     return switch (await _channel.invokeMethod<int>('currentOrientation')) {
       AndroidRequestedOrientation.portrait => 1,
       AndroidRequestedOrientation.reversePortrait => 2,

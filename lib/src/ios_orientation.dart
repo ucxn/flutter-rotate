@@ -47,6 +47,7 @@ Future<void> applyIosBrotherRuntimeMode(BrotherRuntimeMode mode) async {
     case BrotherRuntimeMode.landscape:
       await landscapeLeftMode();
     case BrotherRuntimeMode.portrait:
+    case BrotherRuntimeMode.noSensor:
       await portraitUpMode();
     case BrotherRuntimeMode.reverseLandscape:
       await landscapeRightMode();

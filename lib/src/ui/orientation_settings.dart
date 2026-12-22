@@ -8,6 +8,7 @@ import 'package:brother_orientation/src/orientation_policy.dart';
 import 'package:brother_orientation/src/orientation_storage.dart';
 import 'package:brother_orientation/src/ui/gravity_sensor_settings.dart';
 import 'package:brother_orientation/src/ui/license_page.dart';
+import 'package:brother_orientation/src/ui/runtime_mode_picker.dart';
 import 'package:brother_orientation/src/ui/setting_widgets.dart';
 import 'package:brother_orientation/src/ui/system_bar_settings.dart';
 import 'package:flutter/material.dart';
@@ -612,23 +613,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     return BrotherDirectionAction.values;
   }
 
-  static const List<BrotherRuntimeMode> _iosBrotherRuntimeValues = [
-    BrotherRuntimeMode.inheritRequest,
-    BrotherRuntimeMode.unspecified,
-    BrotherRuntimeMode.portrait,
-    BrotherRuntimeMode.reversePortrait,
-    BrotherRuntimeMode.landscape,
-    BrotherRuntimeMode.reverseLandscape,
-    BrotherRuntimeMode.locked,
-    BrotherRuntimeMode.followSystemAllowed,
-    BrotherRuntimeMode.systemGate,
-    BrotherRuntimeMode.proposedSystem,
-    BrotherRuntimeMode.appGravity,
-  ];
-
-  List<BrotherRuntimeMode> get _brotherRuntimeValues =>
-      Platform.isIOS ? _iosBrotherRuntimeValues : BrotherRuntimeMode.values;
-
   String _brotherRuntimeLabel(BrotherRuntimeMode mode) =>
       _brotherPhase == BrotherOrientationPhase.app &&
           mode == BrotherRuntimeMode.appGravity
@@ -659,13 +643,16 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
 
   Future<void> _editBrotherRuntimeMode() async {
     final phase = _brotherPhaseConfig;
-    final res = await _pickEnum(
+    final res = await showRuntimeModePicker(
+      context,
       title: '运行期间的默认旋转（执行）方式',
-      value: phase.runtimeMode,
-      values: _brotherRuntimeValues,
+      value: phase.runtimeMode.index,
       label: _brotherRuntimeLabel,
     );
-    if (res != null) await _writeBrotherPhase(phase.copyWith(runtimeMode: res));
+    if (res == null) return;
+    await _writeBrotherPhase(
+      phase.copyWith(runtimeMode: BrotherRuntimeMode.values[res]),
+    );
   }
 
   Future<void> _editBrotherResumeRuntime(bool landscape) async {
@@ -673,17 +660,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     final current = landscape
         ? phase.resumeLandscapeRuntimeMode
         : phase.resumePortraitRuntimeMode;
-    final res = await showDialog<int>(
-      context: context,
-      builder: (context) => BrotherSelectDialog<int>(
-        title: landscape ? '从下级以横屏返回后的旋转方式' : '从下级以竖屏返回后的旋转方式',
-        value: current?.index ?? -1,
-        values: [
-          (-1, '沿用「运行期间的旋转方式」'),
-          for (final mode in _brotherRuntimeValues)
-            (mode.index, _brotherRuntimeLabel(mode)),
-        ],
-      ),
+    final res = await showRuntimeModePicker(
+      context,
+      title: landscape ? '从下级以横屏返回后的旋转方式' : '从下级以竖屏返回后的旋转方式',
+      value: current?.index ?? -1,
+      label: _brotherRuntimeLabel,
+      allowInherit: true,
     );
     if (res == null) return;
     await _writeBrotherPhase(
@@ -709,15 +691,16 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
 
   Future<void> _editBrotherRuntimeLatchMode() async {
     final phase = _brotherPhaseConfig;
-    final res = await _pickEnum(
+    final res = await showRuntimeModePicker(
+      context,
       title: '切换后的旋转方式',
-      value: phase.runtimeLatchMode,
-      values: _brotherRuntimeValues,
+      value: phase.runtimeLatchMode.index,
       label: _brotherRuntimeLabel,
     );
-    if (res != null) {
-      await _writeBrotherPhase(phase.copyWith(runtimeLatchMode: res));
-    }
+    if (res == null) return;
+    await _writeBrotherPhase(
+      phase.copyWith(runtimeLatchMode: BrotherRuntimeMode.values[res]),
+    );
   }
 
   Future<void> _editBrotherRuntimeActivation() async {
@@ -970,9 +953,9 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                     BrotherOrientationSignalMask.window,
                   ),
                   item(
-                    Platform.isIOS
-                        ? '系统建议方向（苹果底层事件通道，旋转锁定时也可用）'
-                        : '系统建议方向（Android 14 起，旋转锁定时也可用）',
+                    Platform.isAndroid
+                        ? '系统建议方向（Android 14 起，旋转锁定时也可用）'
+                        : '系统建议方向（苹果底层事件通道，旋转锁定时也可用）',
                     BrotherOrientationSignalMask.proposedSystem,
                   ),
                   item(
@@ -1552,7 +1535,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         '三个父子周期由上到下依次是：APP 普通页面、视频非全屏、视频全屏，共用同一套选项：'
         '进入时的方向、从下级返回时的方向、运行期间的旋转方式。'
         '系统无法原生实现的组合也按您的选择执行，不会被自动改写。'
-        '架构设定：哥哥科技，底层&数学：Chat模式GPT6，文案定版：Opus姐姐，安卓底层理解&知识：Gemini氩喵。',
+        '架构设定：哥哥科技，数学分析：Chat模式GPT6，文案定版：Opus姐姐，安卓底层理解&知识：Gemini氩喵，UI：Sonnet 5.6',
       ),
     ),
     Padding(
@@ -2267,7 +2250,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
               ListTile(
                 title: Text(
-                  Platform.isAndroid || !Platform.isIOS ? '底部导航栏' : '底部横条',
+                  Platform.isAndroid ? '底部导航栏' : '底部横条',
                 ),
                 trailing: Platform.isAndroid
                     ? SegmentedButton<int>(
@@ -2298,14 +2281,16 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                             2,
                         },
                         onSelectionChanged: (sel) async {
+                          final hideNav = OrientationPref.hideNavBar;
+                          final toggleNav = sel.contains(0) == hideNav;
                           await BrotherOrientationConfig.storage.put(
-                            sel.contains(0) == OrientationPref.hideNavBar
+                            toggleNav
                                 ? OrientationKeys.navBarMode
                                 : OrientationKeys.androidSystemBarsBehavior,
-                            sel.contains(0) == OrientationPref.hideNavBar
-                                ? (OrientationPref.hideNavBar ? 0 : 1)
+                            toggleNav
+                                ? (hideNav ? 0 : 1)
                                 : sel.contains(1) !=
-                                        (OrientationPref.hideNavBar &&
+                                        (hideNav &&
                                             OrientationPref
                                                     .androidSystemBarsBehavior ==
                                                 1)
@@ -2325,16 +2310,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                             EdgeInsets.symmetric(horizontal: 10),
                           ),
                         ),
-                        segments: [
-                          const ButtonSegment<int>(value: 0, label: Text('关')),
-                          ButtonSegment<int>(
-                            value: 1,
-                            label: Text(Platform.isIOS ? '淡出' : '常规'),
-                          ),
-                          ButtonSegment<int>(
-                            value: 2,
-                            label: Text(Platform.isIOS ? '防误触' : '沉浸'),
-                          ),
+                        segments: const [
+                          ButtonSegment<int>(value: 0, label: Text('关')),
+                          ButtonSegment<int>(value: 1, label: Text('淡出')),
+                          ButtonSegment<int>(value: 2, label: Text('防误触')),
                         ],
                         selected: {OrientationPref.hideNavBarMode},
                         onSelectionChanged: (sel) async {

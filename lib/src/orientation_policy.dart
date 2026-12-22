@@ -952,43 +952,69 @@ abstract final class OrientationPolicy {
         }
         return;
       default:
-        if (!Platform.isAndroid) {
+        if (Platform.isAndroid) {
+          final request = switch (phase.runtimeMode) {
+            BrotherRuntimeMode.unspecified =>
+              AndroidRequestedOrientation.unspecified,
+            BrotherRuntimeMode.landscape => AndroidRequestedOrientation.landscape,
+            BrotherRuntimeMode.portrait => AndroidRequestedOrientation.portrait,
+            BrotherRuntimeMode.user => AndroidRequestedOrientation.user,
+            BrotherRuntimeMode.behind => AndroidRequestedOrientation.behind,
+            BrotherRuntimeMode.sensor => AndroidRequestedOrientation.sensor,
+            BrotherRuntimeMode.noSensor => AndroidRequestedOrientation.noSensor,
+            BrotherRuntimeMode.sensorLandscape =>
+              AndroidRequestedOrientation.sensorLandscape,
+            BrotherRuntimeMode.sensorPortrait =>
+              AndroidRequestedOrientation.sensorPortrait,
+            BrotherRuntimeMode.reverseLandscape =>
+              AndroidRequestedOrientation.reverseLandscape,
+            BrotherRuntimeMode.reversePortrait =>
+              AndroidRequestedOrientation.reversePortrait,
+            BrotherRuntimeMode.fullSensor =>
+              AndroidRequestedOrientation.fullSensor,
+            BrotherRuntimeMode.userLandscape =>
+              AndroidRequestedOrientation.userLandscape,
+            BrotherRuntimeMode.userPortrait =>
+              AndroidRequestedOrientation.userPortrait,
+            BrotherRuntimeMode.fullUser => AndroidRequestedOrientation.fullUser,
+            BrotherRuntimeMode.locked => AndroidRequestedOrientation.locked,
+            BrotherRuntimeMode.inheritRequest ||
+            BrotherRuntimeMode.followSystemAllowed ||
+            BrotherRuntimeMode.alwaysAutoAllowed ||
+            BrotherRuntimeMode.systemGate ||
+            BrotherRuntimeMode.appGravity ||
+            BrotherRuntimeMode.proposedSystem => null,
+          };
+          if (request != null) await androidRequestedOrientationMode(request);
+          return;
+        }
+        // iOS 没有对应原语的现成请求：按“方向范围 + 是否尊重旋转锁”翻译。
+        final auto = switch (phase.runtimeMode) {
+          BrotherRuntimeMode.user => (13, false),
+          BrotherRuntimeMode.userLandscape => (OrientationMask.landscape, false),
+          BrotherRuntimeMode.userPortrait => (OrientationMask.portrait, false),
+          BrotherRuntimeMode.fullUser => (OrientationMask.all, false),
+          BrotherRuntimeMode.sensor => (13, true),
+          BrotherRuntimeMode.sensorLandscape => (OrientationMask.landscape, true),
+          BrotherRuntimeMode.sensorPortrait => (OrientationMask.portrait, true),
+          BrotherRuntimeMode.fullSensor => (OrientationMask.all, true),
+          _ => null,
+        };
+        if (auto == null) {
           await applyIosBrotherRuntimeMode(phase.runtimeMode);
           return;
         }
-        final request = switch (phase.runtimeMode) {
-          BrotherRuntimeMode.unspecified =>
-            AndroidRequestedOrientation.unspecified,
-          BrotherRuntimeMode.landscape => AndroidRequestedOrientation.landscape,
-          BrotherRuntimeMode.portrait => AndroidRequestedOrientation.portrait,
-          BrotherRuntimeMode.user => AndroidRequestedOrientation.user,
-          BrotherRuntimeMode.behind => AndroidRequestedOrientation.behind,
-          BrotherRuntimeMode.sensor => AndroidRequestedOrientation.sensor,
-          BrotherRuntimeMode.noSensor => AndroidRequestedOrientation.noSensor,
-          BrotherRuntimeMode.sensorLandscape =>
-            AndroidRequestedOrientation.sensorLandscape,
-          BrotherRuntimeMode.sensorPortrait =>
-            AndroidRequestedOrientation.sensorPortrait,
-          BrotherRuntimeMode.reverseLandscape =>
-            AndroidRequestedOrientation.reverseLandscape,
-          BrotherRuntimeMode.reversePortrait =>
-            AndroidRequestedOrientation.reversePortrait,
-          BrotherRuntimeMode.fullSensor =>
-            AndroidRequestedOrientation.fullSensor,
-          BrotherRuntimeMode.userLandscape =>
-            AndroidRequestedOrientation.userLandscape,
-          BrotherRuntimeMode.userPortrait =>
-            AndroidRequestedOrientation.userPortrait,
-          BrotherRuntimeMode.fullUser => AndroidRequestedOrientation.fullUser,
-          BrotherRuntimeMode.locked => AndroidRequestedOrientation.locked,
-          BrotherRuntimeMode.inheritRequest ||
-          BrotherRuntimeMode.followSystemAllowed ||
-          BrotherRuntimeMode.alwaysAutoAllowed ||
-          BrotherRuntimeMode.systemGate ||
-          BrotherRuntimeMode.appGravity ||
-          BrotherRuntimeMode.proposedSystem => null,
-        };
-        if (request != null) await androidRequestedOrientationMode(request);
+        final (range, ignoreSystemLock) = auto;
+        final mask = range & allowedMask;
+        if (mask == 0) {
+          await lockedMode();
+          return;
+        }
+        await applySystemPolicy(
+          ignoreSystemLock: ignoreSystemLock,
+          allowedMask: mask,
+          filterEnabled: mask != OrientationMask.all,
+        );
     }
   }
 

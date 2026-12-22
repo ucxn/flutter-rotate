@@ -1,4 +1,4 @@
-# 哥哥软件（插件/组件库）许可证 · 屏幕方向旋转策略 · Deed
+# 哥哥软件（插件/组件库）许可证 · 屏幕方向旋转策略 · Deed ![BR-PBY 1.0](https://img.shields.io/badge/显著署名-哥哥科技-0284C7?labelColor=222222&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBvbHlnb24gcG9pbnRzPSIxMiwyIDIxLDkgMTcuNSwyMSA2LjUsMjEgMyw5IiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuMiIvPjxwb2x5Z29uIHBvaW50cz0iMTIsMiAyMSw5IDEyLDEyLjUiIGZpbGw9IiNmZmZmZmYiLz48cG9seWdvbiBwb2ludHM9IjEyLDIgMyw5IDEyLDEyLjUiIGZpbGw9IiNiYWU2ZmQiLz48cG9seWdvbiBwb2ludHM9IjEyLDEyLjUgMjEsOSAxNy41LDIxIiBmaWxsPSIjN2RkM2ZjIi8%2BPHBvbHlnb24gcG9pbnRzPSIxMiwxMi41IDE3LjUsMjEgNi41LDIxIiBmaWxsPSIjZTBmMmZlIi8%2BPHBvbHlnb24gcG9pbnRzPSIxMiwxMi41IDMsOSA2LjUsMjEiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44MiIvPjwvc3ZnPg%3D%3D)
 
 Required Notice: Copyright © 2026 哥哥科技<br>
 Required Notice: https://github.com/ucxn/flutter-rotate<br>
@@ -14,7 +14,7 @@ Motto: 爱哥哥，也有个可爱的弟弟。
 
 > **您可以自由地**：免费下载、阅读、学习、保留署名使用、分享官方仓库链接（甚至在部分授权路径下用于商业用途），以及在遵守本协议的前提下修改、移植或集成至更大作品。<br>
 > **惟须遵守的绝对先决条件**：持续、完整地履行本文件所载 **《哥哥科技显著署名条款》**。
----
+
 ## 一、授权结构与可选路径
 
 所有的许可证均不以名称或简写定义，请勿自行推断；实际权利、义务及授权范围，以本仓库随软件发布的本文件及所链协议正文为准。
