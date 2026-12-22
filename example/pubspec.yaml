@@ -1,0 +1,16 @@
+name: brother_orientation_example
+description: 哥哥科技旋转引擎的最小示例。
+publish_to: "none"
+version: 1.0.0
+
+environment:
+  sdk: ">=3.13.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  brother_orientation:
+    path: ../
+
+flutter:
+  uses-material-design: true

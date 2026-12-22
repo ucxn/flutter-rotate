@@ -1,6 +1,7 @@
 group = "org.BroTech.gege.brother_orientation"
-version = "0.1.0"
+version = "1.0.0"
 
+// 下面的版本号只在单独构建本插件时使用；接入 Flutter 应用后以宿主工程的版本为准。
 buildscript {
     ext.kotlin_version = "2.1.0"
     repositories {

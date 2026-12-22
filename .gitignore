@@ -3,3 +3,10 @@ build/
 .packages
 .flutter-plugins
 .flutter-plugins-dependencies
+pubspec.lock
+# 示例工程的平台目录现场生成
+example/android/
+example/ios/
+example/test/
+example/.metadata
+example/analysis_options.yaml
