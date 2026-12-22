@@ -7,14 +7,14 @@ issue_tracker: https://github.com/ucxn/flutter-rotate/issues
 # Up to 5 topics: lowercase letters, digits and hyphens only
 topics:
   - screen-orientation
+  - orientation
+  - rotation
   - sensors
   - video-player
   - settings-ui
-# Distributed as a Git dependency, not published to pub.dev
-publish_to: "none"
 
 environment:
-  sdk: ">=3.13.0"
+  sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.24.0"
 
 dependencies:
