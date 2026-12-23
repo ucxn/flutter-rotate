@@ -1,4 +1,5 @@
-import 'package:brother_orientation/src/orientation_storage.dart';
+// ignore_for_file: deprecated_member_use
+import 'package:bro_rotate/src/orientation_storage.dart';
 import 'package:flutter/material.dart';
 
 class BrotherSelectDialog<T> extends StatelessWidget {

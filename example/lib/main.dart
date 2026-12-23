@@ -1,4 +1,5 @@
-import 'package:brother_orientation/brother_orientation.dart';
+// ignore_for_file: deprecated_member_use
+import 'package:bro_rotate/bro_rotate.dart';
 import 'package:flutter/material.dart';
 
 // 不传 storage：配置只存在内存里，示例够用。

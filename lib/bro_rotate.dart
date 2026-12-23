@@ -1,3 +1,6 @@
+/// Orthogonal screen orientation engine, gravity sensor monitor, system bar controller, and settings UI for Flutter.
+library;
+
 export 'src/bed_overlay.dart';
 export 'src/fullscreen_mode.dart';
 export 'src/gravity_sensor_config.dart';

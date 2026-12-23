@@ -1,4 +1,4 @@
-import 'package:brother_orientation/src/orientation_mode.dart';
+import 'package:bro_rotate/src/orientation_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,4 +1,4 @@
-import 'package:brother_orientation/src/orientation_storage.dart';
+import 'package:bro_rotate/src/orientation_storage.dart';
 
 /// 全局共用的 Android 重力传感器底层参数；仅在订阅重力或打开设置页时按需读取。
 /// 所有字段在设置页保存时换算为原生层最终单位直接落盘，启动与载入内存时零换算：

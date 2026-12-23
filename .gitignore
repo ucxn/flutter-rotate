@@ -10,3 +10,10 @@ example/ios/
 example/test/
 example/.metadata
 example/analysis_options.yaml
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# pub.dev 本地发布专用
+/CHANGELOG.md

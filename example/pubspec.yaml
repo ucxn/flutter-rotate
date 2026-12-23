@@ -1,16 +1,16 @@
-name: brother_orientation_example
+name: bro_rotate_example
 description: 哥哥科技旋转引擎的最小示例。
 publish_to: "none"
 version: 1.0.0
 
 environment:
-  sdk: ">=3.13.0"
-  flutter: ">=3.47.0"
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.41.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  brother_orientation:
+  bro_rotate:
     path: ../
 
 flutter:

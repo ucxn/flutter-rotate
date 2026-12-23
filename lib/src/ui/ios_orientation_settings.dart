@@ -1,4 +1,5 @@
-import 'package:brother_orientation/src/ios_orientation.dart';
+// ignore_for_file: deprecated_member_use
+import 'package:bro_rotate/src/ios_orientation.dart';
 import 'package:flutter/material.dart';
 
 List<Widget> buildIosSystemBarItems({
@@ -9,7 +10,8 @@ List<Widget> buildIosSystemBarItems({
     required String key,
     required int current,
     required List<(int, String)> options,
-  }) pickInt,
+  })
+  pickInt,
   required String Function(List<(int, String)> options, int value) labelOf,
 }) {
   const anims = <(int, String)>[
@@ -18,11 +20,7 @@ List<Widget> buildIosSystemBarItems({
     (2, '淡入淡出'),
     (3, '上下滑出'),
   ];
-  const styles = <(int, String)>[
-    (0, '跟随系统深浅色'),
-    (1, '强制白色文字'),
-    (2, '强制黑色文字'),
-  ];
+  const styles = <(int, String)>[(0, '跟随系统深浅色'), (1, '强制白色文字'), (2, '强制黑色文字')];
   const homeAutoHide = <(int, String)>[
     (0, '跟随底部胶囊开关'),
     (1, '强制常显（关闭自动淡出）'),
@@ -133,7 +131,9 @@ List<Widget> buildIosSystemBarItems({
     ),
     ListTile(
       title: const Text('屏幕四边系统手势防误触'),
-      subtitle: Text(deferEdgesLabel(IosOrientationPref.deferSystemGesturesMask)),
+      subtitle: Text(
+        deferEdgesLabel(IosOrientationPref.deferSystemGesturesMask),
+      ),
       trailing: const Icon(Icons.chevron_right),
       onTap: editDeferEdges,
     ),

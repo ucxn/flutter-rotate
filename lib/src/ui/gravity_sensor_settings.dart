@@ -1,8 +1,9 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
 
-import 'package:brother_orientation/src/gravity_sensor_config.dart';
-import 'package:brother_orientation/src/orientation_platform.dart';
-import 'package:brother_orientation/src/ui/setting_widgets.dart';
+import 'package:bro_rotate/src/gravity_sensor_config.dart';
+import 'package:bro_rotate/src/orientation_platform.dart';
+import 'package:bro_rotate/src/ui/setting_widgets.dart';
 import 'package:flutter/material.dart';
 
 const _degToRad = math.pi / 180.0;
@@ -83,7 +84,9 @@ class _GravityNumberDialogState extends State<_GravityNumberDialog> {
     super.initState();
     _value = widget.value;
     _controller = TextEditingController(
-      text: widget.integer ? widget.value.round().toString() : _fmt(widget.value),
+      text: widget.integer
+          ? widget.value.round().toString()
+          : _fmt(widget.value),
     );
   }
 
@@ -119,9 +122,12 @@ class _GravityNumberDialogState extends State<_GravityNumberDialog> {
             min: widget.sliderMin,
             max: widget.sliderMax,
             divisions: widget.divisions,
-            label: '${sliderVal.toStringAsFixed(widget.sliderDecimals)}${widget.suffix}',
+            label:
+                '${sliderVal.toStringAsFixed(widget.sliderDecimals)}${widget.suffix}',
             onChanged: (v) {
-              final rounded = double.parse(v.toStringAsFixed(widget.sliderDecimals));
+              final rounded = double.parse(
+                v.toStringAsFixed(widget.sliderDecimals),
+              );
               setState(() {
                 _value = rounded;
                 _controller.text = widget.integer
@@ -219,20 +225,26 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final c = GravitySensorConfig.raw;
-    final flatHystDeg = c[GravitySensorConfig.flatHystRad].toDouble() * _radToDeg;
+    final flatHystDeg =
+        c[GravitySensorConfig.flatHystRad].toDouble() * _radToDeg;
     final flatMode = c[GravitySensorConfig.flatMode].toInt();
-    final flatStepDeg = c[GravitySensorConfig.flatStepRad].toDouble() * _radToDeg;
+    final flatStepDeg =
+        c[GravitySensorConfig.flatStepRad].toDouble() * _radToDeg;
     final pauseBg = c[GravitySensorConfig.pauseInBackground].toInt() != 0;
     final accelMs = c[GravitySensorConfig.accelPeriodUs].toDouble() * 0.001;
     final gameMs = c[GravitySensorConfig.gameRotPeriodUs].toDouble() * 0.001;
     final minAccel2 = c[GravitySensorConfig.minTotalAccel2].toDouble();
-    final minAccel = minAccel2 < 0 ? -math.sqrt(-minAccel2) : math.sqrt(minAccel2);
+    final minAccel = minAccel2 < 0
+        ? -math.sqrt(-minAccel2)
+        : math.sqrt(minAccel2);
     final minYaw2 = c[GravitySensorConfig.minYawProj2].toDouble();
-    final minYawDeg = (minYaw2 < 0
+    final minYawDeg =
+        (minYaw2 < 0
             ? -math.asin(math.sqrt(-minYaw2).clamp(0.0, 1.0))
             : math.asin(math.sqrt(minYaw2).clamp(0.0, 1.0))) *
         _radToDeg;
-    final confirmMs = c[GravitySensorConfig.confirmDurationNs].toDouble() * 1e-6;
+    final confirmMs =
+        c[GravitySensorConfig.confirmDurationNs].toDouble() * 1e-6;
     final batchMs = c[GravitySensorConfig.batchLatencyUs].toDouble() * 0.001;
     final maxSwingDegPerSec =
         c[GravitySensorConfig.maxSwingRadPerNs].toDouble() * 1e9 * _radToDeg;
@@ -282,7 +294,9 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
               () => _editNumber(
                 index: GravitySensorConfig.tanSector,
                 title: '倾斜四方向捕获半角',
-                current: math.atan(c[GravitySensorConfig.tanSector].toDouble()) * _radToDeg,
+                current:
+                    math.atan(c[GravitySensorConfig.tanSector].toDouble()) *
+                    _radToDeg,
                 min: 5,
                 max: 44,
                 divisions: 39,
@@ -325,9 +339,12 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
             ),
             SwitchListTile(
               title: const Text('切后台自动暂停重力监听'),
-              subtitle: const Text('在 Activity onStop 注销、onStart 恢复，避免后台挂音频服务时传感器常开；不影响分屏与画中画'),
+              subtitle: const Text(
+                '在 Activity onStop 注销、onStart 恢复，避免后台挂音频服务时传感器常开；不影响分屏与画中画',
+              ),
               value: pauseBg,
-              onChanged: (v) => _save(GravitySensorConfig.pauseInBackground, v ? 1 : 0),
+              onChanged: (v) =>
+                  _save(GravitySensorConfig.pauseInBackground, v ? 1 : 0),
             ),
             _tile(
               '加速度计采样间隔',

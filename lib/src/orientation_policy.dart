@@ -2,15 +2,16 @@ import 'dart:async' show StreamSubscription, Timer;
 import 'dart:io' show Platform;
 import 'dart:ui' show AppLifecycleState, Brightness;
 
-import 'package:brother_orientation/src/bed_overlay.dart';
-import 'package:brother_orientation/src/fullscreen_mode.dart';
-import 'package:brother_orientation/src/ios_orientation.dart';
-import 'package:brother_orientation/src/orientation_mode.dart';
-import 'package:brother_orientation/src/orientation_platform.dart';
-import 'package:brother_orientation/src/orientation_storage.dart';
-import 'package:brother_orientation/src/orientation_system.dart';
+import 'package:bro_rotate/src/bed_overlay.dart';
+import 'package:bro_rotate/src/fullscreen_mode.dart';
+import 'package:bro_rotate/src/ios_orientation.dart';
+import 'package:bro_rotate/src/orientation_mode.dart';
+import 'package:bro_rotate/src/orientation_platform.dart';
+import 'package:bro_rotate/src/orientation_storage.dart';
+import 'package:bro_rotate/src/orientation_system.dart';
 import 'package:flutter/services.dart' show DeviceOrientation;
-import 'package:flutter/widgets.dart' show WidgetsBinding, WidgetsBindingObserver;
+import 'package:flutter/widgets.dart'
+    show WidgetsBinding, WidgetsBindingObserver;
 
 final class OrientationPlan {
   const OrientationPlan({
@@ -36,7 +37,7 @@ final class OrientationPlan {
     required this.finalDirectionMask,
     required this.systemAutoRotate,
   });
-// 哥哥科技 版权所有 爱哥哥，也有个可爱的弟弟； https://github.com/ucxn/Bili.Libre.Speed
+  // 哥哥科技 版权所有 爱哥哥，也有个可爱的弟弟； https://github.com/ucxn/Bili.Libre.Speed
   final AppInitialOrientation appInitial;
   final AppRotationMode appRotation;
   final WindowedPlayerRotationMode windowedRotation;
@@ -64,8 +65,7 @@ final class OrientationPlan {
       ? OrientationMask.all
       : finalDirectionMask;
 
-  bool get gravityAllowed =>
-      !gravityFollowSystemLock || systemAutoRotate;
+  bool get gravityAllowed => !gravityFollowSystemLock || systemAutoRotate;
 
   bool sourceUsesGravity(OrientationTriggerSource source) =>
       source != OrientationTriggerSource.system;
@@ -96,7 +96,6 @@ final class OrientationPlan {
 
   int filterMask(int mask) => mask & effectiveFinalMask;
 }
-
 
 final class BrotherOrientationPlan {
   const BrotherOrientationPlan({
@@ -354,8 +353,9 @@ abstract final class OrientationPolicy {
   static BrotherOrientationPlan get brotherPlan => _brotherPlan;
   static bool get isBrotherTech => _brotherEnabled;
   static int get manualExitVetoUnlockMask => _manualExitVetoUnlockMask;
-  static int get finalDirectionMask =>
-      isBrotherTech ? _brotherPlan.finalDirectionMask : _plan.finalDirectionMask;
+  static int get finalDirectionMask => isBrotherTech
+      ? _brotherPlan.finalDirectionMask
+      : _plan.finalDirectionMask;
   static int get effectiveFinalMask =>
       finalDirectionMask == 0 || finalDirectionMask == OrientationMask.all
       ? OrientationMask.all
@@ -397,8 +397,8 @@ abstract final class OrientationPolicy {
 
   static EntryOrientationPolicy _simpleEntry(FullScreenMode mode) =>
       switch (mode) {
-        FullScreenMode.none || FullScreenMode.gravity =>
-          EntryOrientationPolicy.keepCurrent,
+        FullScreenMode.none ||
+        FullScreenMode.gravity => EntryOrientationPolicy.keepCurrent,
         FullScreenMode.vertical => EntryOrientationPolicy.portrait,
         FullScreenMode.horizontal => EntryOrientationPolicy.landscape,
         FullScreenMode.auto => EntryOrientationPolicy.video,
@@ -435,7 +435,9 @@ abstract final class OrientationPolicy {
     final windowedRotation = advanced
         ? OrientationPref.advancedWindowedPlayerRotationMode
         : OrientationPref.windowedPlayerRotationMode;
-    final simpleEntry = advanced ? null : _simpleEntry(OrientationPref.fullScreenMode);
+    final simpleEntry = advanced
+        ? null
+        : _simpleEntry(OrientationPref.fullScreenMode);
     final rawFullScreenRotationSource = advanced
         ? OrientationPref.advancedFullScreenRotationSource
         : OrientationPref.fullScreenRotationSource;
@@ -465,8 +467,9 @@ abstract final class OrientationPolicy {
         (advanced
             ? OrientationPref.advancedGravityFollowSystemLock
             : OrientationPref.gravityFollowSystemLock);
-    final simpleTrigger =
-        advanced ? null : OrientationPref.orientationFullscreenTrigger;
+    final simpleTrigger = advanced
+        ? null
+        : OrientationPref.orientationFullscreenTrigger;
     final triggerEnter = advanced
         ? OrientationPref.advancedLandscapeEnter
         : simpleTrigger == OrientationFullscreenTrigger.landscapeEnter ||
@@ -524,18 +527,18 @@ abstract final class OrientationPolicy {
       finalDirectionMask: OrientationPref.finalDirectionMask,
       systemAutoRotate:
           gravityFollowSystemLock &&
-                  (triggerEnter &&
-                          enterTriggerSource != OrientationTriggerSource.system ||
-                      triggerExit &&
-                          autoExitCauses != 0 &&
-                          exitTriggerSource != OrientationTriggerSource.system ||
-                      fullScreenRotationSource ==
-                              FullScreenRotationSource.appGravity &&
-                          fullScreenAllowed !=
-                              FullScreenAllowedOrientation.entryExact) &&
-                  (Platform.isAndroid || Platform.isIOS)
-              ? await OrientationPlatform.systemAutoRotate()
-              : true,
+              (triggerEnter &&
+                      enterTriggerSource != OrientationTriggerSource.system ||
+                  triggerExit &&
+                      autoExitCauses != 0 &&
+                      exitTriggerSource != OrientationTriggerSource.system ||
+                  fullScreenRotationSource ==
+                          FullScreenRotationSource.appGravity &&
+                      fullScreenAllowed !=
+                          FullScreenAllowedOrientation.entryExact) &&
+              (Platform.isAndroid || Platform.isIOS)
+          ? await OrientationPlatform.systemAutoRotate()
+          : true,
     );
     _finalGuard.update();
   }
@@ -543,8 +546,8 @@ abstract final class OrientationPolicy {
   static Future<void> _compileBrotherTech() async {
     BrotherPhaseConfig resolvePhase(BrotherPhaseConfig base) =>
         OrientationPlatform.virtualLock
-            ? base.copyWith(gravityFollowSystemLock: true)
-            : base;
+        ? base.copyWith(gravityFollowSystemLock: true)
+        : base;
 
     final app = resolvePhase(OrientationPref.brotherAppPhase);
     final windowed = resolvePhase(OrientationPref.brotherWindowedPhase);
@@ -576,55 +579,62 @@ abstract final class OrientationPolicy {
         : 0;
     final systemAutoRotate =
         (usesDelayedFollowSystem(windowed) ||
-                usesDelayedFollowSystem(fullscreen) ||
-                (usesProposed(app, appPhase: true) &&
-                    app.gravityFollowSystemLock) ||
-                (usesProposed(windowed, appPhase: false) &&
-                    windowed.gravityFollowSystemLock) ||
-                (usesProposed(fullscreen, appPhase: false) &&
-                    fullscreen.gravityFollowSystemLock) ||
-                ((usesGravity(windowed, appPhase: false) ||
-                        usesGravity(fullscreen, appPhase: false) ||
-                        enterTargetMask != 0 &&
-                            OrientationPref.brotherEnterSignalMask &
-                                    BrotherOrientationSignalMask.appGravity !=
-                                0 ||
-                        exitTargetMask != 0 &&
-                            OrientationPref.brotherExitSignalMask &
-                                    BrotherOrientationSignalMask.appGravity !=
-                                0 ||
-                        exitTargetMask != 0 &&
-                            OrientationPref.brotherManualExitConfirmations > 0 &&
-                            OrientationPref.brotherManualExitSignalMask &
-                                    BrotherOrientationSignalMask.appGravity !=
-                                0) &&
-                    (windowed.gravityFollowSystemLock ||
-                        fullscreen.gravityFollowSystemLock)))
-            ? await OrientationPlatform.systemAutoRotate()
-            : true;
+            usesDelayedFollowSystem(fullscreen) ||
+            (usesProposed(app, appPhase: true) &&
+                app.gravityFollowSystemLock) ||
+            (usesProposed(windowed, appPhase: false) &&
+                windowed.gravityFollowSystemLock) ||
+            (usesProposed(fullscreen, appPhase: false) &&
+                fullscreen.gravityFollowSystemLock) ||
+            ((usesGravity(windowed, appPhase: false) ||
+                    usesGravity(fullscreen, appPhase: false) ||
+                    enterTargetMask != 0 &&
+                        OrientationPref.brotherEnterSignalMask &
+                                BrotherOrientationSignalMask.appGravity !=
+                            0 ||
+                    exitTargetMask != 0 &&
+                        OrientationPref.brotherExitSignalMask &
+                                BrotherOrientationSignalMask.appGravity !=
+                            0 ||
+                    exitTargetMask != 0 &&
+                        OrientationPref.brotherManualExitConfirmations > 0 &&
+                        OrientationPref.brotherManualExitSignalMask &
+                                BrotherOrientationSignalMask.appGravity !=
+                            0) &&
+                (windowed.gravityFollowSystemLock ||
+                    fullscreen.gravityFollowSystemLock)))
+        ? await OrientationPlatform.systemAutoRotate()
+        : true;
 
     _brotherPlan = BrotherOrientationPlan(
       app: app,
       windowed: windowed,
       fullscreen: fullscreen,
-      fullscreenEnterOverrideMask: OrientationPref.brotherFullscreenEnterOverrideMask,
+      fullscreenEnterOverrideMask:
+          OrientationPref.brotherFullscreenEnterOverrideMask,
       fullscreenManualEnter: OrientationPref.brotherFullscreenManualEnter,
       fullscreenPlaybackEnter: OrientationPref.brotherFullscreenPlaybackEnter,
-      fullscreenOrientationEnter: OrientationPref.brotherFullscreenOrientationEnter,
-      windowedResumeOverrideMask: OrientationPref.brotherWindowedResumeOverrideMask,
+      fullscreenOrientationEnter:
+          OrientationPref.brotherFullscreenOrientationEnter,
+      windowedResumeOverrideMask:
+          OrientationPref.brotherWindowedResumeOverrideMask,
       windowedManualResume: OrientationPref.brotherWindowedManualResume,
       windowedPlaybackResume: OrientationPref.brotherWindowedPlaybackResume,
-      windowedOrientationResume: OrientationPref.brotherWindowedOrientationResume,
+      windowedOrientationResume:
+          OrientationPref.brotherWindowedOrientationResume,
       enterTargetMask: enterTargetMask,
       exitTargetMask: exitTargetMask,
-      enterSignalMask: OrientationPref.brotherEnterSignalMask &
+      enterSignalMask:
+          OrientationPref.brotherEnterSignalMask &
           BrotherOrientationSignalMask.all,
       enterSignalRequired: OrientationPref.brotherEnterSignalRequired,
       exitSignalMask:
-          OrientationPref.brotherExitSignalMask & BrotherOrientationSignalMask.all,
+          OrientationPref.brotherExitSignalMask &
+          BrotherOrientationSignalMask.all,
       exitSignalRequired: OrientationPref.brotherExitSignalRequired,
       manualExitSignalMask:
-          OrientationPref.brotherManualExitSignalMask & BrotherOrientationSignalMask.all,
+          OrientationPref.brotherManualExitSignalMask &
+          BrotherOrientationSignalMask.all,
       manualExitSignalRequired: OrientationPref.brotherManualExitSignalRequired,
       autoExitCauses: OrientationPref.brotherAutoExitCauses,
       manualExitConfirmations: OrientationPref.brotherManualExitConfirmations,
@@ -634,12 +644,13 @@ abstract final class OrientationPolicy {
     );
   }
 
-  static int orientationBit(DeviceOrientation orientation) => switch (orientation) {
-    DeviceOrientation.portraitUp => OrientationMask.portraitUp,
-    DeviceOrientation.portraitDown => OrientationMask.portraitDown,
-    DeviceOrientation.landscapeLeft => OrientationMask.landscapeLeft,
-    DeviceOrientation.landscapeRight => OrientationMask.landscapeRight,
-  };
+  static int orientationBit(DeviceOrientation orientation) =>
+      switch (orientation) {
+        DeviceOrientation.portraitUp => OrientationMask.portraitUp,
+        DeviceOrientation.portraitDown => OrientationMask.portraitDown,
+        DeviceOrientation.landscapeLeft => OrientationMask.landscapeLeft,
+        DeviceOrientation.landscapeRight => OrientationMask.landscapeRight,
+      };
 
   static Future<void> applyStartup() async {
     if (isBrotherTech) {
@@ -748,15 +759,13 @@ abstract final class OrientationPolicy {
   }) async {
     return (switch (phase.allowedBasis) {
           BrotherAllowedBasis.fixed => phase.allowedMask,
-          BrotherAllowedBasis.entryAxis => switch (
-              entryDirectionBit ??
-                  await OrientationPlatform.currentOrientationBit() ??
-                  _currentWindowAxisBit()
-            ) {
-              final bit when bit & OrientationMask.landscape != 0 =>
-                OrientationMask.landscape,
-              _ => OrientationMask.portrait,
-            },
+          BrotherAllowedBasis.entryAxis => switch (entryDirectionBit ??
+              await OrientationPlatform.currentOrientationBit() ??
+              _currentWindowAxisBit()) {
+            final bit when bit & OrientationMask.landscape != 0 =>
+              OrientationMask.landscape,
+            _ => OrientationMask.portrait,
+          },
           BrotherAllowedBasis.entryExact =>
             entryDirectionBit ??
                 await OrientationPlatform.currentOrientationBit() ??
@@ -783,11 +792,12 @@ abstract final class OrientationPolicy {
       BrotherDirectionAction.startupDirection => _startupDirectionBit,
       BrotherDirectionAction.startupLogicalDirection =>
         _startupLogicalDirectionBit,
-      BrotherDirectionAction.video => videoVertical == null
-          ? 0
-          : (videoVertical
-                ? OrientationMask.portrait
-                : OrientationMask.landscape),
+      BrotherDirectionAction.video =>
+        videoVertical == null
+            ? 0
+            : (videoVertical
+                  ? OrientationMask.portrait
+                  : OrientationMask.landscape),
       BrotherDirectionAction.ratio =>
         videoVertical == null || screenRatio == null
             ? 0
@@ -800,9 +810,8 @@ abstract final class OrientationPolicy {
       BrotherDirectionAction.portraitDown => OrientationMask.portraitDown,
       BrotherDirectionAction.landscapeLeft => OrientationMask.landscapeLeft,
       BrotherDirectionAction.landscapeRight => OrientationMask.landscapeRight,
-      BrotherDirectionAction.triggerDirection => triggerOrientation == null
-          ? 0
-          : orientationBit(triggerOrientation),
+      BrotherDirectionAction.triggerDirection =>
+        triggerOrientation == null ? 0 : orientationBit(triggerOrientation),
     };
     if (requested == 0) {
       return current ??
@@ -849,8 +858,9 @@ abstract final class OrientationPolicy {
       BrotherRuntimeMode.locked => false,
       BrotherRuntimeMode.followSystemAllowed ||
       BrotherRuntimeMode.alwaysAutoAllowed ||
-      BrotherRuntimeMode.systemGate => !(allowedMask < 16 &&
-          (_kNativeOrientationMaskBits & (1 << allowedMask)) != 0),
+      BrotherRuntimeMode.systemGate =>
+        !(allowedMask < 16 &&
+            (_kNativeOrientationMaskBits & (1 << allowedMask)) != 0),
       _ => true,
     };
   }
@@ -889,7 +899,8 @@ abstract final class OrientationPolicy {
     if (!_brotherEnabled) return;
     _brotherGuard.update(
       mask != 0 &&
-              !(appPhase && phase.runtimeMode == BrotherRuntimeMode.appGravity) &&
+              !(appPhase &&
+                  phase.runtimeMode == BrotherRuntimeMode.appGravity) &&
               brotherRuntimeNeedsGuard(phase, mask)
           ? mask
           : 0,
@@ -942,10 +953,7 @@ abstract final class OrientationPolicy {
           if (allowedMask == OrientationMask.all) {
             await fullSensorMode();
           } else {
-            await applyAutoOrientationMask(
-              allowedMask,
-              ignoreSystemLock: true,
-            );
+            await applyAutoOrientationMask(allowedMask, ignoreSystemLock: true);
           }
         } else {
           await lockedMode();
@@ -956,7 +964,8 @@ abstract final class OrientationPolicy {
           final request = switch (phase.runtimeMode) {
             BrotherRuntimeMode.unspecified =>
               AndroidRequestedOrientation.unspecified,
-            BrotherRuntimeMode.landscape => AndroidRequestedOrientation.landscape,
+            BrotherRuntimeMode.landscape =>
+              AndroidRequestedOrientation.landscape,
             BrotherRuntimeMode.portrait => AndroidRequestedOrientation.portrait,
             BrotherRuntimeMode.user => AndroidRequestedOrientation.user,
             BrotherRuntimeMode.behind => AndroidRequestedOrientation.behind,
@@ -991,11 +1000,17 @@ abstract final class OrientationPolicy {
         // iOS 没有对应原语的现成请求：按“方向范围 + 是否尊重旋转锁”翻译。
         final auto = switch (phase.runtimeMode) {
           BrotherRuntimeMode.user => (13, false),
-          BrotherRuntimeMode.userLandscape => (OrientationMask.landscape, false),
+          BrotherRuntimeMode.userLandscape => (
+            OrientationMask.landscape,
+            false,
+          ),
           BrotherRuntimeMode.userPortrait => (OrientationMask.portrait, false),
           BrotherRuntimeMode.fullUser => (OrientationMask.all, false),
           BrotherRuntimeMode.sensor => (13, true),
-          BrotherRuntimeMode.sensorLandscape => (OrientationMask.landscape, true),
+          BrotherRuntimeMode.sensorLandscape => (
+            OrientationMask.landscape,
+            true,
+          ),
           BrotherRuntimeMode.sensorPortrait => (OrientationMask.portrait, true),
           BrotherRuntimeMode.fullSensor => (OrientationMask.all, true),
           _ => null,
@@ -1030,14 +1045,16 @@ abstract final class OrientationPolicy {
         await applySystemPolicy(
           ignoreSystemLock: false,
           allowedMask: _plan.effectiveFinalMask,
-          filterEnabled: _plan.finalDirectionMask != 0 &&
+          filterEnabled:
+              _plan.finalDirectionMask != 0 &&
               _plan.finalDirectionMask != OrientationMask.all,
         );
       case WindowedPlayerRotationMode.alwaysAuto:
         await applySystemPolicy(
           ignoreSystemLock: true,
           allowedMask: _plan.effectiveFinalMask,
-          filterEnabled: _plan.finalDirectionMask != 0 &&
+          filterEnabled:
+              _plan.finalDirectionMask != 0 &&
               _plan.finalDirectionMask != OrientationMask.all,
         );
     }
@@ -1065,14 +1082,16 @@ abstract final class OrientationPolicy {
         await applySystemPolicy(
           ignoreSystemLock: false,
           allowedMask: plan.effectiveFinalMask,
-          filterEnabled: plan.finalDirectionMask != 0 &&
+          filterEnabled:
+              plan.finalDirectionMask != 0 &&
               plan.finalDirectionMask != OrientationMask.all,
         );
       case AppRotationMode.alwaysAuto:
         await applySystemPolicy(
           ignoreSystemLock: true,
           allowedMask: plan.effectiveFinalMask,
-          filterEnabled: plan.finalDirectionMask != 0 &&
+          filterEnabled:
+              plan.finalDirectionMask != 0 &&
               plan.finalDirectionMask != OrientationMask.all,
         );
     }
@@ -1101,7 +1120,6 @@ abstract final class OrientationPolicy {
     );
   }
 }
-
 
 // 被窝模式：1/2 为原版按时段/深色强锁；3/4 为按时段/深浅自动切换槽位；支持 4 个自由配置槽位
 final class _BedMode with WidgetsBindingObserver {
@@ -1186,8 +1204,10 @@ final class _BedMode with WidgetsBindingObserver {
   int? editingSlot;
   int? _cachedSlot;
 
-  int get activeSlot => _cachedSlot ??=
-      BrotherOrientationConfig.storage.get(OrientationKeys.bedPresetSlot, defaultValue: 0) as int;
+  int get activeSlot => _cachedSlot ??= BrotherOrientationConfig.storage.get(
+    OrientationKeys.bedPresetSlot,
+    defaultValue: 0,
+  ) as int;
 
   void _setObserving(bool active) {
     if (active == _observing) return;
@@ -1311,7 +1331,8 @@ final class _BedMode with WidgetsBindingObserver {
       end = OrientationPref.bedEnd;
       nowInBed = start <= end ? t >= start && t < end : t >= start || t < end;
     } else {
-      nowInBed = (_mode == 2 || _mode == 4) &&
+      nowInBed =
+          (_mode == 2 || _mode == 4) &&
           WidgetsBinding.instance.platformDispatcher.platformBrightness ==
               Brightness.dark;
     }
@@ -1459,7 +1480,22 @@ const int _kFinalNativeOrientationMaskBits =
     _kNativeOrientationMaskBits | (1 << OrientationMask.all);
 
 const List<int> _kFirstOrientationBit = <int>[
-  0, 1, 2, 1, 4, 1, 4, 1, 8, 1, 8, 1, 4, 1, 4, 1,
+  0,
+  1,
+  2,
+  1,
+  4,
+  1,
+  4,
+  1,
+  8,
+  1,
+  8,
+  1,
+  4,
+  1,
+  4,
+  1,
 ];
 
 int _pickGuardTarget(int mask, int current) {

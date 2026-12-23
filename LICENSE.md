@@ -24,7 +24,7 @@ Motto: 爱哥哥，也有个可爱的弟弟。
 您可以按使用场景在下列路径中任选其一：
 
 1. **路径一（开源互惠，文件级隔离）**：<br>
-   [Adaptive Public License - Bro 0.2+](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/APL-Bro-License.txt)（补充文件见 [suppfile.txt](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/suppfile.txt)，本项目归属信息对应 `brother_orientation` / `https://github.com/ucxn/flutter-rotate`）。<br>
+   [Adaptive Public License - Bro 0.2+](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/APL-Bro-License.txt)（补充文件见 [suppfile.txt](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/suppfile.txt)，本项目归属信息对应 `bro_rotate` / `https://github.com/ucxn/flutter-rotate`）。<br>
    *适合需要修改源码、二次开发或集成至较大软件，并愿意遵守回馈与显著署名要求的开发者。*
 
 2. **路径二（同时满足专业+不晦涩）**：<br>

@@ -1,16 +1,17 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:io' show Platform;
 
-import 'package:brother_orientation/src/bed_overlay.dart';
-import 'package:brother_orientation/src/fullscreen_mode.dart';
-import 'package:brother_orientation/src/orientation_diagnostics.dart';
-import 'package:brother_orientation/src/orientation_mode.dart';
-import 'package:brother_orientation/src/orientation_policy.dart';
-import 'package:brother_orientation/src/orientation_storage.dart';
-import 'package:brother_orientation/src/ui/gravity_sensor_settings.dart';
-import 'package:brother_orientation/src/ui/license_page.dart';
-import 'package:brother_orientation/src/ui/runtime_mode_picker.dart';
-import 'package:brother_orientation/src/ui/setting_widgets.dart';
-import 'package:brother_orientation/src/ui/system_bar_settings.dart';
+import 'package:bro_rotate/src/bed_overlay.dart';
+import 'package:bro_rotate/src/fullscreen_mode.dart';
+import 'package:bro_rotate/src/orientation_diagnostics.dart';
+import 'package:bro_rotate/src/orientation_mode.dart';
+import 'package:bro_rotate/src/orientation_policy.dart';
+import 'package:bro_rotate/src/orientation_storage.dart';
+import 'package:bro_rotate/src/ui/gravity_sensor_settings.dart';
+import 'package:bro_rotate/src/ui/license_page.dart';
+import 'package:bro_rotate/src/ui/runtime_mode_picker.dart';
+import 'package:bro_rotate/src/ui/setting_widgets.dart';
+import 'package:bro_rotate/src/ui/system_bar_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
@@ -44,6 +45,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     }
     super.dispose();
   }
+
   Future<void> _select<T extends Enum>({
     required String title,
     required T value,
@@ -67,7 +69,8 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
 
   String _hhmm(int minutes) {
     final h = minutes ~/ 60;
-    return '$h:${(minutes - h * 60).toString().padLeft(2, '0')}';}
+    return '$h:${(minutes - h * 60).toString().padLeft(2, '0')}';
+  }
 
   String _slotName(int slot) => '槽位 ${slot + 1}';
 
@@ -99,7 +102,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     );
     if (res == null || res == OrientationPref.orientationOverlay) return;
-    await BrotherOrientationConfig.storage.put(OrientationKeys.orientationOverlay, res);
+    await BrotherOrientationConfig.storage.put(
+      OrientationKeys.orientationOverlay,
+      res,
+    );
     if ((Platform.isAndroid || Platform.isIOS)) {
       await OrientationPolicy.compile();
       await OrientationPolicy.restoreApp();
@@ -275,10 +281,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       final end = await showTimePicker(
         context: context,
         helpText: '结束',
-        initialTime: TimeOfDay(
-          hour: bedEndH,
-          minute: bedEnd - bedEndH * 60,
-        ),
+        initialTime: TimeOfDay(hour: bedEndH, minute: bedEnd - bedEndH * 60),
       );
       if (end == null) return;
       await BrotherOrientationConfig.storage.putAll({
@@ -349,7 +352,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(mask),
                 child: const Text('确定'),
@@ -360,7 +366,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     );
     if (res == null) return;
-    await BrotherOrientationConfig.storage.put(OrientationKeys.finalDirectionMask, res);
+    await BrotherOrientationConfig.storage.put(
+      OrientationKeys.finalDirectionMask,
+      res,
+    );
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
   }
@@ -432,7 +441,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(mask),
                 child: const Text('确定'),
@@ -481,7 +493,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(mask),
                 child: const Text('确定'),
@@ -492,7 +507,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ),
     );
     if (res == null) return;
-    await BrotherOrientationConfig.storage.put(OrientationKeys.advancedAutoExitCauses, res);
+    await BrotherOrientationConfig.storage.put(
+      OrientationKeys.advancedAutoExitCauses,
+      res,
+    );
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
   }
@@ -513,7 +531,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(int.tryParse(text)),
             child: const Text('确定'),
@@ -543,9 +564,13 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    Color? subtitleColor,
   }) => ListTile(
     title: Text(title),
-    subtitle: Text(subtitle),
+    subtitle: Text(
+      subtitle,
+      style: subtitleColor == null ? null : TextStyle(color: subtitleColor),
+    ),
     trailing: const Icon(Icons.chevron_right),
     onTap: onTap,
   );
@@ -558,43 +583,44 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     ),
   );
 
-
   Future<T?> _pickEnum<T extends Enum>({
     required String title,
     required T value,
     required List<T> values,
     required String Function(T value) label,
-  }) =>
-      showDialog<T>(
-        context: context,
-        builder: (context) => BrotherSelectDialog<T>(
-          title: title,
-          value: value,
-          values: values.map((e) => (e, label(e))).toList(),
-        ),
-      );
+  }) => showDialog<T>(
+    context: context,
+    builder: (context) => BrotherSelectDialog<T>(
+      title: title,
+      value: value,
+      values: values.map((e) => (e, label(e))).toList(),
+    ),
+  );
 
   BrotherPhaseConfig get _brotherPhaseConfig => switch (_brotherPhase) {
     BrotherOrientationPhase.app => OrientationPref.brotherAppPhase,
     BrotherOrientationPhase.windowed => OrientationPref.brotherWindowedPhase,
-    BrotherOrientationPhase.fullscreen => OrientationPref.brotherFullscreenPhase,
+    BrotherOrientationPhase.fullscreen =>
+      OrientationPref.brotherFullscreenPhase,
   };
 
   String get _brotherPhaseKey => switch (_brotherPhase) {
     BrotherOrientationPhase.app => OrientationKeys.brotherAppPhase,
     BrotherOrientationPhase.windowed => OrientationKeys.brotherWindowedPhase,
-    BrotherOrientationPhase.fullscreen => OrientationKeys.brotherFullscreenPhase,
+    BrotherOrientationPhase.fullscreen =>
+      OrientationKeys.brotherFullscreenPhase,
   };
 
   Future<void> _writeBrotherPhase(BrotherPhaseConfig config) async {
-    await BrotherOrientationConfig.storage.put(_brotherPhaseKey, config.toStorage());
+    await BrotherOrientationConfig.storage.put(
+      _brotherPhaseKey,
+      config.toStorage(),
+    );
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
   }
 
-  List<BrotherDirectionAction> _brotherActionValues({
-    required bool resume,
-  }) {
+  List<BrotherDirectionAction> _brotherActionValues({required bool resume}) {
     if (_brotherPhase == BrotherOrientationPhase.app) {
       return BrotherDirectionAction.values
           .where(
@@ -638,7 +664,9 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       values: _brotherActionValues(resume: true),
       label: (e) => e.desc,
     );
-    if (res != null) await _writeBrotherPhase(phase.copyWith(resumeAction: res));
+    if (res != null) {
+      await _writeBrotherPhase(phase.copyWith(resumeAction: res));
+    }
   }
 
   Future<void> _editBrotherRuntimeMode() async {
@@ -724,7 +752,9 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       values: BrotherAllowedBasis.values,
       label: (e) => e.desc,
     );
-    if (res != null) await _writeBrotherPhase(phase.copyWith(allowedBasis: res));
+    if (res != null) {
+      await _writeBrotherPhase(phase.copyWith(allowedBasis: res));
+    }
   }
 
   String _directionMaskLabel(int mask) {
@@ -768,7 +798,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(mask),
                 child: const Text('确定'),
@@ -948,10 +981,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  item(
-                    '界面方向变化（窗口尺寸）',
-                    BrotherOrientationSignalMask.window,
-                  ),
+                  item('界面方向变化（窗口尺寸）', BrotherOrientationSignalMask.window),
                   item(
                     Platform.isAndroid
                         ? '系统建议方向（Android 14 起，旋转锁定时也可用）'
@@ -966,7 +996,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(mask),
                 child: const Text('确定'),
@@ -996,7 +1029,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           decoration: InputDecoration(helperText: helper),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(int.tryParse(text)),
             child: const Text('确定'),
@@ -1024,11 +1060,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     if (res != null) await _writeBrotherValue(key, res);
   }
 
-  Future<void> _editRequiredCount(
-    String key,
-    int current,
-    String title,
-  ) async {
+  Future<void> _editRequiredCount(String key, int current, String title) async {
     final res = await _nonNegativeIntDialog(
       title: title,
       initial: current,
@@ -1047,8 +1079,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle),
     value: current & bit != 0,
-    onChanged: (value) =>
-        _toggleBrotherMaskBit(key, current, bit, value),
+    onChanged: (value) => _toggleBrotherMaskBit(key, current, bit, value),
   );
 
   Widget _broGroup(ColorScheme cs, List<Widget> children) => Padding(
@@ -1102,6 +1133,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         _selectTile(
           title: '运行期间的旋转方式',
           subtitle: _brotherRuntimeLabel(phase.runtimeMode),
+          subtitleColor: runtimeModeColor(phase.runtimeMode, cs.brightness),
           onTap: _editBrotherRuntimeMode,
         ),
         if (_brotherPhase != BrotherOrientationPhase.fullscreen) ...[
@@ -1110,6 +1142,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             subtitle: phase.resumeLandscapeRuntimeMode == null
                 ? '沿用「运行期间的旋转方式」'
                 : _brotherRuntimeLabel(phase.resumeLandscapeRuntimeMode!),
+            subtitleColor: phase.resumeLandscapeRuntimeMode == null
+                ? null
+                : runtimeModeColor(
+                    phase.resumeLandscapeRuntimeMode!,
+                    cs.brightness,
+                  ),
             onTap: () => _editBrotherResumeRuntime(true),
           ),
           _selectTile(
@@ -1117,6 +1155,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             subtitle: phase.resumePortraitRuntimeMode == null
                 ? '沿用「运行期间的旋转方式」'
                 : _brotherRuntimeLabel(phase.resumePortraitRuntimeMode!),
+            subtitleColor: phase.resumePortraitRuntimeMode == null
+                ? null
+                : runtimeModeColor(
+                    phase.resumePortraitRuntimeMode!,
+                    cs.brightness,
+                  ),
             onTap: () => _editBrotherResumeRuntime(false),
           ),
         ],
@@ -1132,6 +1176,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               _selectTile(
                 title: '切换后的旋转方式',
                 subtitle: _brotherRuntimeLabel(phase.runtimeLatchMode),
+                subtitleColor: runtimeModeColor(
+                  phase.runtimeLatchMode,
+                  cs.brightness,
+                ),
                 onTap: _editBrotherRuntimeLatchMode,
               ),
             ]),
@@ -1157,10 +1205,8 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         ),
         _nestedBox(cs, [
           SwitchListTile(
-            title: const Text('重力 / 系统建议方向遵守系统旋转锁定'),
-            subtitle: const Text(
-              '仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转',
-            ),
+            title: const Text('重力 / 系统建议方向遵守旋转锁定'),
+            subtitle: const Text('仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转'),
             value: phase.gravityFollowSystemLock,
             onChanged: (value) => _writeBrotherPhase(
               phase.copyWith(gravityFollowSystemLock: value),
@@ -1190,17 +1236,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       label: (e) => e.desc,
     );
     if (res == null) return;
-    await _writeBrotherValue(
-      switch (cause) {
-        FullscreenEntryCause.manual =>
-          OrientationKeys.brotherFullscreenManualEnter,
-        FullscreenEntryCause.playbackAuto =>
-          OrientationKeys.brotherFullscreenPlaybackEnter,
-        FullscreenEntryCause.orientation =>
-          OrientationKeys.brotherFullscreenOrientationEnter,
-      },
-      res.index,
-    );
+    await _writeBrotherValue(switch (cause) {
+      FullscreenEntryCause.manual =>
+        OrientationKeys.brotherFullscreenManualEnter,
+      FullscreenEntryCause.playbackAuto =>
+        OrientationKeys.brotherFullscreenPlaybackEnter,
+      FullscreenEntryCause.orientation =>
+        OrientationKeys.brotherFullscreenOrientationEnter,
+    }, res.index);
   }
 
   Future<void> _editBrotherResumeOverride(
@@ -1215,16 +1258,13 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       label: (e) => e.desc,
     );
     if (res == null) return;
-    await _writeBrotherValue(
-      switch (cause) {
-        FullscreenExitCause.manual => OrientationKeys.brotherWindowedManualResume,
-        FullscreenExitCause.playbackAuto =>
-          OrientationKeys.brotherWindowedPlaybackResume,
-        FullscreenExitCause.orientation =>
-          OrientationKeys.brotherWindowedOrientationResume,
-      },
-      res.index,
-    );
+    await _writeBrotherValue(switch (cause) {
+      FullscreenExitCause.manual => OrientationKeys.brotherWindowedManualResume,
+      FullscreenExitCause.playbackAuto =>
+        OrientationKeys.brotherWindowedPlaybackResume,
+      FullscreenExitCause.orientation =>
+        OrientationKeys.brotherWindowedOrientationResume,
+    }, res.index);
   }
 
   List<Widget> _brotherWindowedSpecial(ColorScheme cs) {
@@ -1239,14 +1279,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         ),
         _indent([
           _selectTile(
-            title: '进入全屏的触发条件（视频 × 设备姿态）',
+            title: '进入全屏的触发条件',
             subtitle: _triggerTargetMaskLabel(
               OrientationPref.brotherEnterTargetMask,
             ),
             onTap: () => _editTriggerTargetMask(
               OrientationKeys.brotherEnterTargetMask,
               OrientationPref.brotherEnterTargetMask,
-              '进入全屏的触发条件（视频 × 设备姿态）',
+              '进入全屏的触发条件\n（视频 × 设备姿态）',
             ),
           ),
           _selectTile(
@@ -1410,14 +1450,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         ),
         _indent([
           _selectTile(
-            title: '退出全屏的触发条件（视频 × 设备姿态）',
+            title: '退出全屏的触发条件',
             subtitle: _triggerTargetMaskLabel(
               OrientationPref.brotherExitTargetMask,
             ),
             onTap: () => _editTriggerTargetMask(
               OrientationKeys.brotherExitTargetMask,
               OrientationPref.brotherExitTargetMask,
-              '退出全屏的触发条件（视频 × 设备姿态）',
+              '退出全屏的触发条件\n（视频 × 设备姿态）',
             ),
           ),
           _selectTile(
@@ -1474,8 +1514,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               final res = await _nonNegativeIntDialog(
                 title: '手动进入的全屏：触发几次才自动退出',
                 initial: OrientationPref.brotherManualExitConfirmations,
-                helper:
-                    '0 表示和其他全屏一样，到达目标姿态就退出；填 N 表示要「离开再回到原先」N 次才退出，防止躺着看时误退',
+                helper: '0 表示和其他全屏一样，到达目标姿态就退出；填 N 表示要「离开再回到原先」N 次才退出，防止躺着看时误退',
               );
               if (res != null) {
                 await _writeBrotherValue(
@@ -1511,8 +1550,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   }
 
   bool get _advancedUsesGravity =>
-      OrientationPref.advancedEnterTriggerSource != OrientationTriggerSource.system ||
-      OrientationPref.advancedExitTriggerSource != OrientationTriggerSource.system ||
+      OrientationPref.advancedEnterTriggerSource !=
+          OrientationTriggerSource.system ||
+      OrientationPref.advancedExitTriggerSource !=
+          OrientationTriggerSource.system ||
       OrientationPref.advancedFullScreenRotationSource ==
           FullScreenRotationSource.appGravity;
 
@@ -1654,17 +1695,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border.all(
-            color: cs.outlineVariant,
-            width: 1,
-          ),
+          border: Border.all(color: cs.outlineVariant, width: 1),
           borderRadius: const BorderRadius.all(Radius.circular(10)),
         ),
         child: SwitchListTile(
           title: const Text('当前手机是安卓 14+'),
-          subtitle: const Text(
-            '缺省按系统真版本决定；关闭可模拟安卓14以下（全局生效，内存缓存布尔值）',
-          ),
+          subtitle: const Text('缺省按系统真版本决定；关闭可模拟安卓14以下（全局生效，内存缓存布尔值）'),
           value: OrientationPref.android14Plus,
           onChanged: (v) async {
             await BrotherOrientationConfig.storage.put(
@@ -1720,7 +1756,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             : current,
         values: const [
           (WindowedPlayerRotationMode.keepCurrent, '关闭（永不自动旋转）'),
-          (WindowedPlayerRotationMode.followSystem, '提示（跟随系统旋转锁，部分机型将在左下角弹出提示）'),
+          (
+            WindowedPlayerRotationMode.followSystem,
+            '提示（跟随系统旋转锁，部分机型将在左下角弹出提示）',
+          ),
           (WindowedPlayerRotationMode.alwaysAuto, '始终（一直开启自动感应全屏）'),
         ],
         titleBuilder: (context, i) => _simpleWindowedRotationLabel(
@@ -1931,9 +1970,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     _section('高级配置'),
     const Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Text(
-        '高级配置与简单配置分别保存，不互相翻译。部分设置要重新进入播放器或下次启动后才生效。',
-      ),
+      child: Text('高级配置与简单配置分别保存，不互相翻译。部分设置要重新进入播放器或下次启动后才生效。'),
     ),
     _blueGroup(cs, [
       _selectTile(
@@ -2249,9 +2286,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 ),
               ),
               ListTile(
-                title: Text(
-                  Platform.isAndroid ? '底部导航栏' : '底部横条',
-                ),
+                title: Text(Platform.isAndroid ? '底部导航栏' : '底部横条'),
                 trailing: Platform.isAndroid
                     ? SegmentedButton<int>(
                         showSelectedIcon: false,
@@ -2275,9 +2310,11 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                         selected: {
                           if (!OrientationPref.hideNavBar)
                             0
-                          else if (OrientationPref.androidSystemBarsBehavior == 1)
+                          else if (OrientationPref.androidSystemBarsBehavior ==
+                              1)
                             1
-                          else if (OrientationPref.androidSystemBarsBehavior == 2)
+                          else if (OrientationPref.androidSystemBarsBehavior ==
+                              2)
                             2,
                         },
                         onSelectionChanged: (sel) async {
@@ -2290,12 +2327,12 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                             toggleNav
                                 ? (hideNav ? 0 : 1)
                                 : sel.contains(1) !=
-                                        (hideNav &&
-                                            OrientationPref
-                                                    .androidSystemBarsBehavior ==
-                                                1)
-                                    ? 1
-                                    : 2,
+                                      (hideNav &&
+                                          OrientationPref
+                                                  .androidSystemBarsBehavior ==
+                                              1)
+                                ? 1
+                                : 2,
                           );
                           await OrientationPolicy.compile();
                           if (mounted) setState(() {});
@@ -2333,16 +2370,19 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                   runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (var slot = 0;
-                        slot < OrientationPolicy.presetSlotCount;
-                        slot++)
+                    for (
+                      var slot = 0;
+                      slot < OrientationPolicy.presetSlotCount;
+                      slot++
+                    )
                       ChoiceChip(
                         visualDensity: VisualDensity.compact,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                         label: Text(
-                          (OrientationPref.bedMode == 3 || OrientationPref.bedMode == 4) &&
+                          (OrientationPref.bedMode == 3 ||
+                                      OrientationPref.bedMode == 4) &&
                                   OrientationPolicy.scheduledPresetSlot == slot
                               ? '${_slotName(slot)}（生效中）'
                               : _slotName(slot),
@@ -2385,21 +2425,30 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 },
                 onTap: _selectBedMode,
               ),
-              if (OrientationPref.bedMode == 3 || OrientationPref.bedMode == 4) ...[
+              if (OrientationPref.bedMode == 3 ||
+                  OrientationPref.bedMode == 4) ...[
                 _selectTile(
-                  title: OrientationPref.bedMode == 3 ? '其余时段使用的槽位' : '系统浅色使用的槽位',
+                  title: OrientationPref.bedMode == 3
+                      ? '其余时段使用的槽位'
+                      : '系统浅色使用的槽位',
                   subtitle: _slotName(OrientationPref.bedDaySlot),
                   onTap: () => _selectAutoSlot(
-                    title: OrientationPref.bedMode == 3 ? '其余时段使用的槽位' : '系统浅色使用的槽位',
+                    title: OrientationPref.bedMode == 3
+                        ? '其余时段使用的槽位'
+                        : '系统浅色使用的槽位',
                     key: OrientationKeys.bedDaySlot,
                     current: OrientationPref.bedDaySlot,
                   ),
                 ),
                 _selectTile(
-                  title: OrientationPref.bedMode == 3 ? '被窝时段使用的槽位' : '系统深色使用的槽位',
+                  title: OrientationPref.bedMode == 3
+                      ? '被窝时段使用的槽位'
+                      : '系统深色使用的槽位',
                   subtitle: _slotName(OrientationPref.bedNightSlot),
                   onTap: () => _selectAutoSlot(
-                    title: OrientationPref.bedMode == 3 ? '被窝时段使用的槽位' : '系统深色使用的槽位',
+                    title: OrientationPref.bedMode == 3
+                        ? '被窝时段使用的槽位'
+                        : '系统深色使用的槽位',
                     key: OrientationKeys.bedNightSlot,
                     current: OrientationPref.bedNightSlot,
                   ),
@@ -2445,4 +2494,11 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 OrientationPolicyMode.simple => _simpleSettings(cs),
                 OrientationPolicyMode.advanced => _advancedSettings(cs),
                 OrientationPolicyMode.brotherTech => _brotherSettings(cs),
-              }, ],], ), ), );}}
+              },
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

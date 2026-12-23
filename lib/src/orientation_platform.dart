@@ -1,17 +1,19 @@
 import 'dart:async' show Stream;
 import 'dart:io' show Platform;
 
-import 'package:brother_orientation/src/bed_overlay.dart';
-import 'package:brother_orientation/src/gravity_sensor_config.dart';
+import 'package:bro_rotate/src/bed_overlay.dart';
+import 'package:bro_rotate/src/gravity_sensor_config.dart';
 import 'package:flutter/services.dart';
 
 abstract final class OrientationPlatform {
   static const _channel = MethodChannel('brother_orientation/method');
-  static const _proposedRotationChannel =
-      EventChannel('brother_orientation/proposed');
+  static const _proposedRotationChannel = EventChannel(
+    'brother_orientation/proposed',
+  );
 
-  static const _gravityRotationChannel =
-      EventChannel('brother_orientation/gravity');
+  static const _gravityRotationChannel = EventChannel(
+    'brother_orientation/gravity',
+  );
   static int? _gravityAngle;
   static bool _gravityListening = false;
 

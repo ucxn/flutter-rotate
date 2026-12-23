@@ -1,4 +1,5 @@
-import 'package:brother_orientation/src/orientation_mode.dart';
+// ignore_for_file: deprecated_member_use
+import 'package:bro_rotate/src/orientation_mode.dart';
 import 'package:flutter/material.dart';
 
 /// 返回 BrotherRuntimeMode.index；-1 表示沿用「运行期间的旋转方式」；null 为取消。
@@ -24,8 +25,8 @@ const _looks = <BrotherRuntimeMode, (String, Color, Color)>{
   .locked: ('锁定当前', Color(0xFF111111), Color(0xFFFFFFFF)),
   .userLandscape: ('左右可翻', Color(0xFF8B6A4F), Color(0xFFD6B89C)),
   .sensorLandscape: ('左右自翻', Color(0xFFD9480F), Color(0xFFFB923C)),
-  .landscape: ('正向', Color(0xFF9A3412), Color(0xFFFDBA74)),
-  .reverseLandscape: ('反向', Color(0xFF991B1B), Color(0xFFFCA5A5)),
+  .landscape: ('朝左', Color(0xFF9A3412), Color(0xFFFDBA74)),
+  .reverseLandscape: ('朝右', Color(0xFF991B1B), Color(0xFFFCA5A5)),
   .userPortrait: ('正倒可翻', Color(0xFF52709E), Color(0xFFA9BCD8)),
   .sensorPortrait: ('正倒自翻', Color(0xFF2563EB), Color(0xFF60A5FA)),
   .portrait: ('正向', Color(0xFF1E3A8A), Color(0xFF93C5FD)),
@@ -34,12 +35,18 @@ const _looks = <BrotherRuntimeMode, (String, Color, Color)>{
   .sensor: ('传感器', Color(0xFF15803D), Color(0xFF4ADE80)),
   .fullUser: ('跟随', Color(0xFF7E5A9B), Color(0xFFC9B3DB)),
   .fullSensor: ('传感器', Color(0xFF9333EA), Color(0xFFC084FC)),
-  .followSystemAllowed: ('看锁·限许可', Color(0xFF9D5C7A), Color(0xFFDDAFC2)),
+  .followSystemAllowed: ('看锁·限许可', Color(0xFF9D5C7A), Color(0xFFDDAFC2)), // 这里故意用的术语看锁，上面的听锁不知道会有一天会不会改，但是反正这里并非未统一的bug；2026年了，已经不会出现疏忽导致的问题了，所以所有不统一必然是有意所为。
   .alwaysAutoAllowed: ('无视锁·限许可', Color(0xFFDB2777), Color(0xFFF472B6)),
   .systemGate: ('只读开关', Color(0xFF581C87), Color(0xFFE9D5FF)),
   .appGravity: ('APP 重力', Color(0xFFA16207), Color(0xFFFACC15)),
-  .proposedSystem: ('系统建议', Color(0xFF4F46E5), Color(0xFFA5B4FC)),
+  .proposedSystem: ('系统推送', Color(0xFF4F46E5), Color(0xFFA5B4FC)),
 };
+
+/// 返回 [mode] 在当前明暗主题下的标识色，与选择器内按钮及底栏一致。
+Color runtimeModeColor(BrotherRuntimeMode mode, Brightness brightness) {
+  final (_, light, dark) = _looks[mode]!;
+  return brightness == Brightness.dark ? dark : light;
+}
 
 class _RuntimeModePicker extends StatefulWidget {
   const _RuntimeModePicker(
@@ -63,10 +70,8 @@ class _RuntimeModePickerState extends State<_RuntimeModePicker> {
 
   late int _value = widget.value;
 
-  Color _colorOf(BrotherRuntimeMode mode) {
-    final (_, light, dark) = _looks[mode]!;
-    return Theme.of(context).brightness == Brightness.dark ? dark : light;
-  }
+  Color _colorOf(BrotherRuntimeMode mode) =>
+      runtimeModeColor(mode, Theme.of(context).brightness);
 
   Widget _button(int value, String text, Color color) {
     final selected = value == _value;
@@ -76,7 +81,9 @@ class _RuntimeModePickerState extends State<_RuntimeModePicker> {
         foregroundColor: color,
         backgroundColor: selected ? color.withValues(alpha: 0.12) : null,
         side: BorderSide(
-          color: selected ? color : Theme.of(context).colorScheme.outlineVariant,
+          color: selected
+              ? color
+              : Theme.of(context).colorScheme.outlineVariant,
           width: selected ? 2 : 1,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -98,9 +105,8 @@ class _RuntimeModePickerState extends State<_RuntimeModePicker> {
   Widget _head(String text) => Text(
     text,
     textAlign: TextAlign.center,
-    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
+    style: Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
   );
 
   TableRow _row(

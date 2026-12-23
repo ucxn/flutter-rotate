@@ -1,7 +1,7 @@
-import 'package:brother_orientation/src/orientation_mode.dart';
-import 'package:brother_orientation/src/orientation_platform.dart';
-import 'package:brother_orientation/src/orientation_storage.dart';
-import 'package:brother_orientation/src/orientation_system.dart';
+import 'package:bro_rotate/src/orientation_mode.dart';
+import 'package:bro_rotate/src/orientation_platform.dart';
+import 'package:bro_rotate/src/orientation_storage.dart';
+import 'package:bro_rotate/src/orientation_system.dart';
 import 'package:flutter/services.dart' show SystemChrome, SystemUiOverlay;
 
 abstract final class IosOrientationKeys {
@@ -34,10 +34,8 @@ abstract final class IosOrientationPref {
     defaultValue: 0,
   );
 
-  static int get deferSystemGesturesMask => BrotherOrientationConfig.storage.read(
-    IosOrientationKeys.deferSystemGesturesMask,
-    defaultValue: -1,
-  );
+  static int get deferSystemGesturesMask => BrotherOrientationConfig.storage
+      .read(IosOrientationKeys.deferSystemGesturesMask, defaultValue: -1);
 }
 
 Future<void> applyIosBrotherRuntimeMode(BrotherRuntimeMode mode) async {
@@ -70,8 +68,9 @@ Future<void> applyIosNormalSystemBars() async {
   );
   final navMode = OrientationPref.hideNavBarMode;
   final homePref = IosOrientationPref.homeIndicatorAutoHide;
-  final homeAutoHide =
-      homePref == 0 ? (navMode == 1 ? 1 : -1) : (homePref == 2 ? 1 : 0);
+  final homeAutoHide = homePref == 0
+      ? (navMode == 1 ? 1 : -1)
+      : (homePref == 2 ? 1 : 0);
   final deferPref = IosOrientationPref.deferSystemGesturesMask;
   final deferMask = deferPref < 0 ? (navMode == 2 ? 4 : -1) : deferPref;
   final anim = IosOrientationPref.statusBarAnim - 1;

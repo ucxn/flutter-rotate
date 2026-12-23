@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:brother_orientation/src/orientation_storage.dart';
+import 'package:bro_rotate/src/orientation_storage.dart';
 
 /// 独立于底层旋转策略的二选一叠加层（关闭为 0，热路径仅一次整型判零）：
 /// - 0：关闭

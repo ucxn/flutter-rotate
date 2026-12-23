@@ -1,5 +1,5 @@
-import 'package:brother_orientation/src/orientation_mode.dart';
-import 'package:brother_orientation/src/orientation_policy.dart';
+import 'package:bro_rotate/src/orientation_mode.dart';
+import 'package:bro_rotate/src/orientation_policy.dart';
 
 abstract final class BrotherDiagnosticListener {
   static const int metrics = 1;
@@ -104,13 +104,7 @@ abstract final class BrotherDiagnosticsCompiler {
     return BrotherDiagnosticsSnapshot(
       phases: [
         _phase(plan, 'APP 普通页面', plan.app, hasResume: true, appPhase: true),
-        _phase(
-          plan,
-          '视频非全屏',
-          plan.windowed,
-          hasResume: true,
-          appPhase: false,
-        ),
+        _phase(plan, '视频非全屏', plan.windowed, hasResume: true, appPhase: false),
         _phase(
           plan,
           '视频全屏',
@@ -238,12 +232,7 @@ abstract final class BrotherDiagnosticsCompiler {
             )
           : null,
       resumePortraitRuntime: hasResume
-          ? _resumeLabel(
-              plan,
-              phase,
-              phase.resumePortraitRuntimeMode,
-              appPhase,
-            )
+          ? _resumeLabel(plan, phase, phase.resumePortraitRuntimeMode, appPhase)
           : null,
       allowed: _allowedLabel(plan, phase),
       runtimeListeners: listeners,
@@ -283,15 +272,15 @@ abstract final class BrotherDiagnosticsCompiler {
     return switch (phase.allowedBasis) {
       BrotherAllowedBasis.fixed => {phase.allowedMask & finalMask},
       BrotherAllowedBasis.entryAxis => {
-          OrientationMask.portrait & finalMask,
-          OrientationMask.landscape & finalMask,
-        },
+        OrientationMask.portrait & finalMask,
+        OrientationMask.landscape & finalMask,
+      },
       BrotherAllowedBasis.entryExact => {
-          OrientationMask.portraitUp & finalMask,
-          OrientationMask.portraitDown & finalMask,
-          OrientationMask.landscapeLeft & finalMask,
-          OrientationMask.landscapeRight & finalMask,
-        },
+        OrientationMask.portraitUp & finalMask,
+        OrientationMask.portraitDown & finalMask,
+        OrientationMask.landscapeLeft & finalMask,
+        OrientationMask.landscapeRight & finalMask,
+      },
     };
   }
 
@@ -299,8 +288,9 @@ abstract final class BrotherDiagnosticsCompiler {
     BrotherOrientationPlan plan,
     BrotherPhaseConfig phase,
   ) => switch (phase.allowedBasis) {
-    BrotherAllowedBasis.fixed =>
-      _maskLabel(phase.allowedMask & plan.effectiveFinalMask),
+    BrotherAllowedBasis.fixed => _maskLabel(
+      phase.allowedMask & plan.effectiveFinalMask,
+    ),
     BrotherAllowedBasis.entryAxis =>
       '${phase.allowedBasis.desc}，受最终方向许可限制：${_maskLabel(plan.effectiveFinalMask)}',
     BrotherAllowedBasis.entryExact =>
@@ -359,4 +349,5 @@ abstract final class BrotherOrientationDiagnostics {
     '  允许方向：${phase.allowed}',
     if (phase.latch != null) '  一次性切换：${phase.latch}',
     for (final note in phase.notes) '  注意：$note',
-  ];}
+  ];
+}

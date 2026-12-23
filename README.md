@@ -1,203 +1,199 @@
-# brother_orientation · 哥哥科技旋转引擎
-![Flutter](https://img.shields.io/badge/Flutter-插件-02569B?logo=flutter&logoColor=white)
-![Platform](https://img.shields.io/badge/平台-Android%20%7C%20iOS-3DDC84)
-![Deps](https://img.shields.io/badge/第三方依赖-0-brightgreen)
-[![License](https://img.shields.io/badge/许可-保留显著署名-EA4B71)](LICENSE.md)  
-[![Reference:APL for Bro](https://img.shields.io/badge/开源-APL_哥哥科技版-3DA639?logo=opensourceinitiative&logoColor=white&labelColor=222222)](https://raw.githubusercontent.com/ucxn/ZTE-Stat_Max/refs/heads/main/LICENSE/APL-Bro-License.txt)
-[![Or: CC BY-ND 4.0](https://img.shields.io/badge/可另选-CC_BY--ND_4.0-EF9421?logo=creativecommons&logoColor=white&labelColor=222222)](https://creativecommons.org/licenses/by-nd/4.0/deed.zh-hans)
-[![BR-PBY-1.0](https://img.shields.io/badge/%E7%BD%B2%E5%90%8D-BR--PBY--1.0-6A5ACD?labelColor=222222&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBvbHlnb24gcG9pbnRzPSIxMiwxIDIyLDYuNSAyMiwxNy41IDEyLDIzIDIsMTcuNSAyLDYuNSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjE4Ii8%2BPHBvbHlnb24gcG9pbnRzPSIxMiwxIDIyLDYuNSAxMiwxMiAyLDYuNSIgZmlsbD0iI2ZmZmZmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTIsMTIgMjIsNi41IDIyLDE3LjUgMTIsMjMiIGZpbGw9IiNjNGI1ZmQiLz48cG9seWdvbiBwb2ludHM9IjEyLDEyIDIsNi41IDIsMTcuNSAxMiwyMyIgZmlsbD0iI2U5ZDVmZiIgZmlsbC1vcGFjaXR5PSIwLjcyIi8%2BPC9zdmc%2B)](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/BR-PBY-1.0.md)
+# bro_rotate · Bro-Tech Orientation Engine
+![Deps](https://img.shields.io/badge/Third--Party%20Deps-0-brightgreen)
+[![License](https://img.shields.io/badge/License-Attribution%20Required-EA4B71)](LICENSE)  
+[![Reference:APL for Bro](https://img.shields.io/badge/Open%20Source-APL_Bro--Tech_Edition-3DA639?logo=opensourceinitiative&logoColor=white&labelColor=222222)](https://raw.githubusercontent.com/ucxn/ZTE-Stat_Max/refs/heads/main/LICENSE/APL-Bro-License.txt)
+[![Or: CC BY-ND 4.0](https://img.shields.io/badge/Alt%20License-CC_BY--ND_4.0-EF9421?logo=creativecommons&logoColor=white&labelColor=222222)](https://creativecommons.org/licenses/by-nd/4.0/deed.en)
+[![BR-PBY-1.0](https://img.shields.io/badge/Attribution-BR--PBY--1.0-6A5ACD?labelColor=222222)](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/BR-PBY-1.0.md)
 
-可能是目前 Flutter 里最正交、最完备、最解耦的屏幕方向引擎。
+**English** | [简体中文](https://github.com/ucxn/flutter-rotate/blob/Bro-Tech/.github/README.md)
 
-手机系统在旋转上只给了用户一个开关。可是看视频的人习惯千奇百怪：有人锁着方向也想一横过来就全屏，有人躺着刷最怕画面乱翻，有人进了全屏只想固定朝一边，好让充电线别硌手。这个库把这些习惯拆成一个个独立的选项，让每个人拼出自己的那一套。
+Arguably the most orthogonal, comprehensive, and decoupled screen orientation engine in the Flutter ecosystem.
 
-哥哥科技出品。它把「APP 普通页面」「视频非全屏」「视频全屏」三个阶段的旋转策略拆开配置，带 Android 原生重力监测、Android 14+ 的系统建议方向，还附带一套 Material 3 设置页，接进你的 APP 就能用。
+Mobile operating systems hand users a single toggle for screen rotation. Video viewers, though, have wildly different habits: some keep rotation lock on yet still want instant fullscreen the moment they turn their phone sideways; some watch in bed and dread accidental flips; others want fullscreen pinned to one specific side so the charging cable doesn't dig into their palm. This plugin breaks those habits into independent building blocks so everyone can assemble their own ideal setup.
 
-使用者配置会先编译成一份静态计划，需要哪路监听才订阅哪路，离开对应场景立刻注销，全程不轮询。系统原生做不到的方向组合，引擎也按你的选择执行，不会擅自改写。
+Built by **Bro-Tech (哥哥科技)**. It separates orientation policies across three distinct stages—**Regular App Pages**, **Inline Video (Non-Fullscreen)**, and **Fullscreen Video**—packs native Android gravity-based orientation tracking and Android 14+ system proposed rotation support, and ships with a drop-in Material 3 settings UI ready to wire straight into your app.
 
-## 特性概览
-- **零第三方依赖**：只依赖 Flutter SDK。存储和系统版本都由宿主注入，所以不绑定任何状态管理或持久化库。
-- **Android 原生层**：内置基于加速度计与陀螺仪融合的重力旋转监测（含滞回防抖、平放与朝下翻转判定、硬件批处理省电），以及 Android 14+ 系统建议旋转方向通道与平板方向偏移辅助。
-- **正交策略引擎与性能诊断**：支持按普通页面、视频非全屏、视频全屏三阶段独立编排方向策略，叠加画布旋转 / 底层方向映射，并附带只读的静态监听诊断。
-- **开箱即用的可视化设置页**：内置方向策略设置页与重力传感器微调页，采用标准 Material 3 组件。
+User settings are compiled ahead of time into a static execution plan. Only the listeners actually required get subscribed, they tear down the instant you leave that context, and there is zero polling anywhere. Even for orientation combinations the OS doesn't natively offer, the engine honors your exact choice instead of silently rewriting it.
 
-### 这是什么
-Flutter 自带的 `SystemChrome.setPreferredOrientations` 只能设一个允许方向集合。视频类 APP 要的东西多得多：首页转不转，进视频页转不转，进全屏朝哪边，全屏里要不要跟着手转，退出全屏回到什么方向，手机横过来要不要自动进全屏。这个库把这些问题拆成互相独立的选项，由一个策略编译器统一处理。
+## Feature Highlights
+- **Zero Third-Party Dependencies**: Depends solely on the Flutter SDK. Storage and OS version lookups are injected by the host app, keeping you decoupled from any state management or persistence library.
+- **Native Android Layer**: Built-in accelerometer + gyroscope fusion gravity tracker (complete with hysteresis debouncing, flat/face-down posture detection, and hardware sensor batching for power efficiency), plus an Android 14+ system proposed-rotation channel and tablet orientation-offset utilities.
+- **Orthogonal Policy Engine & Performance Diagnostics**: Orchestrate independent rotation policies across regular pages, inline video, and fullscreen video; layer on canvas rotation or low-level orientation remapping; and inspect live, read-only static listener diagnostics.
+- **Drop-In Visual Settings UI**: Comes with ready-to-use orientation policy settings and gravity sensor fine-tuning screens built with standard Material 3 components.
 
-## 设计思路
-屏幕旋转在系统里只有一个小开关，到了视频 APP 里却是众口难调：有人锁了方向也想横过来就全屏，有人躺着看最怕画面乱转。哥哥科技的做法是把问题拆开，每一件单独让你选。
-## 先花一分钟看懂旋转
+### What Is This?
+Flutter's built-in `SystemChrome.setPreferredOrientations` only lets you declare a flat set of allowed orientations. Video apps need much more nuance: should the home feed rotate? What about the video page? Which side should fullscreen snap to? Should fullscreen keep following your hand? What orientation should you return to after leaving fullscreen? Should tilting the phone sideways automatically trigger fullscreen? This library splits every one of those questions into independent options and runs them through a single unified policy compiler.
 
-### 转屏和全屏是两件事
-横过来的画面可以还是普通页面，全屏的视频也可以是竖着的。本库把“朝哪边”和“要不要全屏”分开记录，所以能配出“自动转但别自动全屏”这类组合。
+## Design Philosophy
+One tiny OS rotation toggle can never satisfy every video-watching habit—some users want tilt-to-fullscreen even with rotation lock on, while people watching in bed just want the screen to stay put. Bro-Tech's approach is simple: untangle each behavior and let users configure every piece on its own.
 
-### 测和控分开的理念
-“测”是弄清楚手机现在朝哪边，“控”是决定画面朝哪边。控制最终都要经过窗口：APP 告诉系统，自己这个窗口想要什么方向。区别在于由谁拿主意。
+## Rotation in 60 Seconds
 
-- **直接指定。** 横屏、反向竖屏、锁定当前方向都属于这一类，APP 说一次就行。
-- **交给系统。** APP 告诉系统按什么规则转，之后测量和旋转都由系统完成。遵守旋转锁和忽略旋转锁都在这一类，区别只是系统理不理用户那个开关。
-- **APP 拿主意。** APP 得知手机朝向后，自己指定方向。手机还竖着时点了横屏，画面可以一直横着，不会被系统转回去。
+### Rotation and Fullscreen Are Separate Concerns
+A landscape layout doesn't have to be fullscreen, and a fullscreen video can still be portrait. This library tracks *which way the screen faces* separately from *whether fullscreen is active*, making setups like "auto-rotate the UI, but don't auto-enter fullscreen" completely effortless.
 
-第三类有两种测法。APP 重力传感器是测和控都自己来，倾斜角度等参数可以细调，代价是费电。系统建议方向是系统测、APP 控，Android 14 起才有，建议的方向变了才通知一次，比较省电；系统旋转锁开着时它照样通知，听不听锁由你选。
+### Decoupling Sensing from Control
+**Sensing** is figuring out how the phone is physically held; **control** is deciding which way the UI actually faces.
 
-控制基本只有一个出口：APP 告诉系统，我这个窗口想要什么方向。测量则有三个来源：
+Control boils down to a single outlet: the app tells the OS what orientation its window wants. Sensing, on the other hand, comes from three signal sources:
 
-- 界面方向变化，也就是窗口尺寸变化，只在屏幕真的转了才回调，几乎没有开销。
-- 系统建议方向，Android 14 起可用，系统回调，开销很小，系统旋转锁定时也有信号。
-- APP 重力传感器，自己读传感器算方向，微调起来最自由，也最耗电。
+- **UI orientation changes** (window dimension/configuration changes): fires only when the screen actually rotates, with virtually zero overhead.
+- **System proposed rotation** (Android 14+): OS-pushed callbacks with minimal power draw; still emits events even when system rotation lock is turned on.
+- **App gravity sensor**: reads raw device sensors directly to compute orientation—maximum tunability, highest battery cost.
 
-重力传感器和系统建议方向都可以选择是否遵守系统旋转锁定。
+Both the gravity sensor and system proposed rotation can be configured to either respect or ignore the system rotation lock.
 
-三种可以组合使用，还能要求“至少几个同时成立”才算数，专治误触。
+All three sources can be combined—and you can even require a quorum ("at least *N* signals must agree") to put an end to false triggers.
 
-### 最后看谁拿主意
+### Who Calls the Shots?
+Every rotation mode ultimately answers one question: *who's in charge?*
 
-任何一种旋转方式，都是在回答“这事交给谁”。APP 可以**直接指定**一个方向，说完就完事；可以**交给系统**，定好规则后测和转都由系统完成；也可以**自己拿主意**，拿到手机朝向后亲自下指令。
+- **Direct assignment.** Fixed landscape, reverse portrait, or locking the current orientation all fall here—the app issues one command and is done.
+- **Delegate to the OS.** The app gives the system a rule, and the OS handles both sensing and rotating from there. This splits into respecting or ignoring the system rotation lock; both hand window management over to the OS, differing only in whether the system pays attention to the user's lock toggle.
+- **App takes the wheel.** The app learns the device's physical orientation and issues window commands itself. This brings a huge ergonomic win: tap landscape while still holding your phone vertically, and the video stays firmly in landscape instead of getting snapped back to portrait by the OS.
 
-交给系统时还分听不听旋转锁。两者都是把窗口托管给系统，区别只在系统理不理用户那个开关。
+That third approach supports two sensing backends:
+- **App gravity sensor** puts both sensing and control in the app's hands—letting you dial in tilt angles and thresholds at the cost of extra battery usage.
+- **System proposed rotation** (Android 14+) lets the OS sense while the app controls—the OS only notifies you when its suggested orientation changes, keeping power draw low. It continues firing even when rotation lock is enabled, and you decide whether to honor that lock.
 
-自己拿主意有个独特的好处：手机还竖着时点了横屏，画面能稳稳横着，不会被系统转回竖屏。
+## All 22 Rotation Modes, Broken Down
+This is one of the defining capabilities of **Bro-Tech Mode**: all 16 Android orientation primitives, 5 custom engine modes, plus an "Inherit" option. Native Android constant names are listed in parentheses for quick reference.
 
-## 22 种旋转方式，逐个拆开
-这是哥哥科技模式的可配置性之一：Android 的 16 种原语、5 种自研方式，再加一个“沿用”。括号里是系统原名，方便查文档。
+### Quick-Reference Matrix
 
-### 先看一张表
+Android's 16 primitives sound intimidating on paper, but they really just answer two questions: **which orientations are allowed**, and **whether the rotation lock is respected**. The app hands the OS an intent; the OS watches the sensors and rotates the screen.
 
-16 种原语名字很唬人，拆开看只在回答两个问题：**能转到哪几个方向**，以及**听不听旋转锁**。APP 递给系统的是一个意愿，传感器由系统看，画面由系统转。
-
-| 能转到哪 | 听旋转锁 | 无视旋转锁 | 固定不动 |
+| Allowed Orientations | Respects Rotation Lock | Ignores Rotation Lock | Fixed (No Rotation) |
 | --- | --- | --- | --- |
-| 只要横屏 | USER_LANDSCAPE | SENSOR_LANDSCAPE | LANDSCAPE、REVERSE_LANDSCAPE |
-| 只要竖屏 | USER_PORTRAIT | SENSOR_PORTRAIT | PORTRAIT、REVERSE_PORTRAIT |
-| 三个方向（多数手机） | USER | SENSOR | |
-| 四个方向 | FULL_USER | FULL_SENSOR | |
+| Landscape only | `USER_LANDSCAPE` | `SENSOR_LANDSCAPE` | `LANDSCAPE`, `REVERSE_LANDSCAPE` |
+| Portrait only | `USER_PORTRAIT` | `SENSOR_PORTRAIT` | `PORTRAIT`, `REVERSE_PORTRAIT` |
+| 3 directions (most phones) | `USER` | `SENSOR` | |
+| All 4 directions | `FULL_USER` | `FULL_SENSOR` | |
 
-表外还有四个：UNSPECIFIED、BEHIND、NOSENSOR、LOCKED。看懂这张表，下面的清单就是查字典。
+Four remaining primitives sit outside the grid: `UNSPECIFIED`, `BEHIND`, `NOSENSOR`, and `LOCKED`. Once you grasp this table, the catalog below is just a quick lookup reference.
 
-### 不表态：3 种
+### Hands-Off / Deferral (3 Modes)
 
-| 方式 | 原理 |
+| Mode | How It Works |
 | --- | --- |
-| 沿用当前设置 | 什么指令都不发，上一次是怎样就还是怎样。 |
-| 系统默认（UNSPECIFIED） | APP 声明自己没有要求，由系统决定。各家手机的表现可能略有差别。 |
-| 跟随下层界面（BEHIND） | 下面那层界面朝哪边，自己就朝哪边。 |
+| Inherit Current | Sends no directive at all—whatever was active before stays in effect. |
+| System Default (`UNSPECIFIED`) | Tells the OS the app has no preference and leaves it up to the system. Exact behavior may vary slightly across OEMs. |
+| Follow Behind (`BEHIND`) | Matches whatever orientation the activity/window directly underneath is using. |
 
-### 直接指定：6 种
+### Direct Assignment (6 Modes)
 
-| 方式 | 原理 |
+| Mode | How It Works |
 | --- | --- |
-| 竖屏（PORTRAIT） | 正着竖，手机怎么晃都不动。 |
-| 横屏（LANDSCAPE） | 固定朝常规那一侧横过来。 |
-| 反向竖屏（REVERSE_PORTRAIT） | 倒着竖。 |
-| 反向横屏（REVERSE_LANDSCAPE） | 朝另一侧横过来，充电口硌手时很有用。 |
-| 锁定当前方向（LOCKED） | 现在朝哪就钉在哪。 |
-| 自然方向（NOSENSOR） | 不看传感器，回到设备出厂时的朝向。手机一般是竖屏，不少平板是横屏。 |
+| Portrait (`PORTRAIT`) | Upright portrait; stays put no matter how you tilt the phone. |
+| Landscape (`LANDSCAPE`) | Fixed to the standard landscape side. |
+| Reverse Portrait (`REVERSE_PORTRAIT`) | Upside-down portrait. |
+| Reverse Landscape (`REVERSE_LANDSCAPE`) | Fixed to the opposite landscape side—a lifesaver when your charging port digs into your hand. |
+| Lock Current (`LOCKED`) | Pins the screen to whichever orientation it's currently in. |
+| Natural Orientation (`NOSENSOR`) | Ignores sensors and returns to the device's factory default orientation (portrait on most phones, landscape on many tablets). |
 
-### 交给系统，无视旋转锁：4 种
-系统一直看着传感器，用户开了旋转锁也照转。
+### OS-Managed, Ignoring Rotation Lock (4 Modes)
+The OS continuously watches sensors and rotates even when the user's rotation lock is enabled.
 
-| 方式 | 能转到哪 |
+| Mode | Allowed Orientations |
 | --- | --- |
-| 左右横屏（SENSOR_LANDSCAPE） | 只在两个横屏之间翻，绝不变竖屏。 |
-| 正倒竖屏（SENSOR_PORTRAIT） | 只在两个竖屏之间翻。 |
-| 传感器旋转（SENSOR） | 多数手机是三个方向，倒竖屏除外。 |
-| 四向旋转（FULL_SENSOR） | 四个方向全开。 |
+| Both Landscapes (`SENSOR_LANDSCAPE`) | Flips freely between left and right landscape; never switches to portrait. |
+| Both Portraits (`SENSOR_PORTRAIT`) | Flips freely between upright and upside-down portrait. |
+| Sensor Rotation (`SENSOR`) | Three directions on most phones (excludes upside-down portrait). |
+| Full 4-Way Sensor (`FULL_SENSOR`) | All four orientations unlocked. |
 
-### 交给系统，尊重旋转锁：4 种
-用户没锁就跟着转，锁了就老实待着。
+### OS-Managed, Respecting Rotation Lock (4 Modes)
+Rotates with the device when unlocked; stays put when rotation lock is on.
 
-| 方式 | 能转到哪 |
+| Mode | Allowed Orientations |
 | --- | --- |
-| 跟随旋转锁（USER） | 按用户的系统设置走，多数手机不含倒竖屏。 |
-| 横屏内跟随（USER_LANDSCAPE） | 一定是横屏，没锁时可以左右翻。 |
-| 竖屏内跟随（USER_PORTRAIT） | 一定是竖屏，没锁时可以正倒翻。 |
-| 四向跟随（FULL_USER） | 没锁时四个方向都能去。 |
+| Follow Rotation Lock (`USER`) | Follows the user's system setting (typically 3 directions, excluding reverse portrait). |
+| Landscape w/ Lock (`USER_LANDSCAPE`) | Always landscape; flips left/right when unlocked. |
+| Portrait w/ Lock (`USER_PORTRAIT`) | Always portrait; flips upright/upside-down when unlocked. |
+| Full 4-Way w/ Lock (`FULL_USER`) | All four orientations available when unlocked. |
 
-### 自研组合：3 种
+### Custom Composite Modes (3 Modes)
 
-| 方式 | 原理 |
+| Mode | How It Works |
 | --- | --- |
-| 听旋转锁，限于最终许可 | 你先勾好允许哪几个方向，系统只在这个范围里转，并且听旋转锁。 |
-| 无视旋转锁，限于最终许可 | 同上，但锁了也照转。 |
-| 只读系统旋转开关 | 设置方向的那一刻看一眼开关：锁着就定住，没锁就自己开四向。 |
+| Respect Lock, Constrained to Allowed Set | Pick any custom subset of orientations; the OS rotates only within that subset while honoring rotation lock. |
+| Ignore Lock, Constrained to Allowed Set | Same custom subset constraint, except it still rotates when rotation lock is on. |
+| Snapshot System Lock Toggle | Checks the system rotation lock once at the moment orientation is applied: locks in place if enabled, or opens full 4-way rotation if unlocked. |
 
-你勾的方向组合，系统未必有现成的指令，比如“正竖屏加左横屏”。遇到这种情况，Android 上引擎会先让系统转，同时盯着窗口，一旦转到许可之外就拉回来。
+Not every custom combination maps to a native OS constant (for example, "upright portrait + left landscape only"). In those cases on Android, the engine lets the OS rotate while monitoring the window—and immediately snaps it back if it strays outside your allowed set.
 
-### APP 接管：2 种
+### App-Controlled Modes (2 Modes)
 
-**APP 重力传感器控制。** APP 对系统说“我自己来”，之后测量和下指令全由自己完成。这样就能调很多系统不开放的东西：倾斜多少度才算转、在临界角附近怎么防止来回抽搐、手机平放时怎么判断（放在桌上转一下也能认出来）、甩动太快或颠簸失重时要不要忽略。代价是要持续读传感器。普通页面不提供这一项，刷首页犯不上这么大阵仗。\
-支持配置滞回角度、判定扇区、平放判定模式、后台是否暂停、加速度计和游戏旋转矢量的采样周期、最小合加速度、确认时长、批处理延迟、最大摆动角速度，全局生效。
+**App Gravity Sensor Control.** The app tells the OS "I've got this," handling both sensing and rotation commands itself. This unlocks tuning knobs the OS never exposes: exact tilt angles, hysteresis near boundary angles to stop jittery flip-flopping, flat-surface handling (even recognizing when you spin the phone flat on a desk), and filtering out rapid shakes, bumps, or free-fall. The trade-off is continuous sensor polling, so this mode isn't offered on regular app pages—browsing a home feed doesn't justify that kind of heavy machinery.  
+Globally configurable parameters include: hysteresis angle, detection sectors, flat-posture detection mode, pause-in-background toggle, sampling intervals for the accelerometer and game rotation vector, minimum resultant acceleration, confirmation duration, hardware batching latency, and maximum swing angular velocity.
 
-**系统建议方向控制。** 测量交给系统，执行留给 APP。Android 14 起，系统判断手机该转向时会通知 APP，和旋转锁开着时角落冒出的那个小按钮同一个来源，用户不用去点它。它省电，灵敏度由系统决定，要不要遵守旋转锁由你选。
+**System Proposed Rotation Control.** Sensing stays with the OS; execution belongs to the app. Starting in Android 14, the system notifies the app whenever it thinks the screen should rotate—powered by the exact same signal behind the little corner rotate button that appears when rotation lock is on, except users never have to tap it. It's battery-friendly, uses native system sensitivity, and lets you decide whether to respect the rotation lock.
 
-## 三个阶段，分开配置
-刷首页、看小窗视频、看全屏，需求往往完全不同。本库把它们分成 **APP 普通页面**、**视频非全屏**、**视频全屏** 三个阶段，每个阶段回答三个问题：
+## Three Stages, Independently Configured
+Scrolling a home feed, watching an inline video, and watching fullscreen all call for very different behavior. This library splits the lifecycle into **Regular App Pages**, **Inline Video (Non-Fullscreen)**, and **Fullscreen Video**, with each stage answering three questions:
 
-1. **进来时朝哪。** 保持原样、按视频横竖、按屏幕比例（照顾折叠屏）、指定某一侧，或者用触发全屏时手机的朝向。
-2. **从下一层回来时朝哪。** 可以和刚进来时不一样。
-3. **停留期间怎么转。** 就是上面那 22 种。
+1. **Orientation on entry.** Keep current, match the video's aspect ratio, match the screen's aspect ratio (great for foldables), snap to a specific side, or adopt whichever side the phone was tilted toward when fullscreen was triggered.
+2. **Orientation when returning from a deeper stage.** Can be configured completely independently from initial entry.
+3. **Rotation behavior while active.** Pick any of the 22 modes above.
 
-全屏还能按进入原因分别设置：手动点按钮、播放时自动进、横过手机触发。退出也一样分原因处理。
+Fullscreen can also branch by *entry trigger*—manual button tap, auto-fullscreen on playback start, or tilting the phone sideways—with the same per-trigger granularity on exit.
 
-## 自动进出全屏
+## Auto Fullscreen Entry & Exit
 
-- **谁能触发。** 横屏视频和竖屏视频，配上设备横置和竖置，四种组合单独勾选。
-- **进和退分开算。** 进入、退出、手动进入后的退出，各自设定需要几个信号成立。
-- **防止误退。** 手动进入的全屏，可以要求竖过来达到指定次数才退出，躺着翻个身不至于退掉。
-- **退出后别马上拉回去。** 手动退出全屏想看评论时，手机还横着也不会被立刻拽回全屏。什么时候恢复自动进入，可以选离开横屏、切换视频或手动再进一次。
+- **Trigger matrix.** Independently toggle any of the four pairings between landscape/portrait videos and horizontal/vertical device orientations.
+- **Independent enter vs. exit thresholds.** Set how many agreeing signals are required separately for entering fullscreen, exiting fullscreen, and exiting after a *manual* fullscreen entry.
+- **Anti-accidental exit.** For manually entered fullscreen, require the phone to be held upright a specified number of times before exiting—so rolling over in bed won't kick you out of your video.
+- **No instant snap-back after exiting.** Exited fullscreen manually to read the comments? Even if your phone is still held sideways, it won't immediately drag you back into fullscreen. Choose when auto-fullscreen re-arms: once you leave landscape, switch videos, or manually enter fullscreen again.
 
-## 还有这些
+## And Much More
 
-- **转一次以后换规则。** 例如先自由转，一转到横屏就锁住；也可以让某种方式等手机第一次转动后才生效。
-- **4 个预设槽位。** 可以互相复制，或者从预设、空白开始。
-- **被窝模式。** 到了睡觉时间或系统切到深色，自动锁住方向，也可以改为切换到另一个槽位。
-- **两把额外的锁。** 应用内虚拟旋转锁只管自己这个 APP；播放器的控件锁也可以顺带锁住方向。
-- **阳奉阴违。** 窗口保持原样，只把画面转过去。
-- **底层方向映射。** 把所有方向整体偏转 90°、180° 或 270°，侧躺时的手感和坐着一样。这两项属于进阶玩法。
-- **系统栏设置。** 状态栏、导航栏、刘海区域一起管。
-- **性能诊断。** 设置页直接列出当前配置订阅了哪些监听。配置先编译好，用到哪路才开哪路，离开场景就注销。
+- **Rule switching after the first rotation.** For instance, rotate freely at first and lock the moment it lands in landscape—or defer a mode until the device rotates for the first time.
+- **4 Preset Slots.** Copy configurations between slots, load built-in presets, or start from a blank slate.
+- **Bedtime Mode.** Automatically lock orientation—or switch to another preset slot—during scheduled bedtime hours or whenever the system enters Dark Mode.
+- **Two Extra Locks.** An in-app virtual rotation lock scoped strictly to your app, plus optional linking with the player's on-screen controls lock.
+- **Canvas-Only Rotation ("Malicious Compliance").** Keeps the OS window untouched and rotates only the rendered UI canvas.
+- **Low-Level Orientation Remapping.** Offset all orientations globally by 90°, 180°, or 270°, so watching while lying on your side feels just like sitting upright. Both this and canvas rotation are power-user features.
+- **System Bar Controls.** Manage the status bar, navigation bar, and display cutout areas right alongside orientation.
+- **Performance Diagnostics.** The settings page lists every listener subscribed by the active configuration. Policies are pre-compiled so only required listeners spin up, and they unsubscribe the instant you leave that stage.
 
-## 三套配置模式
+## Three Configuration Tiers
 
-**简单配置** 选项最少，够大多数人用。**高级配置** 把初始方向和运行期间的旋转分开。**哥哥科技模式** 开放全部能力，也是唯一能用系统建议方向的模式。三套各自保存，切换时互不覆盖。
+**Simple Mode** keeps options minimal—plenty for most users. **Advanced Mode** separates initial entry orientation from active runtime rotation. **Bro-Tech Mode** unlocks the entire engine and is the only tier with access to system proposed rotation. All three tiers save independently, so switching between them never overwrites your other setups.
 
-## Android 和 iOS 的区别
-Android 现成的方向指令很丰富，系统建议方向也是非常好的接口；iOS 通过多个信息源的交叉来虚拟判定旋转锁是否打开，由引擎按设备姿态与系统旋转锁状态协同处理。所以 iOS 的“系统建议方向”和“重力传感器”虽然原理、耗电差别很大，实际都是 APP 自己弄清朝向、自己动手转屏。iPad 上还能在不声明“始终全屏”的情况下完成转屏，无需牺牲小窗功能。
+## Android vs. iOS Differences
+Android offers a rich menu of built-in orientation directives alongside its excellent proposed-rotation API. On iOS, the engine cross-references multiple signal sources to virtually infer whether the system rotation lock is engaged, coordinating device posture with lock state behind the scenes. Consequently, while "System Proposed Rotation" and "Gravity Sensor" on iOS differ drastically in mechanism and battery draw, both ultimately mean the app determines orientation and drives rotation itself. Better still, on iPad it can rotate without declaring `UIRequiresFullScreen`, so you never have to sacrifice Split View or Slide Over multitasking.
 
-打个比方，Android 给的是菜单，APP 按名字点菜；iOS 要的是清单，APP 只能报“允许哪几个方向”。引擎把每一种原语翻译成两件事：清单里写什么，要不要自己盯着朝向去转。同一套设置在两个平台上都能用。
+Put simply: Android hands you a menu where the app orders by name; iOS asks for a checklist where the app can only declare "which orientations are allowed." The engine translates every primitive into two things—what goes on the allowed list, and whether the app needs to actively watch posture and rotate on its own. That way, the exact same configuration works seamlessly across both platforms.
 
-## 三个小 Tips
+## Three Quick Tips
 
-**1. 性能诊断很透明，有什么说什么**
+**1. Honest, Transparent Performance Diagnostics**
 
-设置页里有一块只读的诊断区，当前配置实际开了什么，一条条照实翻译、显示给用户：哪些监听开着，哪些没开，三个阶段分别用什么方式旋转。重力传感器要是在后台干活，它不会瞒着你。嫌费电，回设置里换一种方式就行。
+The settings screen includes a read-only diagnostics section that spells out exactly what your active config is running—line by line, with no black boxes: which listeners are active, which are off, and what rotation strategy each of the three stages uses. If the gravity sensor is working under the hood, it tells you straight up. Worried about battery? Just head back into settings and pick a lighter mode.
 
-**2. 安卓 17 的平板限制**
+**2. Android 17 Large-Screen Restrictions**
 
-应用以 Android 17（API 37）为目标版本时，在最小宽度 600dp 及以上的屏幕上（平板、展开的折叠屏），系统默认不理会应用指定的方向。想完全发挥所有功能，要把应用声明成游戏；用户也可以在系统的宽高比设置里手动放开。
+When an app targets Android 17 (API 37), the OS ignores app-requested orientations by default on screens with a smallest width of 600dp or more (tablets and unfolded foldables). To unlock full window-orientation control on those devices, the app must be declared as a game—or users can manually opt back in via the system's aspect-ratio settings.
 
-这是系统的规定，不是插件的问题，何况大屏设备的窗口本来就更多由系统来管。手机不受这条限制，在手机上它照样很能打。
+This is an Android platform policy rather than a plugin limitation—and on large screens, windowing is increasingly meant to be OS-managed anyway. Phones are completely exempt, so on handsets this engine still packs its full punch.
 
-**3. 常规功能不输别人，还有两手巧招**
+**3. Everything Standard, Plus Two Clever Tricks**
 
-系统开放的旋转能力，本插件都用足了。除此之外还有：
+Every rotation capability the OS exposes is pushed to its full potential here. Beyond that, you get two extra tricks up your sleeve:
 
-- **阳奉阴违**：窗口不动，只把画面转过去。系统不让窗口转的时候可以用它，本身属于正规方法。
-- **虚拟角度映射**：把手机的握持方向整体偏 90°、180° 或 270°。侧躺着看视频时很方便。
+- **Canvas-Only Rotation ("Malicious Compliance")**: Keeps the window stationary and rotates only the rendered UI canvas. Great for situations where the OS won't let your window rotate—and completely above board.
+- **Virtual Angle Mapping**: Shifts your device's effective grip orientation by 90°, 180°, or 270° globally—super handy when watching videos lying on your side.
 
-## 快速接入
-### 1. 添加依赖
+## Quick Start
+
+### 1. Add the Dependency
 ```yaml
 dependencies:
-  brother_orientation:
-    git:
-      url: https://github.com/ucxn/flutter-rotate.git
-      ref: Bro-Tech
+  bro_rotate: ^1.0.0
 ```
 
-### 2. 初始化
+### 2. Initialize
 
-在 `main()` 里，宿主的本地存储准备好以后、调用 `OrientationPolicy.initialize()` 之前，注入一次配置：
+Inside `main()`, once your host app's local storage is ready and before calling `OrientationPolicy.initialize()`, inject your configuration once:
 ```dart
 BrotherOrientationConfig.configure(
   storage: BrotherOrientationStorage(
@@ -216,42 +212,39 @@ BrotherOrientationConfig.configure(
 await OrientationPolicy.initialize();
 ```
 
-几个参数的说明：
+Parameter breakdown:
 
-- `storage`：键值存储适配器。`containsKey`、`writeAll`、`deleteAll` 可以不传，不传时用 `read`、`write`、`delete` 逐个代替。不注入的话默认是内存存储，重启就丢。
-- `androidSdkInt`：返回当前 Android 的 SDK 版本，用来判断能不能用系统建议方向。不传默认当成 34。
-- `isTablet`：可选，只用来给没有本地配置的新用户挑默认值，默认 `false`。
-- `onAppUpdate`：切换画布旋转角度时，需要宿主从根部重建一次界面，在这里触发。
+- `storage`: Key-value storage adapter. `containsKey`, `writeAll`, and `deleteAll` are optional—if omitted, the engine falls back to calling `read`, `write`, and `delete` individually. If `storage` isn't injected at all, configs default to in-memory storage and reset on restart.
+- `androidSdkInt`: Returns the current Android SDK version, used to check whether system proposed rotation is available. Defaults to `34` if omitted.
+- `isTablet`: Optional. Used only to pick sensible defaults for first-time users without saved preferences. Defaults to `false`.
+- `onAppUpdate`: Called when the canvas rotation angle changes, allowing your host app to trigger a root widget-tree rebuild.
 
-存储键名都集中在 `OrientationKeys` 里。它沿用的是 PiliBro 原来的键名，从旧版本升级的用户，已有配置可以直接接上。
+All storage keys are centralized in `OrientationKeys`. They retain the original PiliBro key names, so users upgrading from older versions carry over their existing settings seamlessly.
 
-不注入 `storage` 时配置只存在内存里，重启就丢。`androidSdkInt` 不传默认按 34 处理。`isTablet` 只用来给新用户挑默认值。`onAppUpdate` 在画面旋转角度改变时重建界面。存储键名沿用 PiliBro 旧版，老配置可以直接接上。
-
-### 3. 打开设置页
+### 3. Open the Settings Page
 ```dart
 Navigator.of(context).push(
   MaterialPageRoute(builder: (_) => const OrientationSettingsPage()),
 );
 ```
 
-`OrientationSettingsPage` 有两个可选参数：
+`OrientationSettingsPage` accepts two optional parameters:
 
-- `slotPresets`：`List<(String, Future<void> Function(int slot))>`。用户在某个槽位点「从零开始」时，会列出这些预设，选中后用对应函数往该槽位写配置。
-- `appBarActionBuilder`：在标题栏中间放一个宿主自己的控件，比如「快速配置」按钮。回调里的 `refresh` 用来让设置页重新读取配置。
+- `slotPresets`: `List<(String, Future<void> Function(int slot))>`. Shown when the user taps **"Start from Scratch"** on a preset slot; picking an item runs its callback to populate that slot.
+- `appBarActionBuilder`: Lets you drop a custom host widget into the center of the app bar (such as a **"Quick Setup"** button). Invoke the provided `refresh` callback to have the settings page reload its configuration.
 
-用户离开设置页时，如果配置有变化，会按最新配置重新应用 APP 的方向。
+When the user leaves the settings page, if anything changed, the engine automatically re-applies the updated app orientation policy.
 
-想加自己的预设或“快速配置”按钮，传 `slotPresets` 和 `appBarActionBuilder` 即可。
+## Integrating with Your Video Player
+This library strictly manages screen orientation. Your player decides *when* to enter or exit fullscreen, while the compiled plan specifies *which* signals you need to listen to. Your player simply needs to:
 
-## 播放器怎么配合
-这个库只处理屏幕方向。何时进出全屏由你的播放器决定，需要订阅哪些信号，编译出的方案里会写明。播放器要做的：
+1. **Read the compiled plan.** Use `OrientationPolicy.brotherPlan` in Bro-Tech Mode, or `OrientationPolicy.plan` in all other modes.
+2. **Subscribe to signals as specified.** Use `OrientationPlatform.proposedRotations` for system proposed rotation and `OrientationPlatform.gravityRotations(angle)` for the gravity sensor.
+3. **Apply stage transitions.** Call the corresponding apply methods when entering or leaving the video page and fullscreen mode.
+4. **Clean up on exit.** Call `OrientationPolicy.restoreApp()` when leaving the player so other pages aren't affected.  
 
-1. 读取方案。哥哥科技模式读 `OrientationPolicy.brotherPlan`，其他模式读 `OrientationPolicy.plan`。
-2. 按方案订阅信号。系统建议方向用 `OrientationPlatform.proposedRotations`，重力用 `OrientationPlatform.gravityRotations(angle)`。
-3. 进出视频页和全屏时调用对应的应用方法。
-4. 离开播放器时调用 `OrientationPolicy.restoreApp()`，免得影响其他页面。  
-完整写法可以参考 PiliBro 的播放控制器。
+For a complete end-to-end reference, check out PiliBro's video playback controller.
 
-## 许可协议
+## License
 
-无论哪种使用方式，都必须保留“哥哥科技”的显著署名。授权路径和细则见 [LICENSE](LICENSE.md)。
+Regardless of how you use this project, prominent attribution to **哥哥科技** must be preserved. See [LICENSE](LICENSE) for full licensing paths and terms.

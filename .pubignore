@@ -1,0 +1,17 @@
+.dart_tool/
+build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+.build/
+.swiftpm/
+.githooks/
+.github/
+example/android/
+example/ios/
+example/test/
+example/.metadata
+example/analysis_options.yaml
+example/build/
+example/.dart_tool/

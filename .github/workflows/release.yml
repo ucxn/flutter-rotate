@@ -77,8 +77,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
-          mv dist/app-release.apk "dist/brother_orientation_example_${TAG}_android.apk"
-          mv dist/example-ios-unsigned.ipa "dist/brother_orientation_example_${TAG}_ios_unsigned.ipa"
+          mv dist/app-release.apk "dist/bro_rotate_example_${TAG}_android.apk"
+          mv dist/example-ios-unsigned.ipa "dist/bro_rotate_example_${TAG}_ios_unsigned.ipa"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --generate-notes
           else

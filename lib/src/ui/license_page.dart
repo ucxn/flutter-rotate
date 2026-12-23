@@ -1,8 +1,10 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, rootBundle;
 
-const _kLicenseAsset = 'packages/brother_orientation/LICENSE.md';
+const _kLicenseAsset = 'packages/bro_rotate/LICENSE.md';
 final _kTexBold = RegExp(r'\\textbf\{([^}]+)\}');
 final _kBrTag = RegExp(r'<br\s*/?>', caseSensitive: false);
 final _kTableSep = RegExp(r'^\|[\s:|\-]+\|$');
@@ -227,8 +229,11 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
 
   Widget _renderBlock(_MdBlock block, ThemeData theme) {
     final cs = theme.colorScheme;
-    final bodyStyle = (theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14))
-        .copyWith(height: 1.65, color: cs.onSurface);
+    final bodyStyle =
+        (theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14)).copyWith(
+          height: 1.65,
+          color: cs.onSurface,
+        );
 
     switch (block) {
       case _MdDivider():
@@ -270,7 +275,8 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
                   child: Text.rich(
                     _buildInline(
                       text,
-                      (theme.textTheme.titleMedium ?? const TextStyle(fontSize: 16.5))
+                      (theme.textTheme.titleMedium ??
+                              const TextStyle(fontSize: 16.5))
                           .copyWith(fontWeight: FontWeight.w700, height: 1.35),
                       cs,
                     ),
@@ -304,9 +310,7 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
           decoration: BoxDecoration(
             color: cs.primaryContainer.withValues(alpha: 0.42),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: cs.primary.withValues(alpha: 0.25),
-            ),
+            border: Border.all(color: cs.primary.withValues(alpha: 0.25)),
           ),
           child: Column(
             children: [
@@ -352,9 +356,7 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
               topLeft: Radius.circular(3),
               bottomLeft: Radius.circular(3),
             ),
-            border: Border(
-              left: BorderSide(color: cs.primary, width: 3),
-            ),
+            border: Border(left: BorderSide(color: cs.primary, width: 3)),
           ),
           child: Text.rich(_buildInline(text, bodyStyle, cs)),
         );
@@ -369,7 +371,10 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
                 Container(
                   constraints: const BoxConstraints(minWidth: 22),
                   margin: const EdgeInsets.only(top: 2, right: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.primaryContainer.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(6),
@@ -394,9 +399,7 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
                     shape: BoxShape.circle,
                   ),
                 ),
-              Expanded(
-                child: Text.rich(_buildInline(text, bodyStyle, cs)),
-              ),
+              Expanded(child: Text.rich(_buildInline(text, bodyStyle, cs))),
             ],
           ),
         );
@@ -443,7 +446,9 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
                           cellStyle.copyWith(fontWeight: FontWeight.w700),
                           cs,
                         ),
-                        textAlign: c < aligns.length ? aligns[c] : TextAlign.left,
+                        textAlign: c < aligns.length
+                            ? aligns[c]
+                            : TextAlign.left,
                       ),
                     ),
                 ],
@@ -468,7 +473,9 @@ class _BrotherLicensePageState extends State<BrotherLicensePage> {
                             cellStyle,
                             cs,
                           ),
-                          textAlign: c < aligns.length ? aligns[c] : TextAlign.left,
+                          textAlign: c < aligns.length
+                              ? aligns[c]
+                              : TextAlign.left,
                         ),
                       ),
                   ],
@@ -692,8 +699,8 @@ List<_MdBlock> _parseBlocks(String raw) {
           c.startsWith(':') && c.endsWith(':')
               ? TextAlign.center
               : c.endsWith(':')
-                  ? TextAlign.right
-                  : TextAlign.left,
+              ? TextAlign.right
+              : TextAlign.left,
       ];
       i += 2;
       final rows = <List<String>>[];
@@ -716,7 +723,9 @@ List<_MdBlock> _parseBlocks(String raw) {
         final t = rawLine.trim();
         if (t.isEmpty) {
           // keep paragraph continuation if next non-empty line is indented
-          if (i + 1 < n && lines[i + 1].startsWith('   ') && lines[i + 1].trim().isNotEmpty) {
+          if (i + 1 < n &&
+              lines[i + 1].startsWith('   ') &&
+              lines[i + 1].trim().isNotEmpty) {
             if (!buf.toString().endsWith('\n')) buf.write('\n');
             buf.write('\n');
             i++;

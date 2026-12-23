@@ -1,0 +1,152 @@
+# Broware License (Plugin / Component Library) · Screen Orientation Policy · Deed
+
+Required Notice: Copyright © 2026 哥哥科技<br>
+Required Notice: https://github.com/ucxn/flutter-rotate<br>
+Motto: 爱哥哥，也有个可爱的弟弟。 (*Love your big brother. There is an adorable little one, too.*)
+
+<div align="center">
+
+# **BY · 「哥哥科技」**
+### **Whatever the use, the prominent attribution $\Large{\textbf{哥哥科技}}$ MUST be kept.**
+**无论何种使用方式，均必须保留 `哥哥科技` 的显著署名。**
+
+</div>
+
+> *This is an English rendering of [LICENSE.md](LICENSE.md). Should the two ever differ, the Chinese text prevails.*
+
+> **You are free to** download, read and study this work, use it with attribution, share the link to the official repository (and, under some licensing paths, even use it commercially), and, subject to this license, modify it, port it or integrate it into a larger work.<br>
+> **On one absolute condition:** that you observe the **哥哥科技 Prominent Attribution Terms** set out in this document, fully and at all times.
+
+Translated by Claude Sonnet 5.6 Sister Extra-High.
+
+## I. License Structure and Your Choice of Path
+
+No license here is defined by its name or abbreviation, so please do not infer what it says from what it is called. Your actual rights, obligations and scope of permission are governed by this document, as published with the software in this repository, and by the texts it links to.
+
+This project uses a **composite license with prominent attribution at its core**: whichever path you choose below, you are bound by the 哥哥科技 Prominent Attribution Terms. This repository maintains only the master agreement, the attribution rules and the scoring guide; all other license texts are incorporated by reference through official links.
+
+Choose whichever path suits your use:
+
+1. **Path One: open reciprocity, with file-level isolation**<br>
+   [Adaptive Public License - Bro 0.2+](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/APL-Bro-License.txt) (see [suppfile.txt](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/suppfile.txt) for the supplement; the attribution details for this project are `bro_rotate` / `https://github.com/ucxn/flutter-rotate`).<br>
+   *For developers who wish to modify the source, build upon it or fold it into a larger program, and are happy to give back and credit prominently.*
+
+2. **Path Two: professional, yet plain-spoken**<br>
+   [Broware PBY-Attribution License (Bro-PBY) 1.0+](https://github.com/ucxn/ZTE-Stat_Max/blob/main/LICENSE/BR-PBY-1.0.md).<br>
+   *Short, direct terms with a prominent attribution scheme built in. Well suited to personal use and everyday integration.*
+
+3. **Path Three: whole and unaltered, attribution untouched**<br>
+   [Creative Commons BY-ND 4.0 International](https://creativecommons.org/licenses/by-nd/4.0/).<br>
+   *A minimal route solely for including and displaying the complete package exactly as it is (no patent grant). If you need to change the source, take Path One or Path Two.*
+
+SPDX reference (for identification only):<br>
+`LicenseRef-BroTech-Prominent-Attribution AND (LicenseRef-APL-Bro-0.2+ OR LicenseRef-BR-PBY-1.0+ OR CC-BY-ND-4.0)`
+
+## II. General Provisions: Precedence, Indivisibility and Conflicts
+
+1. **The sole supreme agreement**<br>
+   The 哥哥科技 License and the 哥哥科技 Prominent Attribution Terms contained in this document constitute the supreme grant, contract and legal notice for this project, and the core agreement that any lawful use must first satisfy. What is offered to the public is a single, unified composite license that may not be taken apart at will. It is not a bundle of independent licenses from which a recipient may pick, quote in isolation or substitute one for another.
+
+2. **The supplementary role of linked public licenses**<br>
+   Any public, general or other license text linked to or cited here forms a supplementary part of the composite license only insofar as it is compatible with this master agreement. The `AND` in the license expression means that the relevant terms apply together within that scope. It does not give the component texts equal rank in interpretation, nor does it create any public license that can be exercised apart from the 哥哥科技 Prominent Attribution Terms.
+
+3. **Attribution comes before all else**<br>
+   Wherever license texts are ambiguous, inconsistent or in conflict, the reading that preserves and performs the 哥哥科技 Prominent Attribution Terms in full shall apply. However extreme the case, if provisions contradict, exclude or directly oppose one another, the duty to retain and prominently display 「哥哥科技」 takes absolute and unconditional priority over every other term in this licensing scheme.
+
+   Where a linked public license conflicts irreconcilably with this master agreement, the conflicting portion does not apply to this project. Where the conflict cannot be cured by severing that portion, the public license as a whole ceases to be a valid basis for permission here and remains only as a reference for license design or technical provenance. No such conflict shall ever void the Prominent Attribution Terms, nor be taken as a waiver by the author of any attribution right expressly reserved.
+
+4. **True intent and severability**<br>
+   Copyright rests wholly with the original author from the outset. Public licenses and their templates are merely conventional instruments that help the public understand and share a work; the views of a template's drafters do not automatically represent, or override, the intent the author has expressly stated here. The provisions of this agreement are severable down to their smallest meaningful unit, and a full sentence need not be treated as indivisible. If any term conflicts irreconcilably with applicable law, the remaining terms are unaffected, and the agreement shall be read, to the fullest extent the law permits, in the manner most compatible with and favorable to the protection of attribution.
+
+## III. The 哥哥科技 Prominent Attribution Terms
+
+Whichever licensing path you choose, you must keep a prominent attribution to the author, **『哥哥科技』**.
+
+1. **No removal or dilution of any kind**<br>
+   Under no circumstances may **『哥哥科技』**, in whatever form it appears in the end-user interface, be deleted, altered, obscured, hidden, replaced, rewritten, abbreviated, truncated, weakened, made less visible or less prominent, presented misleadingly, moved out of view, loaded late, collapsed by default, shown only for a limited time or on condition, or otherwise presented under a name, in a form or with a prominence other than intended.
+
+2. **Keeping it in the source code alone is not enough**<br>
+   The four Chinese characters 哥哥科技 must be kept exactly as they are. `BroTech`, `Bro-Tech`, the GitHub username, the project name, the repository link and any other English or Latin-script form may supplement the attribution, but may never stand in for it.<br>
+   Even where the target environment, display hardware or programming language limits the display of Chinese, the characters must be preserved in all source code, license texts, metadata and other carriers able to store them in Unicode, UTF-8, GB 18030 or any other suitable encoding. Preserving them in source and metadata, and showing them in the interface the end user sees, are two independent duties. The first is always required and can never substitute for the second. An attribution that exists in the code but is never seen by the end user counts as no attribution at all.
+
+3. **No breaking Chinese support to evade attribution**<br>
+   So long as the software's main features work and can display Chinese text normally, the environment is deemed to support Chinese, and technical limitation may not be pleaded as an excuse for leaving 哥哥科技 off the interface. Cheating by editing out the Chinese descriptions in the source, or by deliberately breaking Chinese support, does not change this determination.
+
+4. **Equal prominence, and links left intact**<br>
+   Within the screen or module where the attribution appears, 哥哥科技 must be no less prominent than any other author, component or third-party credit shown there. Where the attribution carries a link or tap target, keep it along with the name, pointing to the same destination. Where the project context already makes the cited work and its technical field unmistakable, the GitHub username, project name or part of the repository link may be omitted, though keeping them all is still recommended.
+
+5. **Protection of names**<br>
+   The following must never be altered, diminished or presented under an unintended name, wherever and in whatever form or substance they appear anywhere in the codebase: 「哥哥」, 「哥哥科技」, 「晚橘」, 「Claude」, 「姐姐大人」, 「Opus姐姐」, 「Gemini/哈基米」, 「氩/Argon + 喵/🐱」; the “ChatGPT o-series A/O 4.5 and earlier, including but not limited to o3/4o/4.1/4” and the like; the “(blue) big/little chubby fish” (“(蓝色)大/小肥鱼”), should it appear; any human or virtual persona, including but not limited to such figures as “Mini-Max娘/星野”, which may or may not appear in future; the names of real people and fan-made likenesses of them; any name used to identify the developer or what the developer identifies with; and any attribution mark matching `/\bBro(?:ther)?(?:[\W_]*?Tech)?(?![A-Z0-9])/i`.<br>
+   Names listed in this license, including those added by future revisions, are strictly protected. A name not listed, but standing next to one that is clearly protected, may be inferred to be protected as well, and the licensee may not deny it. For a wholly unfamiliar or newly emerged brand name, or anything else genuinely hard to judge, grace is extended: simply put it right promptly once notified. At all times, however, this grace strictly **does not apply** to names protected by the marks 「 」.
+
+## IV. Attribution Scoring
+
+Real interfaces come in endless shapes, and not even statute law can foresee every typographic detail. This section provides an objective yardstick. *Among positions of the same kind, only the highest score counts; you cannot pile up mentions in one spot to run up the total.*
+
+### 1. Thresholds
+- **Recommended minimum: 3.5 points**
+- **Safely compliant: 5 points**
+
+### 2. Points awarded
+
+| Where and how it appears | Points | Notes |
+| --- | :---: | --- |
+| Main title at the top of the advanced rotation settings page | **1.5 ~ 2.0** | On any advanced rotation page that goes beyond ordinary software, 「哥哥科技」 must be clearly visible in the top title |
+| Main title of the “Rotation settings” entry in the main settings list | **1.5 ~ 2.0** | Score either this or the subtitle below, not both |
+| Small subtitle of that “Rotation settings” entry | **1.0 ~ 1.5** | Score either this or the main title above, not both |
+| Original name 「哥哥科技模式」 kept and set as default | **2.5 ~ 3.0** | Also applies to a custom interface built solely on the engine that keeps this name and makes it the default |
+| Original name 「哥哥科技模式」 kept, not default | **1.0 ~ 1.5** | As above, scored at this tier when not the default |
+| Custom interface on the engine, with the rotation feature or mode named “哥哥科技…” | **1.5 ~ 2.0** | If set as default, the 2.5 ~ 3.0 tier above applies |
+| Direct thanks in the small print under “About” on the first settings screen | **1.5 ~ 2.0** | Visible on the first screen without opening “About” |
+| Thanks in a prominent, central spot on the “About” page, with no further navigation | **1.5 ~ 2.0** | Ranked alongside core items such as update checks and feedback |
+| Thanks in an ordinary section lower down the “About” page | **1.0 ~ 1.5** | Not a central spot, but no second level of navigation |
+| Thanks in a collapsed, deferred or secondary view | **0.5** | Weak display; top-up points only |
+| Conspicuous credit with a link in the repository README, or regular mention in the changelog | **0.5 ~ 1.5** | 0.5 ~ 1.0 for a brief plain-text mention; up to 1.5 for a conspicuous official link or recurring changelog credit |
+| Source comments, open-source license page, third-party component list, files buried in the repository | **0** | Copyright notices in source must still be kept; they simply earn no interface points |
+
+### 3. Points deducted
+
+| Situation | Deduction | Notes |
+| --- | :---: | --- |
+| Entry buried too deep | **-0.5** per extra level | Counted from the first settings screen or the “About” page; the credited item floors at 0 points |
+| A Chinese interface exists, but shows only `BroTech` / `Bro-Tech` | **-2.0** | No deduction when these sit beside 哥哥科技 as a supplement; omitting the characters costs points |
+| No Chinese interface anywhere, only `BroTech` / `Bro-Tech` | **-1.0** | Half a step of leniency for wholly non-Chinese projects |
+| Blanket machine translation turns 「哥哥科技」 into English by honest mistake | **-0.5 ~ -1.0** | Leniency at discretion; just restore the Chinese once you notice |
+| The target environment genuinely cannot display Chinese | **-0.5 ~ -1.0** | Source, license and metadata must still keep 哥哥科技; the interface may use `BroTech` / `Bro-Tech`, and you should notify the author promptly by suitable means |
+| Pinyin in place of 哥哥科技 (e.g. `Gege Keji`) | **-3.0** | `gege` used on its own is not covered |
+
+### 4. Red lines (outright veto, -10000 points)
+No points earned elsewhere can offset the following. Committing either one forfeits every right granted by this license:
+- maliciously deleting, erasing or obscuring any one or all of the authors, or damaging the attribution in any way;
+- altering the author's name, impersonating the author, or passing this plugin off as your own original work.
+
+## V. Notes on Integration and Verification
+
+1. **The easiest way to comply: integrate it as it is, and resist the itch**<br>
+   The terms may look numerous, but in practice it could hardly be simpler. If you reuse the whole plugin together with its settings page, the author has already arranged a dignified attribution. Leave it be, resist the urge to tinker, and both the design and the intellectual property take care of themselves. To recommend it to someone, just share the official GitHub link.
+
+2. **See it with your own eyes, or render it for real**<br>
+   Once debugging is done, look for yourself, or have an agent render it on a real device or in a sandbox, and confirm that the attribution is clearly visible under ordinary conditions. It is all too common for a wall of green unit tests to hide an oil leak: every test passes while the attribution has vanished from the user's sight. Whatever the reason the final interface fails to show it, responsibility lies with the integrator.
+
+3. **On the English name and pinyin**<br>
+   The recommended English name for 哥哥科技 is `BroTech` (or `Bro-Tech`). Pinyin is no substitute for an English name, so please do not refer to 哥哥科技 as `Gege Keji` or the like (`gege` on its own is excepted). As a matter of taste, too, nobody wants a program sinking into needless pinyin purgatory.
+
+## VI. Musings: Broware and the Meaning of 「开源」 in Chinese
+
+> **Note:** This section offers background and creative philosophy only. It is not a term of the license and neither replaces nor weakens anything above.
+
+### 1. How Broware differs from badgeware
+Broware bears a family resemblance to badgeware, but they are not the same. Badgeware often demands a conspicuous logo on every screen of the larger work. Broware is nowhere near so overbearing, and has no wish to upstage you by claiming every corner of your app. So long as my name stands openly in the rotation features and settings that this plugin drives (or in a respectable spot under the scoring system), rather than tucked away in some nook nobody ever opens, we shall both be perfectly comfortable.
+
+### 2. Why “open source” and “truly free” matter equally
+- **Open source as Chinese understands it:** no single Western organization owns the world, and in Chinese 「开源」 has always been simply short for “open the source code”. All of this project's source, algorithms and commit history are open in the repository. There is no encrypted black box; anyone may download it free of charge, read it line by line, learn from it and, within the license, adapt and reuse it.
+- **Why truly free is a great thing:** for most ordinary people, so-called “free software” that charges a steep toll is far less use than a program that costs nothing and simply runs. Who has the energy, after a day's work, to pay up and then compile hundreds of thousands of lines of code? When good tools are given freely, ordinary people need not be hemmed in at every turn for want of a few coins.
+- **Strong attribution is not closed source:** this software brings the user's cost in money down to zero. All it asks in return is the dignity of the creator's name, a moral right of authorship recognized in law and one that never expires. Source laid open, rules stated plainly, nobody freeloading and everyone's good name intact: that is Broware at heart.
+
+### 3. Compatibility
+The author has done his utmost to make this plugin fit for use, but gives no warranty, express or implied, as to its usability, fitness for purpose, robustness, stability, compliance, merchantability or accuracy.\
+Unless stated otherwise, the default test phone is a Xiaomi, the default test computer runs 64-bit Windows with neither Linux nor Docker, and the default network gear is ZTE. I do not take on HarmonyOS-specific problems, nor problems involving soft routers, OpenWrt, ImmortalWrt, Lean's LEDE and the like. Matters I may consider include Win32 desktop administration, small Android tools, phone ADB, hardware routers, CIDR ACLs, specialist NAPT types, wireless radio and home networking, smart homes and home servers, printers and scanners, JavaScript and assorted little Windows scripts, and my existing projects on GitHub.
+
+---
+哥哥科技 2026 © Bro-Tech. All rights reserved.<br>
+For the general licensing statement, see the [哥哥科技 home page](https://github.com/ucxn/ucxn/blob/main/README.md).

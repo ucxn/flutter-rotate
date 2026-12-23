@@ -1,8 +1,9 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:io' show Platform;
 
-import 'package:brother_orientation/src/orientation_policy.dart';
-import 'package:brother_orientation/src/orientation_storage.dart';
-import 'package:brother_orientation/src/ui/ios_orientation_settings.dart';
+import 'package:bro_rotate/src/orientation_policy.dart';
+import 'package:bro_rotate/src/orientation_storage.dart';
+import 'package:bro_rotate/src/ui/ios_orientation_settings.dart';
 import 'package:flutter/material.dart';
 
 class SystemBarSettingsPage extends StatefulWidget {
