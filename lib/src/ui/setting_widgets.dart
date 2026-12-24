@@ -50,12 +50,30 @@ class BrotherSelectDialog<T> extends StatelessWidget {
   }
 }
 
+Widget brotherSmallSwitch({
+  required bool value,
+  required ValueChanged<bool> onChanged,
+}) => Align(
+  widthFactor: 0.8,
+  heightFactor: 0.8,
+  child: Transform.scale(
+    scale: 0.8,
+    child: Switch(
+      padding: EdgeInsets.zero,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      value: value,
+      onChanged: onChanged,
+    ),
+  ),
+);
+
 class BrotherSwitchItem extends StatefulWidget {
   final String title;
   final String? subtitle;
   final String setKey;
   final bool defaultVal;
   final ValueChanged<bool>? onChanged;
+  final bool large;
 
   const BrotherSwitchItem({
     super.key,
@@ -64,6 +82,7 @@ class BrotherSwitchItem extends StatefulWidget {
     required this.setKey,
     this.defaultVal = false,
     this.onChanged,
+    this.large = false,
   });
 
   @override
@@ -101,11 +120,19 @@ class _BrotherSwitchItemState extends State<BrotherSwitchItem> {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
+    if (widget.large) {
+      return SwitchListTile(
+        title: Text(widget.title),
+        subtitle: widget.subtitle == null ? null : Text(widget.subtitle!),
+        value: _val,
+        onChanged: _toggle,
+      );
+    }
+    return ListTile(
       title: Text(widget.title),
       subtitle: widget.subtitle == null ? null : Text(widget.subtitle!),
-      value: _val,
-      onChanged: _toggle,
+      trailing: brotherSmallSwitch(value: _val, onChanged: _toggle),
+      onTap: () => _toggle(!_val),
     );
   }
 }

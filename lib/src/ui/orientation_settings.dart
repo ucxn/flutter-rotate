@@ -483,7 +483,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             },
           );
           return AlertDialog(
-            title: const Text('竖着转自动退出适用于哪些全屏'),
+            title: const Text('转竖着自动退出适用于哪些全屏'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1075,12 +1075,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     required int current,
     required int bit,
     String? subtitle,
-  }) => SwitchListTile(
-    title: Text(title),
-    subtitle: subtitle == null ? null : Text(subtitle),
-    value: current & bit != 0,
-    onChanged: (value) => _toggleBrotherMaskBit(key, current, bit, value),
-  );
+  }) {
+    final on = current & bit != 0;
+    return ListTile(
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: brotherSmallSwitch(
+        value: on,
+        onChanged: (value) => _toggleBrotherMaskBit(key, current, bit, value),
+      ),
+      onTap: () => _toggleBrotherMaskBit(key, current, bit, !on),
+    );
+  }
 
   Widget _broGroup(ColorScheme cs, List<Widget> children) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
@@ -1204,12 +1210,19 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           onTap: _editBrotherAllowedMask,
         ),
         _nestedBox(cs, [
-          SwitchListTile(
+          ListTile(
             title: const Text('重力 / 系统建议方向遵守旋转锁定'),
             subtitle: const Text('仅在使用重力传感器或系统建议方向时生效：系统旋转锁定开启时不自动跟转'),
-            value: phase.gravityFollowSystemLock,
-            onChanged: (value) => _writeBrotherPhase(
-              phase.copyWith(gravityFollowSystemLock: value),
+            trailing: brotherSmallSwitch(
+              value: phase.gravityFollowSystemLock,
+              onChanged: (value) => _writeBrotherPhase(
+                phase.copyWith(gravityFollowSystemLock: value),
+              ),
+            ),
+            onTap: () => _writeBrotherPhase(
+              phase.copyWith(
+                gravityFollowSystemLock: !phase.gravityFollowSystemLock,
+              ),
             ),
           ),
           if (_brotherPhase != BrotherOrientationPhase.app)
@@ -1525,14 +1538,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             },
           ),
           _selectTile(
-            title: '手动进入的全屏：判断竖置所用的信号',
+            title: '手动进入的全屏：退出确认所用的信号',
             subtitle: _signalMaskLabel(
               OrientationPref.brotherManualExitSignalMask,
             ),
             onTap: () => _editSignalMask(
               OrientationKeys.brotherManualExitSignalMask,
               OrientationPref.brotherManualExitSignalMask,
-              '手动进入的全屏：判断竖置所用的信号',
+              '手动进入的全屏：触发退出所用的信号',
             ),
           ),
           _selectTile(
@@ -1800,7 +1813,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     thickness: 0.9,
     indent: 16,
     endIndent: 16,
-    color: cs.error.withValues(alpha: 0.28),
+    color: cs.tertiary.withValues(alpha: 0.38),
   );
 
   Widget _nestedBox(ColorScheme cs, List<Widget> children) => Padding(
@@ -1822,6 +1835,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   );
 
   Widget _manualVirtualLockTile() => BrotherSwitchItem(
+    large: true,
     title: '应用内虚拟旋转锁',
     subtitle: '开启后当作系统旋转锁开着，只影响本应用',
     setKey: OrientationKeys.manualVirtualLock,
@@ -1934,7 +1948,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           ),
         ),
         BrotherSwitchItem(
-          title: 'APP 重力传感器遵守系统旋转锁定',
+          title: 'APP重力传感器遵守系统旋转锁定',
           setKey: OrientationKeys.gravityFollowSystemLock,
           defaultVal: OrientationPref.gravityFollowSystemLock,
           onChanged: (_) => OrientationPolicy.compile(),
@@ -2009,12 +2023,14 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
         ),
       ),
       BrotherSwitchItem(
+        large: true,
         title: '横置时自动进入全屏',
         setKey: OrientationKeys.advancedLandscapeEnter,
         defaultVal: OrientationPref.advancedLandscapeEnter,
         onChanged: (_) => OrientationPolicy.compile(),
       ),
       BrotherSwitchItem(
+        large: true,
         title: '竖置时自动退出全屏',
         setKey: OrientationKeys.advancedPortraitExit,
         defaultVal: OrientationPref.advancedPortraitExit,
@@ -2116,7 +2132,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           ),
         ),
         BrotherSwitchItem(
-          title: 'APP 重力传感器遵守系统旋转锁定',
+          title: 'APP重力传感器遵守系统旋转锁定',
           setKey: OrientationKeys.advancedGravityFollowSystemLock,
           defaultVal: OrientationPref.advancedGravityFollowSystemLock,
           onChanged: (_) => OrientationPolicy.compile(),
@@ -2273,7 +2289,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                     builder: (_) => const SystemBarSettingsPage(),
                   ),
                 ),
-                trailing: Switch(
+                trailing: brotherSmallSwitch(
                   value: OrientationPref.hideStatusBar,
                   onChanged: (v) async {
                     await BrotherOrientationConfig.storage.put(

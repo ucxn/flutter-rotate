@@ -347,10 +347,10 @@ enum BrotherOrientationPhase {
 /// One-shot orientation action executed when entering or resuming a phase.
 enum BrotherDirectionAction {
   /// 保持当前方向，不主动旋转 (`keepCurrent`).
-  keepCurrent('保持当前方向，不主动旋转'),
+  keepCurrent('保持当前方向，不主动旋转(发令)'),
 
   /// 锁定为当前方向 (`systemCurrent`).
-  systemCurrent('锁定为当前方向'),
+  systemCurrent('定格为当前方向'),
 
   /// 恢复 APP 启动前的物理姿态 (`startupDirection`).
   startupDirection('恢复 APP 启动前的物理姿态'),
@@ -359,7 +359,7 @@ enum BrotherDirectionAction {
   video('按视频横竖方向'),
 
   /// 竖屏视频或屏幕长宽比不到 16:9 时竖屏，否则横屏 (`ratio`).
-  ratio('竖屏视频或屏幕长宽比不到 16:9 时竖屏，否则横屏'),
+  ratio('竖屏视频或屏幕接近方形（比例1.2，如折叠屏内屏）时竖屏，否则横屏'),
 
   /// 竖屏 (`portrait`).
   portrait('竖屏'),
