@@ -24,7 +24,7 @@ List<Widget> buildIosSystemBarItems({
   const homeAutoHide = <(int, String)>[
     (0, '跟随底部胶囊开关'),
     (1, '强制常显（关闭自动淡出）'),
-    (2, '强制无操作自动淡出隐身'),
+    (2, '一段时间不操作就自动淡出'),
   ];
 
   String deferEdgesLabel(int mask) {

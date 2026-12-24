@@ -81,7 +81,7 @@ abstract final class BrotherDiagnosticsCompiler {
         plan.enterSignalMask,
         gravityAllowed:
             !plan.windowed.gravityFollowSystemLock || plan.systemAutoRotate,
-        scope: '方向（横置）进入全屏',
+        scope: '旋转进入全屏',
       );
     }
     if (plan.exitTriggerEnabled) {
@@ -90,7 +90,7 @@ abstract final class BrotherDiagnosticsCompiler {
       addTriggerSignals(
         plan.exitSignalMask,
         gravityAllowed: gravityAllowed,
-        scope: '方向（旋转）退出全屏',
+        scope: '方向触发退出全屏',
       );
       if (plan.manualExitConfirmations > 0) {
         addTriggerSignals(
@@ -149,7 +149,7 @@ abstract final class BrotherDiagnosticsCompiler {
           if (candidate.gravityFollowSystemLock && !plan.systemAutoRotate) {
             notes.add('${mode.desc}：系统旋转锁定已开启，改为锁定当前方向');
           } else if (!_supportsProposedRotation) {
-            notes.add('${mode.desc}：系统低于 API 34，无法接收系统建议方向');
+            notes.add('${mode.desc}：系统低于 Android 14，无法接收系统建议方向');
           } else {
             listeners |= BrotherDiagnosticListener.proposedSystem;
           }
@@ -162,7 +162,7 @@ abstract final class BrotherDiagnosticsCompiler {
             mode != BrotherRuntimeMode.inheritRequest &&
             mode != BrotherRuntimeMode.locked) {
           if (!_supportsProposedRotation) {
-            notes.add('${mode.desc}：系统低于 API 34，无法等待首次转动');
+            notes.add('${mode.desc}：系统低于 Android 14，无法等待首次转动');
           } else if (mode == BrotherRuntimeMode.followSystemAllowed &&
               !plan.systemAutoRotate) {
             notes.add('${mode.desc}：系统旋转锁定已开启，不等待首次转动');
@@ -261,7 +261,7 @@ abstract final class BrotherDiagnosticsCompiler {
         !(appPhase && mode == BrotherRuntimeMode.appGravity)) {
       return mode.desc;
     }
-    return '${mode.desc}（APP 常规页面不可用）';
+    return '${mode.desc}（APP 普通页面不可用）';
   }
 
   static Set<int> _possibleAllowedMasks(
@@ -292,9 +292,9 @@ abstract final class BrotherDiagnosticsCompiler {
       phase.allowedMask & plan.effectiveFinalMask,
     ),
     BrotherAllowedBasis.entryAxis =>
-      '${phase.allowedBasis.desc}，受最终方向许可限制：${_maskLabel(plan.effectiveFinalMask)}',
+      '${phase.allowedBasis.desc}（不超出最终允许的方向：${_maskLabel(plan.effectiveFinalMask)}）',
     BrotherAllowedBasis.entryExact =>
-      '${phase.allowedBasis.desc}，受最终方向许可限制：${_maskLabel(plan.effectiveFinalMask)}',
+      '${phase.allowedBasis.desc}（不超出最终允许的方向：${_maskLabel(plan.effectiveFinalMask)}）',
   };
 
   static String _maskLabel(int mask) {
@@ -322,7 +322,9 @@ abstract final class BrotherOrientationDiagnostics {
             if (phase.latchListening) '${phase.name}等待一次性切换',
         if (snapshot.triggerListeners & bit != 0) '方向触发全屏',
       ];
-      return scopes.isEmpty ? '不订阅' : '会订阅：${scopes.join('、')}';
+      return scopes.isEmpty
+          ? '不订阅'
+          : '会订阅：${scopes.join('、')}'; // 前端尽量不用监听这种容易造成误会的词
     }
 
     return [
@@ -332,7 +334,7 @@ abstract final class BrotherOrientationDiagnostics {
       '窗口尺寸变化（仅在屏幕旋转时回调，几乎无开销）：${where(BrotherDiagnosticListener.metrics)}',
       '以上监听只在对应场景里启用、离开即注销：不轮询。',
       '',
-      '【各生命周期】',
+      '【各阶段】',
       for (final phase in snapshot.phases) ..._phaseLines(phase),
       if (snapshot.triggerNotes.isNotEmpty) ...[
         '',

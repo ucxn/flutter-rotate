@@ -120,11 +120,11 @@ enum FullScreenAllowedOrientation {
   /// 仅竖屏 (`portrait`).
   portrait('仅竖屏'),
 
-  /// 只允许进入时那一轴（同为横或同为竖） (`entryAxis`).
-  entryAxis('只允许进入时那一轴（同为横或同为竖）'),
+  /// 只允许和进入时同为横屏或竖屏 (`entryAxis`).
+  entryAxis('进入后只允许同轴旋转'),
 
-  /// 只允许进入时精确那个方向 (`entryExact`).
-  entryExact('只允许进入时精确那个方向');
+  /// 只允许进入时那一个方向 (`entryExact`).
+  entryExact('只允许进入时具体方向');
 
   /// Human-readable description of this option.
   final String desc;
@@ -452,7 +452,7 @@ enum BrotherRuntimeMode {
   alwaysAutoAllowed('忽略系统旋转锁定，限于最终许可'),
 
   /// 只读系统旋转开关：开启时锁定，关闭时四向旋转 (`systemGate`).
-  systemGate('只读系统旋转开关：开启时锁定，关闭时四向旋转'),
+  systemGate('设置方向时看一次旋转锁：锁着就固定，没锁就四向转'),
 
   /// 由 APP 重力传感器控制 (`appGravity`).
   appGravity('由 APP 重力传感器控制'),
@@ -488,10 +488,10 @@ enum BrotherAllowedBasis {
   fixed('固定允许的方向（手工选择）'),
 
   /// 与进入时同大方向 (`entryAxis`).
-  entryAxis('与进入时同大方向'),
+  entryAxis('和进入时同为横屏或竖屏'),
 
   /// 仅限进入时具体方向 (`entryExact`).
-  entryExact('仅限进入时具体方向');
+  entryExact('只能是进入时那一方向');
 
   /// Human-readable description of this option.
   final String desc;

@@ -225,9 +225,9 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                     dense: true,
                     controlAffinity: ListTileControlAffinity.leading,
                     value: startupOnly,
-                    title: const Text('仅冷启动时切入夜间预设'),
+                    title: const Text('只在启动 APP 时换夜间预设'),
                     subtitle: const Text(
-                      '仅作用于后两种切换预设模式：运行中到点或变深色不中途强切，退出夜间仍按原规则生效',
+                      '只对两种“切换预设”有效：使用中到点或变深色也不中途切过去，回到白天照常切回',
                     ),
                     onChanged: (v) async {
                       final next = v ?? false;
@@ -244,9 +244,9 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                     dense: true,
                     controlAffinity: ListTileControlAffinity.leading,
                     value: enterOnLatch,
-                    title: const Text('触发一次性切换时切入夜间预设'),
+                    title: const Text('一次性切换时顺便换夜间预设'),
                     subtitle: const Text(
-                      '仅作用于后两种切换预设模式：满足 APP 普通页一次性切换条件且已到夜间时切入，与上方冷启动选项独立运作',
+                      '只对两种“切换预设”有效：普通页面触发一次性切换且已是夜间时换过去，和上一项互不影响',
                     ),
                     onChanged: (v) async {
                       setDialogState(() => enterOnLatch = v ?? false);
@@ -339,7 +339,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             },
           );
           return AlertDialog(
-            title: const Text('最终方向可能集：取值限制'),
+            title: const Text('最多能转到哪些方向'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -376,18 +376,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
 
   String _manualExitVetoUnlockLabel(int mask) {
     final labels = <String>[
-      if (mask & ManualExitVetoUnlockMask.leaveLandscape != 0) '物理离开横屏',
+      if (mask & ManualExitVetoUnlockMask.leaveLandscape != 0) '手机竖回来后',
       if (mask & ManualExitVetoUnlockMask.videoChange != 0) '切换视频',
       if (mask & ManualExitVetoUnlockMask.manualFullscreen != 0) '手动重进全屏',
     ];
-    final base = labels.isEmpty ? '全部关闭（退出播放页才恢复）' : labels.join('、');
+    final base = labels.isEmpty ? '都不恢复（退出播放页才恢复）' : labels.join('、');
     return mask & ManualExitVetoUnlockMask.lockOnAnyExit != 0
-        ? '$base（含竖屏退出上锁）'
+        ? '$base（竖屏退出也暂停）'
         : base;
   }
 
   Widget _manualExitVetoTile() => _selectTile(
-    title: '手动退出全屏后的自动横屏解锁条件',
+    title: '手动退出全屏后何时恢复自动横屏',
     subtitle: _manualExitVetoUnlockLabel(
       OrientationPref.manualExitVetoUnlockMask,
     ),
@@ -414,18 +414,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             },
           );
           return AlertDialog(
-            title: const Text('手动退出全屏后的自动横屏解锁条件'),
+            title: const Text('手动退出全屏后何时恢复自动横屏'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  item('物理离开横屏姿态', ManualExitVetoUnlockMask.leaveLandscape),
+                  item('手机竖回来后', ManualExitVetoUnlockMask.leaveLandscape),
                   item('切换视频', ManualExitVetoUnlockMask.videoChange),
                   item('手动重进全屏', ManualExitVetoUnlockMask.manualFullscreen),
                   const Divider(),
                   SwitchListTile(
-                    title: const Text('竖屏手动退出全屏也锁定自动横屏'),
-                    subtitle: const Text('关闭时仅横屏手动退出才上锁；开启后无论横竖均直接上锁'),
+                    title: const Text('竖着手动退出也暂停自动横屏'),
+                    subtitle: const Text('默认只有横着手动退出才暂停；开启后横着竖着都暂停'),
                     value: mask & ManualExitVetoUnlockMask.lockOnAnyExit != 0,
                     onChanged: (value) {
                       setDialogState(() {
@@ -648,7 +648,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   Future<void> _editBrotherEnterAction() async {
     final phase = _brotherPhaseConfig;
     final res = await _pickEnum(
-      title: '进入本页面状态时的方向',
+      title: '进入这个阶段时的方向',
       value: phase.enterAction,
       values: _brotherActionValues(resume: false),
       label: (e) => e.desc,
@@ -673,7 +673,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     final phase = _brotherPhaseConfig;
     final res = await showRuntimeModePicker(
       context,
-      title: '运行期间的默认旋转（执行）方式',
+      title: '运行期间的旋转方式',
       value: phase.runtimeMode.index,
       label: _brotherRuntimeLabel,
     );
@@ -747,7 +747,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   Future<void> _editBrotherAllowedBasis() async {
     final phase = _brotherPhaseConfig;
     final res = await _pickEnum(
-      title: '允许方向的确定样子',
+      title: '允许的方向怎么定',
       value: phase.allowedBasis,
       values: BrotherAllowedBasis.values,
       label: (e) => e.desc,
@@ -758,7 +758,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   }
 
   String _directionMaskLabel(int mask) {
-    if (mask == 0) return '空集';
+    if (mask == 0) return '无';
     if (mask == OrientationMask.all) return '全部';
     return [
       if (mask & OrientationMask.portraitUp != 0) '正竖',
@@ -1014,7 +1014,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   Future<int?> _nonNegativeIntDialog({
     required String title,
     required int initial,
-    String helper = '非负整数；不设上限',
+    String helper = '填 0 或更大的整数',
   }) {
     var text = initial.toString();
     return showDialog<int>(
@@ -1064,7 +1064,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     final res = await _nonNegativeIntDialog(
       title: title,
       initial: current,
-      helper: '0 表示无条件满足；大于已选信号数则永远不会触发，不会自动修正',
+      helper: '填 0 表示不需要任何信号；比勾选的信号还多就永远不会触发',
     );
     if (res != null) await _writeBrotherValue(key, res);
   }
@@ -1119,7 +1119,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     return [
       _broGroup(cs, [
         _selectTile(
-          title: '进入本页面周期时的方向',
+          title: '进入这个阶段时的方向',
           subtitle: phase.enterAction.desc,
           onTap: _editBrotherEnterAction,
         ),
@@ -1193,7 +1193,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       ]),
       _broGroup(cs, [
         _selectTile(
-          title: '旋转方向的确定基准',
+          title: '允许方向以什么为准',
           subtitle: phase.allowedBasis.desc,
           onTap: _editBrotherAllowedBasis,
         ),
@@ -1313,7 +1313,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       _broGroup(cs, [
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
-          child: Text('从全屏返回时，可按退出原因分别指定方向，覆盖上面的「从下级周期返回时的方向」。'),
+          child: Text('从全屏返回时，可按退出原因分别指定方向，覆盖上面的「从下级页面返回时的方向」。'),
         ),
         _brotherBitSwitch(
           title: '手动退出：单独指定返回方向',
@@ -1382,7 +1382,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
       _broGroup(cs, [
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
-          child: Text('进入全屏时，可按进入原因分别指定方向，覆盖上面的「进入本生命周期时的方向」。'),
+          child: Text('进入全屏时，可按进入原因分别指定方向，覆盖上面的「进入这个阶段时的方向」。'),
         ),
         _brotherBitSwitch(
           title: '手动进入：单独指定方向',
@@ -1514,7 +1514,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
               final res = await _nonNegativeIntDialog(
                 title: '手动进入的全屏：触发几次才自动退出',
                 initial: OrientationPref.brotherManualExitConfirmations,
-                helper: '0 表示和其他全屏一样，到达目标姿态就退出；填 N 表示要「离开再回到原先」N 次才退出，防止躺着看时误退',
+                helper: '0 表示和其他全屏一样，到达目标姿态就退出；填 N 表示要「转开再转回来」N 次才退出，防止躺着看时误退',
               );
               if (res != null) {
                 await _writeBrotherValue(
@@ -1573,7 +1573,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     const Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Text(
-        '三个父子周期由上到下依次是：APP 普通页面、视频非全屏、视频全屏，共用同一套选项：'
+        '三个阶段一层套一层，由外到内是：APP 普通页面、视频非全屏、视频全屏，共用同一套选项：'
         '进入时的方向、从下级返回时的方向、运行期间的旋转方式。'
         '系统无法原生实现的组合也按您的选择执行，不会被自动改写。'
         '架构设定：哥哥科技，数学分析：Chat模式GPT6，文案定版：Opus姐姐，安卓底层理解&知识：Gemini氩喵，UI：Sonnet 5.6',
@@ -1660,7 +1660,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                         ),
                       ),
                       Text(
-                        '只读 · 静态解释器',
+                        '只读 · 当前配置明细',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: cs.onSurfaceVariant,
@@ -1699,8 +1699,8 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           borderRadius: const BorderRadius.all(Radius.circular(10)),
         ),
         child: SwitchListTile(
-          title: const Text('当前手机是安卓 14+'),
-          subtitle: const Text('缺省按系统真版本决定；关闭可模拟安卓14以下（全局生效，内存缓存布尔值）'),
+          title: const Text('按安卓 14+ 处理'),
+          subtitle: const Text('默认按手机真实版本；关掉可模拟安卓 14 以下（全局生效）'),
           value: OrientationPref.android14Plus,
           onChanged: (v) async {
             await BrotherOrientationConfig.storage.put(
@@ -1823,7 +1823,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
 
   Widget _manualVirtualLockTile() => BrotherSwitchItem(
     title: '应用内虚拟旋转锁',
-    subtitle: '开启后视作系统旋转锁已开，仅影响本应用',
+    subtitle: '开启后当作系统旋转锁开着，只影响本应用',
     setKey: OrientationKeys.manualVirtualLock,
     defaultVal: OrientationPref.manualVirtualLock,
     onChanged: (_) async {
@@ -1970,7 +1970,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     _section('高级配置'),
     const Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Text('高级配置与简单配置分别保存，不互相翻译。部分设置要重新进入播放器或下次启动后才生效。'),
+      child: Text('高级配置和简单配置各存各的，改一边不影响另一边。部分设置要重新进入播放器或下次启动后才生效。'),
     ),
     _blueGroup(cs, [
       _selectTile(
@@ -2130,7 +2130,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
           ),
         ),
         if (Platform.isAndroid && _advancedUsesGravity)
-          _gravityAdvancedTile('滞回、捕获半角、平放融合传感器、采样与延迟等（全局生效）'),
+          _gravityAdvancedTile('判定角度、平放识别、采样频率等（全局生效）'),
       ]),
     ]),
     _blueGroup(cs, [
@@ -2246,7 +2246,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
             ),
             BrotherSwitchItem(
               title: '横屏播放页移除安全边距',
-              subtitle: '公共布局设置；仅影响播放页横屏/美化布局',
+              subtitle: '只影响播放页的横屏和美化布局',
               setKey: OrientationKeys.removeSafeAreaLandscape,
               defaultVal: OrientationPref.removeSafeAreaLandscape,
             ),
@@ -2455,7 +2455,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 ),
               ],
               _selectTile(
-                title: '最终允许方向集合',
+                title: '最终允许的方向',
                 subtitle: OrientationPref.finalDirectionMask == 0
                     ? '关闭'
                     : [

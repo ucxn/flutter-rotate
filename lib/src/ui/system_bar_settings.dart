@@ -19,7 +19,7 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
     (2, '粘性沉浸（划出半透明，约两秒自动缩回）'),
     (3, '影院模式（轻触屏幕任意位置全部唤出）'),
     (4, '全屏贴边绘制（不隐藏系统栏，画面延伸到底下）'),
-    (5, '手动静态指定（仅按显隐开关，不附带沉浸缩回）'),
+    (5, '只按开关显示或隐藏（不会自动缩回）'),
   ];
 
   static const _androidCutouts = <(int, String)>[
@@ -32,8 +32,8 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
 
   static const _androidContrastOptions = <(int, String)>[
     (0, '不干预（保持软件原本设置）'),
-    (1, '强制开启系统垫底'),
-    (2, '强制关闭系统垫底（彻底透明）'),
+    (1, '始终加底色'),
+    (2, '始终不加底色（完全透明）'),
   ];
 
   Future<void> _putAndApply(String key, Object value) async {
@@ -118,14 +118,14 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _pickInt(
-                  title: '挖孔与刘海区延伸策略',
+                  title: '挖孔与刘海区怎么处理',
                   key: OrientationKeys.androidCutoutMode,
                   current: OrientationPref.androidCutoutMode,
                   options: _androidCutouts,
                 ),
               ),
               ListTile(
-                title: const Text('状态栏对比度系统垫底'),
+                title: const Text('状态栏对比度底色'),
                 subtitle: Text(
                   _labelOf(
                     _androidContrastOptions,
@@ -134,14 +134,14 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _pickInt(
-                  title: '状态栏对比度系统垫底（Android 10 起）',
+                  title: '状态栏对比度底色（Android 10 起）',
                   key: OrientationKeys.androidStatusBarContrast,
                   current: OrientationPref.androidStatusBarContrast,
                   options: _androidContrastOptions,
                 ),
               ),
               ListTile(
-                title: const Text('导航栏对比度系统垫底'),
+                title: const Text('导航栏对比度底色'),
                 subtitle: Text(
                   _labelOf(
                     _androidContrastOptions,
@@ -150,7 +150,7 @@ class _SystemBarSettingsPageState extends State<SystemBarSettingsPage> {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _pickInt(
-                  title: '导航栏对比度系统垫底（Android 10 起）',
+                  title: '导航栏对比度底色（Android 10 起）',
                   key: OrientationKeys.androidNavBarContrast,
                   current: OrientationPref.androidNavBarContrast,
                   options: _androidContrastOptions,

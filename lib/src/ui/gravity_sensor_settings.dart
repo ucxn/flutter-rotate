@@ -11,7 +11,7 @@ const _radToDeg = 180.0 / math.pi;
 
 const _flatModeLabels = <int, String>{
   0: '关闭（平放保持原方向）',
-  1: '仅平放懒启（推荐，省电）',
+  1: '平放时才启动（推荐，省电）',
   2: '监听期间常驻（无预热延迟，持续耗陀螺仪电）',
 };
 
@@ -269,12 +269,10 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text(
-                '全局共用（含三个模式），不随预设槽位切换；手动输入均不做任何范围限制；保存时直接换算为底层单位落盘。仅在启用 APP 重力监听时读取并生效。',
-              ),
+              child: Text('三种模式共用，切换槽位不会变。输入不限范围，只在用到 APP 重力传感器时生效。'),
             ),
             _tile(
-              '平放进入滞回',
+              '平放判定缓冲角',
               '${_fmt(flatHystDeg)}°',
               () => _editNumber(
                 index: GravitySensorConfig.flatHystRad,
@@ -284,7 +282,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                 max: 30,
                 divisions: 30,
                 suffix: '°',
-                hint: '建议 0°–30°（默认 5°）。抬起后需放平到「抬起角减滞回」以下才进入平放区；设 0° 卡临界角会频繁开关陀螺仪。底层直接存为弧度。',
+                hint: '抬起之后，要放到比判定角度再低这么多，才重新算平放。建议 0°–30°（默认 5°）；设 0° 时停在临界角度，陀螺仪会反复开关。',
                 toRaw: (v) => v * _degToRad,
               ),
             ),
@@ -293,7 +291,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
               '${_fmt(math.atan(c[GravitySensorConfig.tanSector].toDouble()) * _radToDeg)}°',
               () => _editNumber(
                 index: GravitySensorConfig.tanSector,
-                title: '倾斜四方向捕获半角',
+                title: '横竖判定范围',
                 current:
                     math.atan(c[GravitySensorConfig.tanSector].toDouble()) *
                     _radToDeg,
@@ -301,7 +299,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                 max: 44,
                 divisions: 39,
                 suffix: '°',
-                hint: '建议 5°–44°（默认 25°）。落入各正轴正负半角内即切换，死区为 90°−2×半角；≥ 45° 时相邻 90° 方向会重叠，重叠区优先判为竖屏。底层直接存为 tan 值。',
+                hint: '倾斜到离某个方向这么多度以内就切过去，两个方向之间是缓冲区，停在里面保持原样。建议 5°–44°（默认 25°）；45° 以上会重叠，重叠处按竖屏算。',
                 toRaw: (v) => math.tan(v * _degToRad),
               ),
             ),
@@ -327,21 +325,19 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
               '${_fmt(flatStepDeg)}°',
               () => _editNumber(
                 index: GravitySensorConfig.flatStepRad,
-                title: '平放转动切换角',
+                title: '平放时转多少度换方向',
                 current: flatStepDeg,
                 min: 46,
                 max: 85,
                 divisions: 39,
                 suffix: '°',
-                hint: '建议 46°–85°（默认 65°）。平放相对基准转够该角度切到下一方向，回切滞回为 2×切换角−90°；≤ 45° 会反向滞回，≤ 0° 停用平放步进。底层直接存为弧度。',
+                hint: '手机平放着转过这么多度，画面换到下一个方向。平放相对基准转够该角度切到下一方向，回切滞回为 2×切换角−90°；\n建议 46°–85°（默认 65°）；45° 以下会来回跳，0° 及以下关闭。',
                 toRaw: (v) => v * _degToRad,
               ),
             ),
             SwitchListTile(
               title: const Text('切后台自动暂停重力监听'),
-              subtitle: const Text(
-                '在 Activity onStop 注销、onStart 恢复，避免后台挂音频服务时传感器常开；不影响分屏与画中画',
-              ),
+              subtitle: const Text('切到后台就停掉传感器，后台听声音时不费电；分屏和画中画不受影响'),
               value: pauseBg,
               onChanged: (v) =>
                   _save(GravitySensorConfig.pauseInBackground, v ? 1 : 0),
@@ -357,7 +353,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                 max: 1000,
                 divisions: 98,
                 suffix: ' ms',
-                hint: '建议 20–1000 ms（默认 200 ms）。底层直接存为微秒；0 对应系统最快档位（SENSOR_DELAY_FASTEST），实际频率受硬件驱动约束。',
+                hint: '建议 20–1000 ms（默认 200 ms）。填 0 用系统最快档，实际频率看硬件。',
                 toRaw: (v) => (v * 1000.0).round(),
               ),
             ),
@@ -388,12 +384,12 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                 divisions: 60,
                 decimals: 1,
                 suffix: ' m/s²',
-                hint: '建议 0–6 m/s²（默认 1 m/s²，静止重力约 9.81）。三轴合加速度低于此值时丢弃该帧，≤ 0 关闭。底层直接存为带符号平方值。',
+                hint: '手机下坠或剧烈颠簸时读数会变小，低于这个值就忽略。建议 0–6 m/s²（默认 1，静止时约 9.81），三轴合加速度低于此值时丢弃该帧，≤ 0 关闭。',
                 toRaw: (v) => v * v.abs(),
               ),
             ),
             _tile(
-              '平放奇异区屏蔽角',
+              '近竖直时忽略转动',
               '${_fmt(minYawDeg)}°',
               () => _editNumber(
                 index: GravitySensorConfig.minYawProj2,
@@ -403,7 +399,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                 max: 30,
                 divisions: 30,
                 suffix: '°',
-                hint: '建议 0°–30°（默认 12°）。机身顶部接近垂直指天或指地时跳过偏航角计算，仅抬起角拉到约 80°–90° 才可能触发。底层直接存为带符号 sin²。',
+                hint: '手机顶部几乎朝天或朝地时，不计算平放转动，机身顶部接近垂直指天或指地时跳过偏航角计算：抬到 80°–90° 左右才会碰到。建议 0°–30°（默认 12°）。',
                 toRaw: (v) {
                   final s = math.sin(v * _degToRad);
                   return s * s.abs();
@@ -415,7 +411,7 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
               confirmMs == 0 ? '关闭（0 ms）' : '${_fmt(confirmMs)} ms',
               () => _editNumber(
                 index: GravitySensorConfig.confirmDurationNs,
-                title: '切换确认持续时间',
+                title: '方向稳住多久才切换',
                 current: confirmMs,
                 min: 0,
                 max: 1000,
@@ -432,13 +428,13 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
                   : '${_fmt(maxSwingDegPerSec)} °/s',
               () => _editNumber(
                 index: GravitySensorConfig.maxSwingRadPerNs,
-                title: '甩动角速度上限',
+                title: '甩得太快时忽略',
                 current: maxSwingDegPerSec,
                 min: 0,
                 max: 360,
                 divisions: 72,
                 suffix: ' °/s',
-                hint: '建议 60–180 °/s（默认 120 °/s，≤ 0 关闭）。左横甩到右横途中经过竖屏时角速度最大，超过上限即忽略这一帧，避免甩 180° 误触发竖屏退出；停稳后角速度降下来立即生效，无需额外固定延迟。底层直接存为 弧度/纳秒。',
+                hint: '从左横屏甩到右横屏会途经竖屏，转得比这个速度快就忽略，免得误退全屏；手一停马上生效。建议 60–180 °/s（默认 120），0 及以下关闭。',
                 toRaw: (v) => v * _degToRad * 1e-9,
               ),
             ),
@@ -447,13 +443,14 @@ class _GravitySensorSettingsPageState extends State<GravitySensorSettingsPage> {
               batchMs == 0 ? '实时（0 ms）' : '${_fmt(batchMs)} ms',
               () => _editNumber(
                 index: GravitySensorConfig.batchLatencyUs,
-                title: '传感器批处理延迟',
+                title: '传感器攒批上报',
                 current: batchMs,
                 min: 0,
                 max: 2000,
                 divisions: 40,
                 suffix: ' ms',
-                hint: '建议 0–2000 ms（默认 0 ms）。透传系统 registerListener 最大上报延迟，调大允许传感器中枢攒包唤醒以省电，但会增加旋转延迟。底层直接存为微秒。',
+                hint:
+                    '让传感器攒一批数据再上报，调大允许传感器中枢攒包唤醒以省电，转屏反应也越慢。建议 0–2000 ms（默认 0）。',
                 toRaw: (v) => (v * 1000.0).round(),
               ),
             ),
