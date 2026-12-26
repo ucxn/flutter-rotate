@@ -1,6 +1,6 @@
 name: bro_rotate
 description: Orthogonal screen orientation engine for Flutter with per-stage rotation policies, gravity sensor signals and a ready-made settings page for Android and iOS.
-version: 1.0.8
+version: 1.0.7
 homepage: https://github.com/ucxn/flutter-rotate
 repository: https://github.com/ucxn/flutter-rotate
 issue_tracker: https://github.com/ucxn/flutter-rotate/issues

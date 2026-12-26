@@ -20,11 +20,19 @@ class OrientationSettingsPage extends StatefulWidget {
     super.key,
     this.slotPresets = const [],
     this.appBarActionBuilder,
+    this.firstRunBuilder,
   });
+
+  /// Storage key recording whether the first-run guide has been dismissed.
+  static const guideDoneKey = 'orientationGuideDone';
 
   final List<(String, Future<void> Function(int slot))> slotPresets;
   final Widget Function(BuildContext context, VoidCallback refresh)?
   appBarActionBuilder;
+
+  /// Optional widget replacing the policy detail section until [guideDoneKey] is set.
+  final Widget Function(BuildContext context, VoidCallback done)?
+  firstRunBuilder;
 
   @override
   State<OrientationSettingsPage> createState() =>
@@ -63,8 +71,22 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     );
     if (res == null) return;
     await BrotherOrientationConfig.storage.put(key, res.index);
+    if (key == OrientationKeys.orientationPolicyMode) {
+      await BrotherOrientationConfig.storage.put(
+        OrientationSettingsPage.guideDoneKey,
+        true,
+      );
+    }
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
+  }
+
+  Future<void> _finishGuide() async {
+    await BrotherOrientationConfig.storage.put(
+      OrientationSettingsPage.guideDoneKey,
+      true,
+    );
+    if (mounted) setState(() => _presetRev++);
   }
 
   String _hhmm(int minutes) {
@@ -2506,11 +2528,18 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                 ),
               ),
               const Divider(),
-              ...switch (mode) {
-                OrientationPolicyMode.simple => _simpleSettings(cs),
-                OrientationPolicyMode.advanced => _advancedSettings(cs),
-                OrientationPolicyMode.brotherTech => _brotherSettings(cs),
-              },
+              if (widget.firstRunBuilder != null &&
+                  BrotherOrientationConfig.storage.get(
+                        OrientationSettingsPage.guideDoneKey,
+                      ) !=
+                      true)
+                widget.firstRunBuilder!(context, _finishGuide)
+              else
+                ...switch (mode) {
+                  OrientationPolicyMode.simple => _simpleSettings(cs),
+                  OrientationPolicyMode.advanced => _advancedSettings(cs),
+                  OrientationPolicyMode.brotherTech => _brotherSettings(cs),
+                },
             ],
           ],
         ),
