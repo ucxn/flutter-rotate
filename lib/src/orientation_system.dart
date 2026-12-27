@@ -52,14 +52,22 @@ Future<void>? landscapeLeftMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.landscape);
   }
-  return _setPreferredOrientations(4, const [.landscapeLeft], iosMask: 4);
+  return _setPreferredOrientations(
+    4,
+    Platform.isIOS ? const [.landscapeRight] : const [.landscapeLeft],
+    iosMask: 4,
+  );
 }
 
 Future<void>? landscapeRightMode() {
   if (Platform.isAndroid) {
     return _setAndroidOrientation(AndroidRequestedOrientation.reverseLandscape);
   }
-  return _setPreferredOrientations(8, const [.landscapeRight], iosMask: 8);
+  return _setPreferredOrientations(
+    8,
+    Platform.isIOS ? const [.landscapeLeft] : const [.landscapeRight],
+    iosMask: 8,
+  );
 }
 
 Future<void>? fullMode() {
@@ -181,8 +189,10 @@ Future<void>? applyAutoOrientationMask(
     <DeviceOrientation>[
       if (mask & OrientationMask.portraitUp != 0) .portraitUp,
       if (mask & OrientationMask.portraitDown != 0) .portraitDown,
-      if (mask & OrientationMask.landscapeLeft != 0) .landscapeLeft,
-      if (mask & OrientationMask.landscapeRight != 0) .landscapeRight,
+      if (mask & OrientationMask.landscapeLeft != 0)
+        Platform.isIOS ? .landscapeRight : .landscapeLeft,
+      if (mask & OrientationMask.landscapeRight != 0)
+        Platform.isIOS ? .landscapeLeft : .landscapeRight,
     ],
     iosMask: ignoreSystemLock ? (0x100 | mask) : mask,
   );
