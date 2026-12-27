@@ -226,10 +226,11 @@ Navigator.of(context).push(
 );
 ```
 
-想加自己的预设或「快速配置」按钮，可以给 `OrientationSettingsPage` 传这两个可选参数：
+想加自己的预设、首次引导或「快速配置」按钮，可以给 `OrientationSettingsPage` 传这几个可选参数：
 
 - `slotPresets`：`List<(String, Future<void> Function(int slot))>`。用户在某个槽位点「从零开始」时，会列出这些预设，选中后用对应函数往该槽位写配置。
 - `appBarActionBuilder`：在标题栏中间放一个宿主自己的控件，比如「快速配置」按钮。回调里的 `refresh` 用来让设置页重新读取配置。
+- `firstRunBuilder`：首次打开设置页时替换参数区，用来展示设备形态选择或问答式配置向导；问卷设计参考见 [旋转配置向导文档](../docs/wizard.md)。
 
 用户离开设置页时，如果配置有变化，会按最新配置重新应用 APP 的方向。
 

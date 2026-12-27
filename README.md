@@ -228,10 +228,11 @@ Navigator.of(context).push(
 );
 ```
 
-`OrientationSettingsPage` accepts two optional parameters:
+`OrientationSettingsPage` accepts these optional parameters:
 
 - `slotPresets`: `List<(String, Future<void> Function(int slot))>`. Shown when the user taps **"Start from Scratch"** on a preset slot; picking an item runs its callback to populate that slot.
 - `appBarActionBuilder`: Lets you drop a custom host widget into the center of the app bar (such as a **"Quick Setup"** button). Invoke the provided `refresh` callback to have the settings page reload its configuration.
+- `firstRunBuilder`: Replaces the parameter section on first visit so the host can display a device chooser or step-by-step setup wizard. See the [Orientation Setup Wizard Reference](docs/wizard.md) for the complete questionnaire flow.
 
 When the user leaves the settings page, if anything changed, the engine automatically re-applies the updated app orientation policy.
 

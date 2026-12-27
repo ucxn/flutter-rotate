@@ -71,12 +71,6 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     );
     if (res == null) return;
     await BrotherOrientationConfig.storage.put(key, res.index);
-    if (key == OrientationKeys.orientationPolicyMode) {
-      await BrotherOrientationConfig.storage.put(
-        OrientationSettingsPage.guideDoneKey,
-        true,
-      );
-    }
     await OrientationPolicy.compile();
     if (mounted) setState(() {});
   }
