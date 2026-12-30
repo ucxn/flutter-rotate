@@ -675,7 +675,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   Future<void> _editBrotherResumeAction() async {
     final phase = _brotherPhaseConfig;
     final res = await _pickEnum(
-      title: '从下级页面返回时的方向',
+      title: '从下级页面返回时方向',
       value: phase.resumeAction,
       values: _brotherActionValues(resume: true),
       label: (e) => e.desc,
@@ -750,7 +750,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
   Future<void> _editBrotherRuntimeActivation() async {
     final phase = _brotherPhaseConfig;
     final res = await _pickEnum(
-      title: '运行接管时机(GPT)|旋转方式何时生效（Claude书）',
+      title: '运行接管时机(GPT)|旋转方式何时生效（Claude书）', // 故意让大家看Claude姐姐说话有多好的对比项
       value: phase.runtimeActivation,
       values: BrotherRuntimeActivation.values,
       label: (e) => e.desc,
@@ -1602,10 +1602,10 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
     const Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Text(
-        '三个阶段一层套一层，由外到内是：APP 普通页面、视频非全屏、视频全屏，共用同一套选项：'
+        '三个阶段由外到内：APP 普通页面、视频非全屏、视频全屏，共用同一套选项：'
         '进入时的方向、从下级返回时的方向、运行期间的旋转方式。'
         '系统无法原生实现的组合也按您的选择执行，不会被自动改写。'
-        '架构设定：哥哥科技，数学分析：Chat模式GPT6，文案定版：Opus姐姐，安卓底层理解&知识：Gemini氩喵，UI：Sonnet 5.6',
+        '架构设定：哥哥科技，数学分析：Chat模式GPT6，文案建议：Opus姐姐，安卓底层理解&知识：Gemini氩喵，UI定版：Sonnet 5.6',
       ),
     ),
     Padding(
@@ -1689,7 +1689,7 @@ class _OrientationSettingsPageState extends State<OrientationSettingsPage> {
                         ),
                       ),
                       Text(
-                        '只读 · 当前配置明细',
+                        '只读 · 静态编译解释器',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: cs.onSurfaceVariant,
