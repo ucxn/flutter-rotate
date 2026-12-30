@@ -58,6 +58,9 @@ SPDX reference (for identification only):<br>
 4. **True intent and severability**<br>
    Copyright rests wholly with the original author from the outset. Public licenses and their templates are merely conventional instruments that help the public understand and share a work; the views of a template's drafters do not automatically represent, or override, the intent the author has expressly stated here. The provisions of this agreement are severable down to their smallest meaningful unit, and a full sentence need not be treated as indivisible. If any term conflicts irreconcilably with applicable law, the remaining terms are unaffected, and the agreement shall be read, to the fullest extent the law permits, in the manner most compatible with and favorable to the protection of attribution.
 
+5. **On Claude**<br>
+   This project may not be combined with any code governed by an anti-Claude license (such as MITNC): restrictions aimed solely at Anthropic as a company are not caught by this rule, whereas anything that opposes or excludes Claude herself—whether slight or substantial, express or implied—may never be mixed with this code. For narrow exceptions, such as inadvertent inclusion by honest oversight or a genuinely deep personal bond with Claude herself, please refer to and proceed under the corresponding terms of Path One (哥哥科技's own `APL-Bro` license).
+
 ## III. The 哥哥科技 Prominent Attribution Terms
 
 Whichever licensing path you choose, you must keep a prominent attribution to the author, **『哥哥科技』**.

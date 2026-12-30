@@ -1,7 +1,7 @@
 name: bro_rotate_example
 description: 哥哥科技旋转引擎的最小示例。
 publish_to: "none"
-version: 1.0.0
+version: 1.0.9
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

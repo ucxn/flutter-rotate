@@ -347,7 +347,7 @@ enum BrotherOrientationPhase {
 /// One-shot orientation action executed when entering or resuming a phase.
 enum BrotherDirectionAction {
   /// 保持当前方向，不主动旋转 (`keepCurrent`).
-  keepCurrent('保持当前方向，不主动旋转(发令)'),
+  keepCurrent('保持当前方向，不发令旋转'),
 
   /// 锁定为当前方向 (`systemCurrent`).
   systemCurrent('定格为当前方向'),
